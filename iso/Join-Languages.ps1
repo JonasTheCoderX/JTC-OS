@@ -1,0 +1,32 @@
+<#
+  Puts the images made by Build-Language.ps1 into one install.wim. Files that are the same in several languages are stored once.
+  Also writes sources\languages.txt, which the setup page reads, and puts the newest JTC OS Settings into every image.
+  Needs no administrator rights.
+#>
+param([Parameter(Mandatory)][string[]]$Parts, [Parameter(Mandatory)][string]$Media, [string]$SettingsBin, [string]$SetupPage, [string[]]$Only, [string]$Wimlib = 'C:\WinIsoLang\wimlib\wimlib-imagex.exe')
+$ErrorActionPreference = 'Stop'; $out = "$Media\sources\install.new.wim"
+function Wim { $o = & $Wimlib @args 2>&1 | ForEach-Object { "$_" }; if ($LASTEXITCODE) { throw "wimlib $($args[0]) failed ($LASTEXITCODE): $($o | Select-Object -Last 3)" } }
+if (Test-Path $out) { Remove-Item $out -Force }
+$list = @('1 en-US'); $n = 1
+$ErrorActionPreference = 'Continue'   # wimlib writes its progress to stderr
+Wim export $Parts[0] 1 $out 'JTC OS en-US' 'JTC OS en-US'
+foreach ($p in $Parts) {
+  foreach ($line in Get-Content "$p.txt") {
+    $i, $l = $line.Trim() -split ' '; if (-not $l -or ($Only -and $Only -notcontains $l)) { continue }
+    Wim export $p $i $out "JTC OS $l" "JTC OS $l"; $n++; $list += "$n $l"; "$(Get-Date -f T) $n $l, $([math]::Round((Get-Item $out).Length / 1GB, 2)) GB"
+  }
+}
+if ($SettingsBin) {
+  foreach ($i in 1..$n) { foreach ($f in 'JTCOSSettings.exe', 'Uninstall.ps1') { Wim update $out $i "--command=add '$SettingsBin\$f' '\Program Files\JTC OS\Settings\$f'" } }
+  "$(Get-Date -f T) JTC OS Settings $((Get-Item "$SettingsBin\JTCOSSettings.exe").VersionInfo.FileVersion) in $n images"
+}
+Wim verify $out
+Move-Item $out "$Media\sources\install.wim" -Force
+[IO.File]::WriteAllText("$Media\sources\languages.txt", ($list -join "`r`n") + "`r`n")
+# Setup only accepts languages from lang.ini, on the ISO and inside boot.wim. 3 = there is an image in this language
+$tags = $list | ForEach-Object { ($_ -split ' ')[1].ToLower() }
+$ini = "`r`n[Available UI Languages]`r`n" + (($tags | ForEach-Object { "$_ = 3`r`n" }) -join '') + "`r`n[Fallback Languages]`r`n" + (($tags | ForEach-Object { "$_ = en-us`r`n" }) -join '')
+[IO.File]::WriteAllText("$Media\sources\lang.ini", $ini, [Text.Encoding]::ASCII); $boot = "$Media\sources\boot.wim"
+Wim update $boot 2 "--command=add '$Media\sources\lang.ini' '\sources\lang.ini'"
+if ($SetupPage) { Wim update $boot 2 "--command=add '$SetupPage\JTCSetup.exe' '\JTCOS\JTCSetup.exe'" }
+"$(Get-Date -f T) $n languages, $([math]::Round((Get-Item "$Media\sources\install.wim").Length / 1GB, 2)) GB"

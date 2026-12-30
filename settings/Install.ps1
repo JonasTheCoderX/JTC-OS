@@ -1,0 +1,50 @@
+#Requires -RunAsAdministrator
+# Installs JTC OS Settings and makes it reachable where Windows' own settings are. Run from the bin folder.
+#   Install.ps1                   on this PC
+#   Install.ps1 -Image C:\mount   into a mounted Windows image, so it is there from the first boot (used by Build-Iso.ps1)
+param([string]$Image)
+$ErrorActionPreference = 'Stop'
+$root = if ($Image) { $Image } else { 'C:' }
+$hklm = if ($Image) { 'HKLM:\JTCOS_IMAGE' } else { 'HKLM:\SOFTWARE' }
+if ($Image) { & reg.exe load 'HKLM\JTCOS_IMAGE' "$Image\Windows\System32\config\SOFTWARE" | Out-Null; if ($LASTEXITCODE) { throw 'Could not open the registry of the image' } }
+try {
+$dir = 'C:\Program Files\JTC OS\Settings'; $exe = "$dir\JTCOSSettings.exe"; $target = "$root\Program Files\JTC OS\Settings"
+$clsid = '{6B0C3B5E-52E1-4C0B-9C2C-4E2D5A7F9A31}'; $classes = "$hklm\Classes"
+New-Item -ItemType Directory -Force $target | Out-Null
+Copy-Item "$PSScriptRoot\JTCOSSettings.exe", "$PSScriptRoot\Uninstall.ps1" $target -Force
+
+function Set-Key($path, $values) {
+  New-Item -Path $path -Force | Out-Null
+  foreach ($k in $values.Keys) { if ($k -eq '') { Set-Item -Path $path -Value $values[$k] } else { Set-ItemProperty -Path $path -Name $k -Value $values[$k] } }
+}
+# Start menu
+$l = (New-Object -ComObject WScript.Shell).CreateShortcut("$root\ProgramData\Microsoft\Windows\Start Menu\Programs\JTC OS Settings.lnk")
+$l.TargetPath = $exe; $l.Description = 'Change how JTC OS looks and behaves'; $l.Save()
+# Desktop right-click menu
+Set-Key "$classes\DesktopBackground\Shell\JTCOSSettings" @{ '' = 'JTC OS Settings'; Icon = $exe; Position = 'Bottom' }
+Set-Key "$classes\DesktopBackground\Shell\JTCOSSettings\command" @{ '' = "`"$exe`"" }
+# Control Panel item
+Set-Key "$classes\CLSID\$clsid" @{ '' = 'JTC OS Settings'; InfoTip = 'Change how JTC OS looks and behaves'; 'System.ApplicationName' = 'JTCOS.Settings'; 'System.ControlPanel.Category' = '5' }
+Set-Key "$classes\CLSID\$clsid\DefaultIcon" @{ '' = $exe }
+Set-Key "$classes\CLSID\$clsid\Shell\Open\Command" @{ '' = "`"$exe`"" }
+Set-Key "$hklm\Microsoft\Windows\CurrentVersion\Explorer\ControlPanel\NameSpace\$clsid" @{ '' = 'JTC OS Settings' }
+# jtcos-settings:gaming opens a page directly, like ms-settings:
+Set-Key "$classes\jtcos-settings" @{ '' = 'URL:JTC OS Settings'; 'URL Protocol' = '' }
+Set-Key "$classes\jtcos-settings\shell\open\command" @{ '' = "`"$exe`" `"%1`"" }
+# At sign-in: did a Windows update undo settings or bring apps back? (only shows a message, changes nothing)
+Set-ItemProperty "$hklm\Microsoft\Windows\CurrentVersion\Run" -Name JTCOSSettingsCheck -Value "`"$exe`" --check"
+# Normal entry in Installed apps
+Set-Key "$hklm\Microsoft\Windows\CurrentVersion\Uninstall\JTCOSSettings" @{
+  DisplayName = 'JTC OS Settings'; DisplayIcon = $exe; DisplayVersion = '1.0.0'; Publisher = 'JTC OS'; InstallLocation = $dir; NoModify = 1; NoRepair = 1
+  UninstallString = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$dir\Uninstall.ps1`"" }
+if ($Image) {   # Settings > System > About
+  $ver = (Get-ItemProperty "$hklm\Microsoft\Windows NT\CurrentVersion").DisplayVersion
+  Set-Key "$hklm\Microsoft\Windows\CurrentVersion\OEMInformation" @{ Manufacturer = "JTC OS $ver" }
+}
+"Installed JTC OS Settings to $target"
+} finally {
+  if ($Image) {
+    for ($i = 0; $i -lt 10; $i++) { [gc]::Collect(); [gc]::WaitForPendingFinalizers(); & cmd.exe /c "reg.exe unload HKLM\JTCOS_IMAGE >nul 2>&1"; if (-not $LASTEXITCODE) { break }; Start-Sleep -Milliseconds 500 }
+    if ($LASTEXITCODE) { throw 'Could not close the registry of the image' }
+  }
+}

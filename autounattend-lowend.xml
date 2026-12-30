@@ -1,0 +1,2040 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  autounattend.xml - LOW-END GAMING variant (e.g. Ryzen 3 3250U laptop, 6 GB RAM)
+  Windows 10 (Home/Pro/LTSC) up to current Windows 11 (amd64)
+  On Ventoy, pick it from the auto-install menu (or rename it to autounattend.xml on a normal USB stick).
+
+  On top of the normal variant:
+    * Laptop power tuning: max performance on AC, battery settings untouched
+    * Memory Integrity (VBS/HVCI) off - expensive on Zen 1 CPUs without MBEC
+    * Search indexing, background Store apps and a few useless services off
+    * Hibernation file and Reserved Storage removed (frees ~8-10 GB disk)
+    * Defender kept, but scans limited to low CPU priority
+    * Memory compression and SysMain kept: they help with 6 GB RAM
+
+  What it does
+    * Bypasses the Windows 11 TPM / Secure Boot / CPU / RAM checks
+    * Multi-edition ISO: installs Pro automatically (generic Pro key, no edition page)
+      Single-edition ISO (LTSC, Enterprise...): falls back to the normal key/edition page
+    * Disk selection stays interactive (nothing is wiped automatically)
+    * No Microsoft account, no network page: OOBE goes to local account creation
+      (region, keyboard and account are entered manually in OOBE)
+    * Debloat: provisioned apps, OneDrive, Copilot/Recall, widgets, ads, telemetry
+    * Edge removed (WebView2 kept), Google Chrome installed as default browser + tweaked
+    * Gaming: Game Mode, no background recording, HAGS, no mouse acceleration,
+      no Sticky Keys popup, high-performance power plan (desktops), game scheduling priority
+
+  Updates: PCs installed with this file fetch later changes at boot (see updater\updates.ps1)
+
+  Options (debloat + gaming): top of Specialize.ps1 at the end of this file
+
+  Copy this file to the root of the install USB (next to setup.exe).
+  Logs end up in C:\Windows\Setup\Scripts\*.log
+-->
+<unattend xmlns="urn:schemas-microsoft-com:unattend" xmlns:wcm="http://schemas.microsoft.com/WMIConfig/2002/State">
+
+  <!-- ================= windowsPE: Setup on the USB stick ================= -->
+  <settings pass="windowsPE">
+    <component name="Microsoft-Windows-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <UserData>
+        <!-- Generic Windows 10/11 Pro install key (selects the edition, does NOT activate).
+             On media without a Pro image (LTSC/Enterprise) OnError shows the normal key page instead. -->
+        <ProductKey>
+          <Key>VK7JG-NPHTM-C97JM-9MPGT-3V66T</Key>
+          <WillShowUI>OnError</WillShowUI>
+        </ProductKey>
+        <AcceptEula>true</AcceptEula>
+      </UserData>
+      <RunSynchronous>
+        <!-- Windows 11 hardware requirement bypass (ignored by Windows 10 setup) -->
+        <RunSynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\LabConfig" /v BypassTPMCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\LabConfig" /v BypassSecureBootCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>3</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\LabConfig" /v BypassRAMCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>4</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\LabConfig" /v BypassCPUCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>5</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\LabConfig" /v BypassStorageCheck /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>6</Order>
+          <Path>reg.exe add "HKLM\SYSTEM\Setup\MoSetup" /v AllowUpgradesWithUnsupportedTPMOrCPU /t REG_DWORD /d 1 /f</Path>
+        </RunSynchronousCommand>
+      </RunSynchronous>
+    </component>
+  </settings>
+
+  <!-- ================= specialize: runs as SYSTEM before OOBE ================= -->
+  <settings pass="specialize">
+    <component name="Microsoft-Windows-Deployment" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <RunSynchronous>
+        <!-- Extract the scripts embedded at the bottom of this file to C:\Windows\Setup\Scripts -->
+        <RunSynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <Path>powershell.exe -W Hidden -NoProfile -Command "$x=New-Object xml;$x.Load('C:\Windows\Panther\unattend.xml');$x.unattend.Extensions.File|%{md (Split-Path $_.path) -Force;sc $_.path $_.InnerText.Trim()}"</Path>
+        </RunSynchronousCommand>
+        <RunSynchronousCommand wcm:action="add">
+          <Order>2</Order>
+          <Path>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Windows\Setup\Scripts\Specialize.ps1"</Path>
+        </RunSynchronousCommand>
+        <!-- Again, in case it was stopped halfway. A finished run leaves Specialize.done and the script ends at once -->
+        <RunSynchronousCommand wcm:action="add">
+          <Order>3</Order>
+          <Path>powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Windows\Setup\Scripts\Specialize.ps1"</Path>
+        </RunSynchronousCommand>
+      </RunSynchronous>
+    </component>
+  </settings>
+
+  <!-- ================= oobeSystem: skip MSA / network, create local account ================= -->
+  <settings pass="oobeSystem">
+    <!-- No International-Core component: OOBE asks for region and keyboard.
+         No LocalAccounts: OOBE shows the local account page (name, password, security questions are off). -->
+    <component name="Microsoft-Windows-Shell-Setup" processorArchitecture="amd64" publicKeyToken="31bf3856ad364e35" language="neutral" versionScope="nonSxS">
+      <OOBE>
+        <HideEULAPage>true</HideEULAPage>
+        <HideOEMRegistrationScreen>true</HideOEMRegistrationScreen>
+        <HideOnlineAccountScreens>true</HideOnlineAccountScreens>   <!-- honored on Pro/Enterprise/LTSC, not Home -->
+        <HideWirelessSetupInOOBE>true</HideWirelessSetupInOOBE>
+        <HideLocalAccountScreen>false</HideLocalAccountScreen>
+        <ProtectYourPC>3</ProtectYourPC>   <!-- skip privacy page, everything off -->
+      </OOBE>
+      <FirstLogonCommands>
+        <SynchronousCommand wcm:action="add">
+          <Order>1</Order>
+          <CommandLine>cmd.exe /c start "" /min powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Windows\Setup\Scripts\FirstLogon.ps1"</CommandLine>
+          <Description>Post-logon cleanup</Description>
+        </SynchronousCommand>
+      </FirstLogonCommands>
+    </component>
+  </settings>
+
+  <!-- ================= Embedded scripts (ignored by Setup, extracted in specialize) ================= -->
+  <Extensions xmlns="urn:local:autounattend-scripts">
+    <File path="C:\Windows\Setup\Scripts\Specialize.ps1"><![CDATA[
+# Runs as SYSTEM during the specialize pass, before any user exists.
+# Number of the newest update in updater\updates.ps1 that is already part of this file.
+# The updater on this PC runs everything above it.
+$SetupVersion = 7
+# ------------------------------ Options ------------------------------
+$AutoUpdates          = $true    # JTC Updater: fetches later changes to this setup at boot, before sign-in
+$ShowFileExtensions   = $true    # show .exe/.txt etc. in Explorer
+$TaskbarAlignLeft     = $false   # Windows 11: left-aligned taskbar
+$PreventBitLocker     = $true    # stop automatic device encryption (Win11 24H2+)
+$RemoveOneDrive       = $true
+# Browser
+$RemoveEdge           = $true    # uninstall Edge; WebView2 Runtime stays (many apps/launchers need it)
+$Browser              = 'chrome' # chrome, firefox, brave, vivaldi, opera or edge (= keep Edge); a choice made in setup wins
+$BlockMicrosoftAccount = $true  # the local account can't be switched to a Microsoft account (set after OOBE)
+$HideSettingsHome     = $false   # Windows 11: no Settings home page (Microsoft account / M365 / OneDrive cards)
+$VerboseStatus        = $true    # detailed status text at boot, sign-in and shutdown
+$DisableAutoSignIn    = $true    # Windows never signs the last user in by itself in the background after an update/restart (ARSO)
+$PinWindowsVersion    = $true    # no feature updates / no Win10 -> Win11 upgrade (security updates continue)
+$DisableFeatureRollouts = $true  # no gradual per-device feature flag rollouts (CFR) (also may stop Known Issue Rollbacks)
+$DeprovisionOnUninstall = $true  # uninstalling a built-in Store app also removes it for all users + new accounts + feature updates
+$ChromeTweaks         = $true    # Chrome policies: no background mode, ads/AI/telemetry off, Memory Saver
+# Gaming
+$GamingTweaks         = $true    # Game Mode, no background recording, HAGS, priorities, no mouse accel, no Sticky Keys popup
+$HighPerformancePower = $true    # desktop: High performance plan; laptop: max performance on AC only
+$DisableFastStartup   = $true    # cleaner driver state each boot, needed for safe dual boot
+$DisableMemoryIntegrity = $true  # VBS/HVCI off: big cost on Zen 1 (no MBEC); some anti-cheats want it on
+# Low-end
+$LeanVisualEffects    = $false   # true = no animations/transparency/shadows (font smoothing + thumbnails kept)
+$RemoveGameBar        = $true    # Xbox Game Bar overlay + Xbox app; Game Mode still works without it
+$DisableSearchIndex   = $true    # Windows Search indexer off (Start still finds apps, file search slower)
+$NoBackgroundApps     = $true    # Store apps can't run in the background
+$DisableHibernation   = $true    # deletes hiberfil.sys (~40% of RAM); also disables Fast Startup
+$DisableReservedStorage = $true  # frees the ~7 GB Windows keeps for updates
+$LowPriorityDefender  = $true    # Defender scans at low CPU priority, max 25% load
+
+# Provisioned Store apps to remove (anything not installed is skipped).
+# Kept on purpose: Store, Calculator, Photos, Notepad, Paint, Terminal, Snipping Tool,
+# Media Player (ZuneMusic on Win11), Camera, Alarms,
+# Xbox Identity/TCUI (Xbox sign-in inside games like Minecraft).
+$Apps = @(
+  'Clipchamp.Clipchamp'
+  'Microsoft.3DBuilder'
+  'Microsoft.549981C3F5F10'              # Cortana
+  'Microsoft.BingNews'
+  'Microsoft.BingSearch'
+  'Microsoft.BingWeather'
+  'Microsoft.Copilot'
+  'Microsoft.Windows.Ai.Copilot.Provider'
+  'Microsoft.Edge.GameAssist'
+  'Microsoft.GetHelp'
+  'Microsoft.Getstarted'
+  'Microsoft.Messaging'
+  'Microsoft.Microsoft3DViewer'
+  'Microsoft.MicrosoftJournal'
+  'Microsoft.MicrosoftOfficeHub'
+  'Microsoft.MicrosoftSolitaireCollection'
+  'Microsoft.MicrosoftStickyNotes'
+  'Microsoft.MixedReality.Portal'
+  'Microsoft.MSPaint'                    # Paint 3D (new Paint is Microsoft.Paint)
+  'Microsoft.Office.OneNote'
+  'Microsoft.OneConnect'
+  'Microsoft.OutlookForWindows'
+  'Microsoft.People'
+  'Microsoft.PowerAutomateDesktop'
+  'Microsoft.Print3D'
+  'Microsoft.SkypeApp'
+  'Microsoft.Todos'
+  'Microsoft.Wallet'
+  'Microsoft.Windows.DevHome'
+  'Microsoft.WindowsCommunicationsApps'  # Mail & Calendar
+  'Microsoft.WindowsFeedbackHub'
+  'Microsoft.WindowsMaps'
+  'Microsoft.XboxApp'                    # old Win10 Xbox Console Companion
+  'Microsoft.YourPhone'
+  'Microsoft.ZuneVideo'
+  'MicrosoftCorporationII.MicrosoftFamily'
+  'MicrosoftCorporationII.QuickAssist'
+  'MicrosoftTeams'
+  'MSTeams'
+  'MicrosoftWindows.Client.WebExperience' # Widgets
+  'MicrosoftWindows.CrossDevice'
+)
+if ($RemoveEdge) { $Apps += 'Microsoft.MicrosoftEdge.Stable' }
+if ($RemoveGameBar) { $Apps += 'Microsoft.XboxGamingOverlay', 'Microsoft.XboxGameOverlay', 'Microsoft.GamingApp' }
+# "Light" on the setup page keeps these; Build-Iso.ps1 leaves them in the image for that
+$LightApps = @('Microsoft.GamingApp', 'Microsoft.XboxGamingOverlay', 'Microsoft.XboxGameOverlay', 'Microsoft.YourPhone', 'MicrosoftWindows.CrossDevice', 'Microsoft.OutlookForWindows')
+# "Maximum" removes these too
+$MaximumApps = @('Microsoft.Paint', 'Microsoft.WindowsCamera', 'Microsoft.WindowsAlarms', 'Microsoft.ZuneMusic')
+$AskBeforeUpdates = $false   # Windows tells about updates and waits (same switch as in JTC OS Settings)
+# Optional features (Settings > System > Optional features) to remove. Only features Settings
+# actually lists are named here; hidden system components and VBScript are never touched.
+$Capabilities = @(
+  'App.StepsRecorder'                 # Steps Recorder
+  'Browser.InternetExplorer'          # Internet Explorer mode
+  'MathRecognizer'                    # Math Recognizer
+  'App.Support.QuickAssist'           # Quick Assist (Win10)
+  'Microsoft.Windows.WordPad'         # WordPad
+  'Microsoft.Windows.PowerShell.ISE'  # PowerShell ISE
+  'Media.WindowsMediaPlayer'          # Windows Media Player Legacy
+  'Print.Fax.Scan'                    # Windows Fax and Scan
+  'OpenSSH.Client'                    # OpenSSH Client
+  'Hello.Face.*'                      # Windows Hello Face
+  'Print.Management.Console'          # Print Management
+  'Microsoft.Wallpapers.Extended'     # extra wallpapers
+  'WMIC'                              # WMIC (deprecated, default on 24H2)
+)
+# Classic Notepad (Win11 "Notepad (system)"): only removed when the new Notepad app is present,
+# so Windows 10 and LTSC (no Store apps) keep a Notepad.
+if (Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq 'Microsoft.WindowsNotepad') {
+  $Capabilities += 'Microsoft.Windows.Notepad.System'
+}
+# ---------------------------------------------------------------------
+
+$ErrorActionPreference = 'Continue'
+$Done = "$env:SystemRoot\Setup\Scripts\Specialize.done"; if (Test-Path $Done) { exit 0 }
+Start-Transcript -Path "$env:SystemRoot\Setup\Scripts\Specialize.log" -Append | Out-Null
+# The window stays visible but can't be closed: no X, no Alt+F4, no Ctrl+C. A click into it doesn't pause the script either.
+try {
+  $w = Add-Type -PassThru -Name Window -Namespace JtcSetup -MemberDefinition @'
+[DllImport("kernel32")] public static extern IntPtr GetConsoleWindow();
+[DllImport("user32")] public static extern IntPtr GetSystemMenu(IntPtr w, bool reset);
+[DllImport("user32")] public static extern bool DeleteMenu(IntPtr m, uint item, uint by);
+[DllImport("user32")] public static extern bool DrawMenuBar(IntPtr w);
+[DllImport("kernel32")] public static extern bool SetConsoleCtrlHandler(IntPtr h, bool add);
+[DllImport("kernel32")] public static extern IntPtr GetStdHandle(int n);
+[DllImport("kernel32")] public static extern bool GetConsoleMode(IntPtr h, out uint mode);
+[DllImport("kernel32")] public static extern bool SetConsoleMode(IntPtr h, uint mode);
+'@
+  $h = $w::GetConsoleWindow(); [void]$w::DeleteMenu($w::GetSystemMenu($h, $false), 0xF060, 0); [void]$w::DrawMenuBar($h); [void]$w::SetConsoleCtrlHandler([IntPtr]::Zero, $true)
+  $in = $w::GetStdHandle(-10); $mode = [uint32]0; if ($w::GetConsoleMode($in, [ref]$mode)) { [void]$w::SetConsoleMode($in, ($mode -band 0xFFFFFFBF) -bor 0x80) }
+  $Host.UI.RawUI.WindowTitle = 'Setting up JTC OS - please wait'
+} catch { "Window: $_" }
+$Build = [Environment]::OSVersion.Version.Build
+. "$env:SystemRoot\Setup\Scripts\Browsers.ps1"
+$Browser = Get-BrowserChoice $Browser
+$B = $BrowserList[$Browser]   # empty for Edge
+if (-not $B) { $RemoveEdge = $false }
+# ---- Choices from the JTC OS setup page (options.json). Without them the options above count. ----
+$Opt = $null
+try { $Opt = Get-Content "$env:SystemRoot\Setup\Files\options.json" -Raw -ErrorAction Stop | ConvertFrom-Json } catch { }
+if ($Opt) {
+  "Setup page: pc=$($Opt.pc) debloat=$($Opt.debloat) account=$($Opt.account) updates=$($Opt.updates) language=$($Opt.language)"
+  if ($Opt.pc -eq 'everyday') { $GamingTweaks = $false; $HighPerformancePower = $false }
+  if ($Opt.debloat -eq 'light') { $RemoveOneDrive = $false; $RemoveGameBar = $false; $Apps = @($Apps | Where-Object { $_ -notin $LightApps }) }
+  if ($Opt.debloat -eq 'maximum') { $Apps += $MaximumApps }
+  if ($Opt.account -eq 'microsoft') { $BlockMicrosoftAccount = $false }
+  if ($Opt.updates -eq 'ask') { $AskBeforeUpdates = $true }
+}
+if (-not $RemoveEdge) { $Apps = @($Apps | Where-Object { $_ -ne 'Microsoft.MicrosoftEdge.Stable' }) }
+"Browser: $Browser"
+if (-not (Test-Path "$env:SystemRoot\Setup\Files\options.json")) {   # BrowserSetup and RemoveEdge read the choice from here
+  New-Item -ItemType Directory "$env:SystemRoot\Setup\Files" -Force | Out-Null
+  @{ browser = $Browser } | ConvertTo-Json | Set-Content "$env:SystemRoot\Setup\Files\options.json" -Encoding ASCII
+}
+$IsWin11 = $Build -ge 22000
+"Build $Build, Windows 11: $IsWin11"
+
+function Set-Reg([string]$Key, [string]$Name, $Value, [string]$Type = 'DWord') {
+  $p = "Registry::$Key"
+  if (-not (Test-Path -LiteralPath $p)) { New-Item -Path $p -Force | Out-Null }
+  if ($Type -eq 'Binary') { $Value = [byte[]]$Value }
+  New-ItemProperty -LiteralPath $p -Name $Name -Value $Value -PropertyType $Type -Force | Out-Null
+}
+
+# ---- Apps ----
+$prov = Get-AppxProvisionedPackage -Online
+foreach ($a in $Apps) {
+  $prov | Where-Object DisplayName -eq $a | ForEach-Object {
+    "Removing app $($_.DisplayName)"
+    try { Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName -AllUsers -ErrorAction Stop | Out-Null }
+    catch { try { Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName | Out-Null } catch { "  failed: $_" } }
+  }
+}
+
+# ---- Capabilities / features ----
+Get-WindowsCapability -Online | Where-Object State -eq 'Installed' | ForEach-Object {
+  $base = ($_.Name -split '~')[0]
+  if (-not ($Capabilities | Where-Object { $base -like $_ })) { return }
+  "Removing capability $($_.Name)"
+  try { Remove-WindowsCapability -Online -Name $_.Name -ErrorAction Stop | Out-Null } catch { "  failed: $_" }
+}
+try {
+  if (Get-WindowsOptionalFeature -Online -FeatureName Recall -ErrorAction Stop) {
+    "Removing Recall"; Disable-WindowsOptionalFeature -Online -FeatureName Recall -Remove -NoRestart | Out-Null
+  }
+} catch { }
+
+# ---- Machine-wide policies ----
+$P = 'HKLM\SOFTWARE\Policies\Microsoft'
+Set-Reg "$P\Windows\DataCollection" AllowTelemetry 0                 # Home/Pro treat 0 as "Required"
+Set-Reg "$P\Windows\DataCollection" DoNotShowFeedbackNotifications 1
+Set-Reg "$P\Windows\DataCollection" DisableOneSettingsDownloads 1
+Set-Reg "$P\Windows\AdvertisingInfo" DisabledByGroupPolicy 1
+Set-Reg "$P\Windows\CloudContent" DisableWindowsConsumerFeatures 1
+Set-Reg "$P\Windows\CloudContent" DisableConsumerAccountStateContent 1
+Set-Reg "$P\Windows\CloudContent" DisableCloudOptimizedContent 1
+Set-Reg "$P\Windows\CloudContent" DisableSoftLanding 1
+Set-Reg "$P\Windows\Windows Search" AllowCortana 0
+Set-Reg "$P\Windows\Windows Search" DisableWebSearch 1
+Set-Reg "$P\Windows\Windows Search" ConnectedSearchUseWeb 0
+Set-Reg "$P\Windows\Windows Feeds" EnableFeeds 0                      # Win10 News and Interests
+Set-Reg "$P\Dsh" AllowNewsAndInterests 0                             # Win11 Widgets
+Set-Reg "$P\Windows\Windows Chat" ChatIcon 3                         # Win11 Teams chat icon
+Set-Reg "$P\Windows\WindowsAI" DisableAIDataAnalysis 1               # Recall
+Set-Reg "$P\Windows\WindowsAI" AllowRecallEnablement 0
+Set-Reg "$P\Windows\WindowsCopilot" TurnOffWindowsCopilot 1
+Set-Reg "$P\Windows\System" EnableActivityFeed 0
+Set-Reg "$P\Windows\System" PublishUserActivities 0
+Set-Reg "$P\Windows\System" UploadUserActivities 0
+Set-Reg "$P\Edge" HubsSidebarEnabled 0
+Set-Reg "$P\Edge" HideFirstRunExperience 1
+Set-Reg 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' HideSCAMeetNow 1
+Set-Reg 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Communications' ConfigureChatAutoInstall 0
+Set-Reg 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\OOBE' BypassNRO 1   # fallback "I don't have internet"
+Set-Reg "$P\Windows\System" NoLocalPasswordResetQuestions 1        # no 3 security questions for local accounts
+
+# Windows 11 Settings home page only shows recommendation cards (sign in with Microsoft account,
+# Microsoft 365, OneDrive...). Hiding it makes Settings open on "System" instead.
+if ($IsWin11 -and $HideSettingsHome) { Set-Reg 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\Explorer' SettingsPageVisibility 'hide:home' String }
+
+# Verbose status messages ("Applying user settings", "Starting services"...) at boot/sign-in/shutdown
+if ($VerboseStatus) { Set-Reg 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' VerboseStatus 1 }
+
+# No automatic background sign-in (and lock) after an update restart: apps and the desktop only load once you sign in
+if ($DisableAutoSignIn) { Set-Reg 'HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' DisableAutomaticRestartSignOn 1 }
+
+# Stay on the installed Windows version: no feature updates, no Windows 10 -> 11 upgrade.
+# Monthly security updates keep coming. Remove these values to upgrade later.
+if ($PinWindowsVersion) {
+  $cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'
+  $ver = $cv.DisplayVersion
+  if (-not $ver) { $ver = $cv.ReleaseId }
+  $product = if ($IsWin11) { 'Windows 11' } else { 'Windows 10' }
+  if ($ver) {
+    $wu = "$P\Windows\WindowsUpdate"
+    Set-Reg $wu TargetReleaseVersion 1
+    Set-Reg $wu ProductVersion $product String
+    Set-Reg $wu TargetReleaseVersionInfo $ver String
+    "Pinned to $product $ver"
+  } else { "Could not read the Windows version, feature updates not pinned" }
+}
+Set-Reg "$P\Windows\DeliveryOptimization" DODownloadMode 0         # no P2P update uploads eating bandwidth
+Set-Reg "$P\Edge" StartupBoostEnabled 0                            # Edge not preloaded at boot
+Set-Reg "$P\Edge" BackgroundModeEnabled 0                          # Edge not running after closing
+if ($PreventBitLocker) { Set-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\BitLocker' PreventDeviceEncryption 1 }
+
+# ---- Gaming (machine-wide) ----
+if ($GamingTweaks) {
+  Set-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\GraphicsDrivers' HwSchMode 2   # hardware-accelerated GPU scheduling
+  $mm = 'HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile'
+  Set-Reg $mm SystemResponsiveness 10
+  Set-Reg "$mm\Tasks\Games" 'GPU Priority' 8
+  Set-Reg "$mm\Tasks\Games" Priority 6
+  Set-Reg "$mm\Tasks\Games" 'Scheduling Category' 'High' String
+  Set-Reg "$mm\Tasks\Games" 'SFIO Priority' 'High' String
+}
+if ($DisableFastStartup) { Set-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\Session Manager\Power' HiberbootEnabled 0 }
+if ($DisableMemoryIntegrity) {
+  Set-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard' EnableVirtualizationBasedSecurity 0
+  Set-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\DeviceGuard\Scenarios\HypervisorEnforcedCodeIntegrity' Enabled 0
+}
+if ($HighPerformancePower) {
+  $battery = Get-CimInstance Win32_Battery -ErrorAction SilentlyContinue
+  if (-not $battery) {
+    "Activating High performance power plan"
+    & powercfg.exe /setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c 2>$null
+    if ($LASTEXITCODE -ne 0) {   # plan hidden on some builds (Modern Standby): restore it first
+      & powercfg.exe /duplicatescheme 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c | Out-Null
+      & powercfg.exe /setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c
+    }
+  } else {
+    # Laptop: stay on Balanced so battery life is unchanged, but go all-out when plugged in
+    "Battery found: tuning Balanced plan for maximum performance on AC"
+    & powercfg.exe /setacvalueindex SCHEME_BALANCED SUB_PROCESSOR PERFBOOSTMODE 2      # aggressive boost
+    & powercfg.exe /setacvalueindex SCHEME_BALANCED SUB_PROCESSOR PROCTHROTTLEMIN 100  # no clock-down delay
+    & powercfg.exe /setacvalueindex SCHEME_BALANCED SUB_PROCESSOR PROCTHROTTLEMAX 100
+    & powercfg.exe /setacvalueindex SCHEME_BALANCED SUB_PCIEXPRESS ASPM 0              # no PCIe link power saving
+    & powercfg.exe /setacvalueindex SCHEME_BALANCED 2a737441-1930-4402-8d77-b2bebba308a3 48e6b7a6-50f5-4782-a5d4-53bb8f07e226 0  # USB selective suspend off
+    & powercfg.exe /setactive SCHEME_BALANCED
+    # Power mode slider "Best performance" while on AC
+    Set-Reg 'HKLM\SYSTEM\CurrentControlSet\Control\Power\User\PowerSchemes' ActiveOverlayAcPowerScheme 'ded574b5-45a0-4f42-8737-46345c09c238' String
+  }
+}
+
+# ---- Low-end extras (machine-wide) ----
+if ($RemoveGameBar) { Set-Reg "$P\Windows\GameDVR" AllowGameDVR 0 }   # no "ms-gamingoverlay" popups after removal
+if ($DisableHibernation) { & powercfg.exe /hibernate off }
+if ($DisableReservedStorage) { & dism.exe /Online /Set-ReservedStorageState /State:Disabled /Quiet 2>$null | Out-Null }
+if ($NoBackgroundApps) { Set-Reg "$P\Windows\AppPrivacy" LetAppsRunInBackground 2 }
+if ($LowPriorityDefender) {
+  try { Set-MpPreference -ScanAvgCPULoadFactor 25 -EnableLowCpuPriority $true -ErrorAction Stop } catch { "Defender prefs failed: $_" }
+}
+$svcOff = @('MapsBroker', 'RetailDemo', 'Fax', 'WerSvc', 'PcaSvc', 'WpcMonSvc', 'wisvc')   # maps, demo mode, fax, error reports, compat assistant, parental controls, Insider
+if ($DisableSearchIndex) { $svcOff += 'WSearch' }
+foreach ($svc in $svcOff) {
+  if (Get-Service $svc -ErrorAction SilentlyContinue) { "Disabling service $svc"; Set-Service $svc -StartupType Disabled -ErrorAction SilentlyContinue }
+}
+
+# Stop Windows Update from (re)installing new Outlook / Dev Home / Copilot / Teams after setup
+foreach ($k in 'OutlookUpdate', 'DevHomeUpdate', 'CopilotUpdate', 'TFLUpdate') {
+  if ($k -eq 'OutlookUpdate' -and 'Microsoft.OutlookForWindows' -notin $Apps) { continue }
+  $key = "HKLM:\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\$k"
+  if (Test-Path -LiteralPath $key) { Remove-Item -LiteralPath $key -Recurse -Force -ErrorAction SilentlyContinue; "Removed $k" }
+}
+
+# Windows 11: empty Start pins (no Spotify/TikTok/... placeholders). Removed again by FirstLogon.ps1.
+if ($IsWin11) {
+  # File Explorer, then the browser, then JTC OS Settings (if this is a JTC OS image)
+  $programs = '%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs'
+  $browserLnk = if ($B) { $B.Lnk } else { 'Microsoft Edge.lnk' }
+  $pinned = @(@{ desktopAppId = 'Microsoft.Windows.Explorer' }, @{ desktopAppLink = "$programs\$browserLnk" })
+  if (Test-Path "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\JTC OS Settings.lnk") { $pinned += @{ desktopAppLink = "$programs\JTC OS Settings.lnk" } }
+  $startPins = @{ pinnedList = $pinned } | ConvertTo-Json -Depth 3 -Compress
+  $s = 'HKLM\SOFTWARE\Microsoft\PolicyManager\current\device\Start'
+  Set-Reg $s ConfigureStartPins $startPins String
+  Set-Reg $s ConfigureStartPins_ProviderSet 1
+  Set-Reg $s ConfigureStartPins_WinningProvider 'B5292708-1619-419B-9923-E5D9F3925E71' String
+}
+
+# ---- Telemetry services / tasks ----
+foreach ($svc in 'DiagTrack', 'dmwappushservice') {
+  if (Get-Service $svc -ErrorAction SilentlyContinue) { "Disabling service $svc"; Set-Service $svc -StartupType Disabled }
+}
+$tasks = @(
+  @('\Microsoft\Windows\Application Experience\', 'Microsoft Compatibility Appraiser'),
+  @('\Microsoft\Windows\Application Experience\', 'Microsoft Compatibility Appraiser Exp'),
+  @('\Microsoft\Windows\Application Experience\', 'ProgramDataUpdater'),
+  @('\Microsoft\Windows\Customer Experience Improvement Program\', 'Consolidator'),
+  @('\Microsoft\Windows\Customer Experience Improvement Program\', 'UsbCeip'),
+  @('\Microsoft\Windows\Feedback\Siuf\', 'DmClient'),
+  @('\Microsoft\Windows\Feedback\Siuf\', 'DmClientOnScenarioDownload')
+)
+foreach ($t in $tasks) { Disable-ScheduledTask -TaskPath $t[0] -TaskName $t[1] -ErrorAction SilentlyContinue | Out-Null }
+
+# ---- Gradual feature rollouts (feature flags switched on per device by Microsoft) ----
+# The rollout config comes from OneSettings (RefreshCache) and is applied by ReconcileFeatures/ReconcileConfigs.
+# DisableOneSettingsDownloads (above) blocks the download side by policy. SafeguardsReconciliation stays on.
+# ViVeTool still works. Undo: set to $false, or Enable-ScheduledTask for the three tasks and delete the values.
+if ($DisableFeatureRollouts) {
+  Set-Reg "$P\Windows\WindowsUpdate" SetAllowOptionalContent 0                  # no optional updates / CFRs
+  Set-Reg "$P\Windows\WindowsUpdate" AllowTemporaryEnterpriseFeatureControl 0   # Win11: features shipped off stay off
+  Set-Reg 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' IsContinuousInnovationOptedIn 0   # "Get the latest updates as soon as..." off
+  if (-not $IsWin11) {
+    Set-Reg "$P\Windows\PreviewBuilds" EnableConfigFlighting 0
+    Set-Reg "$P\Windows\PreviewBuilds" EnableExperimentation 0
+  }
+  foreach ($t in @(
+    @('\Microsoft\Windows\Flighting\FeatureConfig\', 'ReconcileFeatures'),
+    @('\Microsoft\Windows\Flighting\FeatureConfig\', 'ReconcileConfigs'),
+    @('\Microsoft\Windows\Flighting\OneSettings\', 'RefreshCache'))) {
+    if (-not (Get-ScheduledTask -TaskPath $t[0] -TaskName $t[1] -ErrorAction SilentlyContinue)) { "Task $($t[1]) not present"; continue }
+    try { Disable-ScheduledTask -TaskPath $t[0] -TaskName $t[1] -ErrorAction Stop | Out-Null; "Disabled task $($t[1])" }
+    catch { "Disabling task $($t[1]) failed: $_" }
+  }
+}
+
+# ---- Windows Update ----
+# No update page during first start. The policy alone is not enough (the page still came), a pause is.
+# FirstLogon.ps1 removes the pause again; if that ever fails it runs out by itself after 7 days.
+Set-Reg "$P\Windows\OOBE" AllowOOBEUpdates 0
+$inv = [Globalization.CultureInfo]::InvariantCulture
+$from = (Get-Date).ToUniversalTime().AddDays(-1).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", $inv)
+$till = (Get-Date).ToUniversalTime().AddDays(7).ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", $inv)
+$ux = 'HKLM\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings'
+foreach ($v in 'PauseUpdatesStartTime', 'PauseFeatureUpdatesStartTime', 'PauseQualityUpdatesStartTime') { Set-Reg $ux $v $from String }
+foreach ($v in 'PauseUpdatesExpiryTime', 'PauseFeatureUpdatesEndTime', 'PauseQualityUpdatesEndTime') { Set-Reg $ux $v $till String }
+if ($AskBeforeUpdates) { Set-Reg "$P\Windows\WindowsUpdate\AU" AUOptions 2; Set-Reg "$P\Windows\WindowsUpdate\AU" NoAutoUpdate 0 }
+
+# ---- OneDrive ----
+if ($RemoveOneDrive) {
+  foreach ($exe in "$env:SystemRoot\System32\OneDriveSetup.exe", "$env:SystemRoot\SysWOW64\OneDriveSetup.exe") {
+    if (Test-Path $exe) {
+      "Deleting $exe"
+      & takeown.exe /f $exe | Out-Null
+      & icacls.exe $exe /grant '*S-1-5-32-544:F' | Out-Null
+      Remove-Item $exe -Force -ErrorAction SilentlyContinue
+    }
+  }
+  Remove-Item 'C:\Users\Default\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\OneDrive.lnk' -Force -ErrorAction SilentlyContinue
+}
+
+# Applied by FirstLogon.ps1 - setting it before OOBE can confuse the account pages
+if ($BlockMicrosoftAccount) { New-Item -ItemType File -Path "$env:SystemRoot\Setup\Scripts\BlockMSA.flag" -Force | Out-Null }
+
+# ---- Edge (WebView2 Runtime is a separate install and stays) ----
+if ($RemoveEdge) {
+  # Edge's own uninstaller refuses (region + caller checks), so RemoveEdge.ps1 deletes it directly,
+  # before anyone logs on. FirstLogon.ps1 runs it once more as a backup.
+  & "$env:SystemRoot\Setup\Scripts\RemoveEdge.ps1"
+  New-Item -ItemType File -Path "$env:SystemRoot\Setup\Scripts\RemoveEdge.flag" -Force | Out-Null
+  foreach ($lnk in "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk",
+                   "$env:PUBLIC\Desktop\Microsoft Edge.lnk") {
+    Remove-Item $lnk -Force -ErrorAction SilentlyContinue
+  }
+  Remove-Item -LiteralPath 'HKLM:\SOFTWARE\Microsoft\Active Setup\Installed Components\{9459C573-B17A-45AE-9F64-1857B5D58CEE}' -Recurse -Force -ErrorAction SilentlyContinue
+  # Edge Update keeps running for WebView2, but may not reinstall Edge
+  Set-Reg "$P\EdgeUpdate" 'Install{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}' 0   # Edge Stable: blocked
+  Set-Reg "$P\EdgeUpdate" 'Install{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' 1   # WebView2: allowed
+  Set-Reg 'HKLM\SOFTWARE\Microsoft\EdgeUpdate' DoNotUpdateToEdgeWithChromium 1
+}
+
+# ---- Chrome ----
+if ($ChromeTweaks -and $Browser -eq 'chrome') {
+  $C = 'HKLM\SOFTWARE\Policies\Google\Chrome'
+  Set-Reg $C BackgroundModeEnabled 0                 # Chrome fully closes (no RAM/CPU use while gaming)
+  Set-Reg $C MetricsReportingEnabled 0
+  Set-Reg $C UrlKeyedAnonymizedDataCollectionEnabled 0
+  Set-Reg $C FeedbackSurveysEnabled 0
+  Set-Reg $C PromotionsEnabled 0
+  Set-Reg $C PromotionalTabsEnabled 0
+  Set-Reg $C PrivacySandboxPromptEnabled 0
+  Set-Reg $C PrivacySandboxAdTopicsEnabled 0
+  Set-Reg $C PrivacySandboxSiteEnabledAdsEnabled 0
+  Set-Reg $C PrivacySandboxAdMeasurementEnabled 0
+  Set-Reg $C ShoppingListEnabled 0
+  Set-Reg $C GenAiDefaultSettings 2                  # Chrome AI features off
+  Set-Reg $C GeminiSettings 1                        # Gemini in Chrome off
+  Set-Reg $C NTPCardsVisible 0                       # no cards/ads on the new tab page
+  Set-Reg $C MediaRecommendationsEnabled 0
+  # "Recommended" = default value only, changeable in Chrome settings
+  Set-Reg "$C\Recommended" HighEfficiencyModeEnabled 1   # Memory Saver: unloads inactive tabs
+}
+if ($Browser) {
+  # Offline installer from the ISO or USB stick (\Installers): the browser is there before anyone signs in, so it is
+  # default + pinned right away. Without it, the BrowserSetup task below downloads it once there is internet.
+  if ($B) {
+    $installer = Find-BrowserInstaller $B
+    if (Test-Path -LiteralPath $B.Exe) { "$($B.Name) is already there" }
+    elseif ($installer) { Install-Browser $B $installer }
+    else { "No installer for $($B.Name) found, BrowserSetup will take care of it" }
+    Add-BrowserShortcuts $B
+    Convert-EdgeShortcuts $B
+    if (Test-Path -LiteralPath $B.Exe) { Set-BrowserDefault $B }
+  }
+  # Installs the browser (and WebView2 if missing) as soon as there is internet; retries every startup/logon
+  $action    = New-ScheduledTaskAction -Execute 'powershell.exe' -Argument "-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File `"$env:SystemRoot\Setup\Scripts\BrowserSetup.ps1`""
+  $tStartup  = New-ScheduledTaskTrigger -AtStartup
+  $tStartup.Delay = 'PT30S'
+  $tLogon    = New-ScheduledTaskTrigger -AtLogOn
+  $tLogon.Delay = 'PT1M'
+  $principal = New-ScheduledTaskPrincipal -UserId 'SYSTEM' -LogonType ServiceAccount -RunLevel Highest
+  $settings  = New-ScheduledTaskSettingsSet -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries -StartWhenAvailable -MultipleInstances IgnoreNew -ExecutionTimeLimit (New-TimeSpan -Hours 2)
+  try {
+    Register-ScheduledTask -TaskName 'BrowserSetup' -TaskPath '\' -Action $action -Trigger $tStartup, $tLogon -Principal $principal -Settings $settings -Force -ErrorAction Stop | Out-Null
+    "Registered BrowserSetup task"
+  } catch { "BrowserSetup task failed: $_" }
+}
+
+# ---- Uninstalled built-in apps stay gone ----
+# Windows only removes a provisioned app for the user who clicks "Uninstall"; it comes back for
+# new accounts and after feature updates. This task reacts to the AppX "Remove" event and also
+# deprovisions it. Log: C:\Windows\Setup\Scripts\DeprovisionOnUninstall.log
+# Undo: Unregister-ScheduledTask DeprovisionOnUninstall
+if ($DeprovisionOnUninstall) {
+  $taskXml = @'
+<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo><Description>Uninstalling a provisioned (built-in) app also removes it from the system.</Description></RegistrationInfo>
+  <Triggers>
+    <EventTrigger>
+      <Enabled>true</Enabled>
+      <Subscription>&lt;QueryList&gt;&lt;Query Id="0" Path="Microsoft-Windows-AppXDeploymentServer/Operational"&gt;&lt;Select Path="Microsoft-Windows-AppXDeploymentServer/Operational"&gt;*[System[EventID=400]] and *[EventData[Data[@Name='DeploymentOperation']='2']] and *[EventData[Data[@Name='CallingProcess']!='svchost.exe,ProfSvc']]&lt;/Select&gt;&lt;/Query&gt;&lt;/QueryList&gt;</Subscription>
+      <ValueQueries>
+        <Value name="pkg">Event/EventData/Data[@Name='PackageFullName']</Value>
+        <Value name="sid">Event/System/Security/@UserID</Value>
+      </ValueQueries>
+    </EventTrigger>
+  </Triggers>
+  <Principals><Principal id="Author"><UserId>S-1-5-18</UserId><RunLevel>HighestAvailable</RunLevel></Principal></Principals>
+  <Settings>
+    <MultipleInstancesPolicy>Queue</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <ExecutionTimeLimit>PT10M</ExecutionTimeLimit>
+    <Enabled>true</Enabled>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>powershell.exe</Command>
+      <Arguments>-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File "C:\Windows\Setup\Scripts\DeprovisionOnUninstall.ps1" -PackageFullName "$(pkg)" -Sid "$(sid)"</Arguments>
+    </Exec>
+  </Actions>
+</Task>
+'@
+  try {
+    Register-ScheduledTask -TaskName 'DeprovisionOnUninstall' -TaskPath '\' -Xml $taskXml -Force -ErrorAction Stop | Out-Null
+    "Registered DeprovisionOnUninstall task"
+  } catch { "DeprovisionOnUninstall task failed: $_" }
+}
+# ---- Default user profile (applies to every account created later) ----
+& reg.exe load 'HKU\DefaultUser' 'C:\Users\Default\NTUSER.DAT' | Out-Null
+$U = 'HKEY_USERS\DefaultUser\Software'
+if (Test-Path "$env:SystemRoot\Web\Wallpaper\JTC OS") {   # JTC OS starts in dark mode
+  Set-Reg "$U\Microsoft\Windows\CurrentVersion\Themes\Personalize" AppsUseLightTheme 0
+  Set-Reg "$U\Microsoft\Windows\CurrentVersion\Themes\Personalize" SystemUsesLightTheme 0
+}
+if ($RemoveOneDrive) { & reg.exe delete 'HKU\DefaultUser\Software\Microsoft\Windows\CurrentVersion\Run' /v OneDriveSetup /f 2>$null | Out-Null }
+
+$cdm = "$U\Microsoft\Windows\CurrentVersion\ContentDeliveryManager"
+foreach ($v in 'ContentDeliveryAllowed', 'FeatureManagementEnabled', 'OemPreInstalledAppsEnabled', 'PreInstalledAppsEnabled',
+               'PreInstalledAppsEverEnabled', 'SilentInstalledAppsEnabled', 'SoftLandingEnabled', 'SystemPaneSuggestionsEnabled',
+               'RotatingLockScreenOverlayEnabled', 'SubscribedContentEnabled',
+               'SubscribedContent-310093Enabled', 'SubscribedContent-338387Enabled', 'SubscribedContent-338388Enabled',
+               'SubscribedContent-338389Enabled', 'SubscribedContent-338393Enabled', 'SubscribedContent-353694Enabled',
+               'SubscribedContent-353696Enabled', 'SubscribedContent-353698Enabled') {
+  Set-Reg $cdm $v 0
+}
+Set-Reg "$U\Microsoft\Windows\CurrentVersion\UserProfileEngagement" ScoobeSystemSettingEnabled 0   # "Let's finish setting up"
+Set-Reg "$U\Microsoft\Windows\CurrentVersion\AdvertisingInfo" Enabled 0
+Set-Reg "$U\Microsoft\Windows\CurrentVersion\Privacy" TailoredExperiencesWithDiagnosticDataEnabled 0
+Set-Reg "$U\Microsoft\Windows\CurrentVersion\Search" BingSearchEnabled 0
+Set-Reg "$U\Microsoft\Windows\CurrentVersion\Search" CortanaConsent 0
+Set-Reg "$U\Microsoft\Siuf\Rules" NumberOfSIUFInPeriod 0
+Set-Reg "$U\Policies\Microsoft\Windows\Explorer" DisableSearchBoxSuggestions 1
+Set-Reg "$U\Policies\Microsoft\Windows\WindowsCopilot" TurnOffWindowsCopilot 1
+$adv = "$U\Microsoft\Windows\CurrentVersion\Explorer\Advanced"
+Set-Reg $adv ShowCopilotButton 0
+Set-Reg $adv Start_IrisRecommendations 0     # tips/ads in Win11 Start
+Set-Reg $adv Start_AccountNotifications 0
+Set-Reg $adv ShowSyncProviderNotifications 0 # Explorer ads
+Set-Reg $adv TaskbarMn 0                     # Win11 chat button
+if ($ShowFileExtensions) { Set-Reg $adv HideFileExt 0 }
+Set-Reg $adv AutoCheckSelect 0             # no selection checkboxes on files in Explorer
+if ($TaskbarAlignLeft)   { Set-Reg $adv TaskbarAl 0 }
+if (-not $IsWin11) { Set-Reg "$U\Microsoft\Windows\CurrentVersion\Feeds" ShellFeedsTaskbarViewMode 2 }   # Win10 news off
+
+# Gaming (per user)
+if ($GamingTweaks) {
+  $H = 'HKEY_USERS\DefaultUser'
+  Set-Reg "$U\Microsoft\GameBar" AutoGameModeEnabled 1
+  Set-Reg "$U\Microsoft\GameBar" AllowAutoGameMode 1
+  Set-Reg "$U\Microsoft\GameBar" ShowStartupPanel 0
+  Set-Reg "$U\Microsoft\GameBar" UseNexusForGameBarEnabled 0       # Xbox button doesn't open Game Bar
+  Set-Reg "$U\Microsoft\Windows\CurrentVersion\GameDVR" AppCaptureEnabled 0   # no background recording
+  Set-Reg "$H\System\GameConfigStore" GameDVR_Enabled 0
+  # Raw mouse input: "Enhance pointer precision" off
+  Set-Reg "$H\Control Panel\Mouse" MouseSpeed '0' String
+  Set-Reg "$H\Control Panel\Mouse" MouseThreshold1 '0' String
+  Set-Reg "$H\Control Panel\Mouse" MouseThreshold2 '0' String
+  # No Sticky/Filter/Toggle Keys popups from pressing Shift 5x or holding Shift
+  Set-Reg "$H\Control Panel\Accessibility\StickyKeys" Flags '506' String
+  Set-Reg "$H\Control Panel\Accessibility\Keyboard Response" Flags '122' String
+  Set-Reg "$H\Control Panel\Accessibility\ToggleKeys" Flags '58' String
+}
+
+# Lean visual effects (per user) - same as "Adjust for best performance" + smooth fonts + thumbnails
+if ($LeanVisualEffects) {
+  # Windows 10 can rewrite these at a user's first sign-in, so LeanEffects.ps1 applies them again
+  # through the Windows API (like the Performance Options dialog) once each new user signs in.
+  Set-Reg "$U\Microsoft\Windows\CurrentVersion\RunOnce" LeanEffects 'powershell.exe -NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File C:\Windows\Setup\Scripts\LeanEffects.ps1' String
+  $H = 'HKEY_USERS\DefaultUser'
+  Set-Reg "$U\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects" VisualFXSetting 3   # custom
+  Set-Reg "$H\Control Panel\Desktop" UserPreferencesMask @(0x90, 0x12, 0x03, 0x80, 0x10, 0x00, 0x00, 0x00) Binary
+  Set-Reg "$H\Control Panel\Desktop" FontSmoothing '2' String
+  Set-Reg "$H\Control Panel\Desktop" DragFullWindows '1' String
+  Set-Reg "$H\Control Panel\Desktop" MenuShowDelay '100' String
+  Set-Reg "$H\Control Panel\Desktop\WindowMetrics" MinAnimate '0' String
+  Set-Reg $adv TaskbarAnimations 0
+  Set-Reg $adv ListviewAlphaSelect 0
+  Set-Reg $adv ListviewShadow 0
+  Set-Reg $adv IconsOnly 0
+  Set-Reg "$U\Microsoft\Windows\DWM" EnableAeroPeek 0
+  Set-Reg "$U\Microsoft\Windows\CurrentVersion\Themes\Personalize" EnableTransparency 0
+}
+# Sign-in screen after boot: runs with the system default profile (HKEY_USERS\.DEFAULT), not a user's
+if ($LeanVisualEffects) {
+  Set-Reg 'HKEY_USERS\.DEFAULT\Control Panel\Desktop' UserPreferencesMask @(0x90, 0x12, 0x03, 0x80, 0x10, 0x00, 0x00, 0x00) Binary
+  Set-Reg 'HKEY_USERS\.DEFAULT\Control Panel\Desktop' FontSmoothing '2' String
+  Set-Reg 'HKEY_USERS\.DEFAULT\Control Panel\Desktop\WindowMetrics' MinAnimate '0' String
+}
+if ($NoBackgroundApps) {
+  Set-Reg "$U\Microsoft\Windows\CurrentVersion\BackgroundAccessApplications" GlobalUserDisabled 1
+  Set-Reg "$U\Microsoft\Windows\CurrentVersion\Search" BackgroundAppGlobalToggle 0
+}
+
+[gc]::Collect(); Start-Sleep -Seconds 1
+& reg.exe unload 'HKU\DefaultUser' | Out-Null
+
+# Default layout for new users: Windows 10 empty Start tiles (no Candy Crush etc.) and,
+# on both versions, Chrome pinned to the taskbar where Edge used to be.
+$startPart = ''
+if (-not $IsWin11) {
+  $startPart = @'
+  <LayoutOptions StartTileGroupCellWidth="6" />
+  <DefaultLayoutOverride>
+    <StartLayoutCollection>
+      <defaultlayout:StartLayout GroupCellWidth="6" />
+    </StartLayoutCollection>
+  </DefaultLayoutOverride>
+'@
+}
+$taskbarPart = ''
+if ($Browser) {
+  # File Explorer, then the browser
+  $browserLnk = if ($B) { $B.Lnk } else { 'Microsoft Edge.lnk' }
+  $pins = '        <taskbar:DesktopApp DesktopApplicationID="Microsoft.Windows.Explorer" />',
+          "        <taskbar:DesktopApp DesktopApplicationLinkPath=`"%ALLUSERSPROFILE%\Microsoft\Windows\Start Menu\Programs\$browserLnk`" />"
+  $taskbarPart = "  <CustomTaskbarLayoutCollection PinListPlacement=`"Replace`">`r`n    <defaultlayout:TaskbarLayout>`r`n      <taskbar:TaskbarPinList>`r`n" +
+                 ($pins -join "`r`n") + "`r`n      </taskbar:TaskbarPinList>`r`n    </defaultlayout:TaskbarLayout>`r`n  </CustomTaskbarLayoutCollection>`r`n"
+}
+if ($startPart -or $taskbarPart) {
+  $layout = 'C:\Users\Default\AppData\Local\Microsoft\Windows\Shell\LayoutModification.xml'
+  New-Item -ItemType Directory -Path (Split-Path $layout) -Force | Out-Null
+  '<LayoutModificationTemplate xmlns="http://schemas.microsoft.com/Start/2014/LayoutModification" ' +
+  'xmlns:defaultlayout="http://schemas.microsoft.com/Start/2014/FullDefaultLayout" ' +
+  'xmlns:start="http://schemas.microsoft.com/Start/2014/StartLayout" ' +
+  'xmlns:taskbar="http://schemas.microsoft.com/Start/2014/TaskbarLayout" Version="1">' + "`r`n" +
+  $startPart + $taskbarPart + '</LayoutModificationTemplate>' | Set-Content -Path $layout -Encoding UTF8
+  "Wrote $layout"
+}
+
+# Windows 10 and 11 only append pins from the default-profile file (Chrome ends up far right, defaults stay).
+# Delivered as the "Start Layout" policy, PinListPlacement="Replace" is honoured. FirstLogon.ps1 removes
+# the policy again after the first sign-in, so the taskbar can be rearranged freely afterwards.
+if ($taskbarPart) {
+  $tbXml = "$env:SystemRoot\Setup\Scripts\TaskbarLayout.xml"
+  '<LayoutModificationTemplate xmlns="http://schemas.microsoft.com/Start/2014/LayoutModification" ' +
+  'xmlns:defaultlayout="http://schemas.microsoft.com/Start/2014/FullDefaultLayout" ' +
+  'xmlns:start="http://schemas.microsoft.com/Start/2014/StartLayout" ' +
+  'xmlns:taskbar="http://schemas.microsoft.com/Start/2014/TaskbarLayout" Version="1">' + "`r`n" +
+  $taskbarPart + '</LayoutModificationTemplate>' | Set-Content -Path $tbXml -Encoding UTF8
+  Set-Reg "$P\Windows\Explorer" StartLayoutFile $tbXml ExpandString
+  Set-Reg "$P\Windows\Explorer" LockedStartLayout 1
+  "Taskbar layout policy set: $tbXml"
+}
+
+# ---- Updater ----
+if ($AutoUpdates) {
+  try { & "$env:ProgramFiles\JTC Updater\Install-Updater.ps1" -Version $SetupVersion -Variant lowend }
+  catch { "Updater not installed: $_" }
+} else { Remove-Item "$env:ProgramFiles\JTC Updater" -Recurse -Force -ErrorAction SilentlyContinue }
+
+"Specialize done"
+Set-Content $Done (Get-Date -Format s)
+Stop-Transcript | Out-Null
+]]></File>
+    <File path="C:\Windows\Setup\Scripts\FirstLogon.ps1"><![CDATA[
+# Runs elevated, detached, after the first user logs on.
+Start-Transcript -Path "$env:SystemRoot\Setup\Scripts\FirstLogon.log" -Force | Out-Null
+
+# The setup paused Windows Update so the first start shows no update page: switch it back on
+$ux = 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings'
+foreach ($v in 'PauseUpdatesStartTime', 'PauseFeatureUpdatesStartTime', 'PauseQualityUpdatesStartTime',
+               'PauseUpdatesExpiryTime', 'PauseFeatureUpdatesEndTime', 'PauseQualityUpdatesEndTime') {
+  Remove-ItemProperty -Path $ux -Name $v -ErrorAction SilentlyContinue
+}
+"Windows Update pause removed"
+
+# Block converting local accounts to Microsoft accounts ("Accounts: Block Microsoft accounts" = users can't add).
+# Signing into single apps (Store, Xbox, Minecraft) with a Microsoft account stays possible.
+$msaFlag = "$env:SystemRoot\Setup\Scripts\BlockMSA.flag"
+if (Test-Path $msaFlag) {
+  $k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System'
+  New-ItemProperty -Path $k -Name NoConnectedUser -Value 1 -PropertyType DWord -Force | Out-Null
+  "Microsoft account conversion blocked"
+  Remove-Item $msaFlag -Force -ErrorAction SilentlyContinue
+}
+
+$flag = "$env:SystemRoot\Setup\Scripts\RemoveEdge.flag"
+if (Test-Path $flag) {
+  & "$env:SystemRoot\Setup\Scripts\RemoveEdge.ps1"
+  Remove-Item $flag -Force -ErrorAction SilentlyContinue
+}
+
+# Wait until Start has read the empty pin list, then drop the policy so pins can be changed freely.
+$deadline = (Get-Date).AddMinutes(5)
+while (-not (Get-Process StartMenuExperienceHost -ErrorAction SilentlyContinue) -and (Get-Date) -lt $deadline) { Start-Sleep 3 }
+Start-Sleep 30
+$s = 'HKLM:\SOFTWARE\Microsoft\PolicyManager\current\device\Start'
+foreach ($v in 'ConfigureStartPins', 'ConfigureStartPins_ProviderSet', 'ConfigureStartPins_WinningProvider') {
+  Remove-ItemProperty -Path $s -Name $v -ErrorAction SilentlyContinue
+}
+# Taskbar layout policy has been applied at this sign-in: remove it so pins can be changed
+$ex = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer'
+foreach ($v in 'StartLayoutFile', 'LockedStartLayout') { Remove-ItemProperty -Path $ex -Name $v -ErrorAction SilentlyContinue }
+"Taskbar layout policy removed"
+# Accounts made later start with the same Start pins (Windows copies the Default profile for them)
+$sm = 'AppData\Local\Packages\Microsoft.Windows.StartMenuExperienceHost_cw5n1h2txyewy\LocalState'
+$from = "$env:USERPROFILE\$sm\start2.bin"; $to = "$env:SystemDrive\Users\Default\$sm"
+$deadline = (Get-Date).AddMinutes(1)
+while (-not (Test-Path $from) -and (Get-Date) -lt $deadline) { Start-Sleep 3 }
+if (Test-Path $from) {
+  New-Item -ItemType Directory -Path $to -Force -ErrorAction SilentlyContinue | Out-Null
+  Copy-Item $from "$to\start2.bin" -Force -ErrorAction SilentlyContinue
+}
+"Start pins for new accounts: $(Test-Path "$to\start2.bin")"
+
+# Remove per-user leftovers of removed apps (if any got registered for this user)
+$light = $false; try { $light = (Get-Content "$env:SystemRoot\Setup\Files\options.json" -Raw -ErrorAction Stop | ConvertFrom-Json).debloat -eq 'light' } catch { }
+foreach ($n in 'Microsoft.Copilot', 'Microsoft.OutlookForWindows', 'MSTeams', 'Microsoft.BingSearch', 'Clipchamp.Clipchamp') {
+  if ($light -and $n -eq 'Microsoft.OutlookForWindows') { continue }
+  Get-AppxPackage -Name $n -ErrorAction SilentlyContinue | Remove-AppxPackage -ErrorAction SilentlyContinue
+}
+
+"FirstLogon done"
+Stop-Transcript | Out-Null
+]]></File>
+    <File path="C:\Windows\Setup\Scripts\LeanEffects.ps1"><![CDATA[
+# Lean visual effects for the current user ("Adjust for best performance", but smooth fonts and
+# thumbnails kept). Runs once at each new user's first sign-in. Uses SystemParametersInfo like the
+# Performance Options dialog, so the change applies immediately and Windows doesn't undo it.
+Start-Transcript -Path "$env:LOCALAPPDATA\LeanEffects.log" -Force | Out-Null
+Add-Type @'
+using System;
+using System.Runtime.InteropServices;
+public static class LeanSpi {
+  [StructLayout(LayoutKind.Sequential)]
+  public struct ANIMATIONINFO { public uint cbSize; public int iMinAnimate; }
+  [DllImport("user32.dll", SetLastError = true)]
+  public static extern bool SystemParametersInfo(uint action, uint uiParam, IntPtr pvParam, uint winIni);
+  [DllImport("user32.dll", SetLastError = true, EntryPoint = "SystemParametersInfo")]
+  public static extern bool SystemParametersInfoAnim(uint action, uint uiParam, ref ANIMATIONINFO pvParam, uint winIni);
+}
+'@
+$save = 3   # SPIF_UPDATEINIFILE | SPIF_SENDCHANGE: store in the profile and notify running apps
+
+# Animate windows when minimizing and maximizing: off
+$ai = New-Object LeanSpi+ANIMATIONINFO
+$ai.cbSize = 8; $ai.iMinAnimate = 0
+"Window min/max animation off: $([LeanSpi]::SystemParametersInfoAnim(0x0049, 8, [ref]$ai, $save))"
+
+# Effects switched off by passing FALSE (pvParam = 0)
+$off = [ordered]@{
+  'Animate controls and elements inside windows' = 0x1043   # SPI_SETCLIENTAREAANIMATION
+  'Fade or slide menus into view'                = 0x1003   # SPI_SETMENUANIMATION
+  'Slide open combo boxes'                       = 0x1005   # SPI_SETCOMBOBOXANIMATION
+  'Smooth-scroll list boxes'                     = 0x1007   # SPI_SETLISTBOXSMOOTHSCROLLING
+  'Fade out menu items after clicking'           = 0x1015   # SPI_SETSELECTIONFADE
+  'Fade or slide ToolTips into view'             = 0x1017   # SPI_SETTOOLTIPANIMATION
+  'Show shadows under mouse pointer'             = 0x101B   # SPI_SETCURSORSHADOW
+  'Show shadows under windows'                   = 0x1025   # SPI_SETDROPSHADOW
+}
+foreach ($name in $off.Keys) { "$name off: $([LeanSpi]::SystemParametersInfo($off[$name], 0, [IntPtr]::Zero, $save))" }
+
+# Kept on: smooth edges of screen fonts, show window contents while dragging
+"Font smoothing on: $([LeanSpi]::SystemParametersInfo(0x004B, 1, [IntPtr]::Zero, $save))"        # SPI_SETFONTSMOOTHING
+"Drag full windows on: $([LeanSpi]::SystemParametersInfo(0x0025, 1, [IntPtr]::Zero, $save))"     # SPI_SETDRAGFULLWINDOWS
+
+# Explorer / taskbar / DWM settings (read by Explorer, applied after its restart below)
+$adv = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced'
+Set-ItemProperty $adv TaskbarAnimations 0 -Type DWord
+Set-ItemProperty $adv ListviewAlphaSelect 0 -Type DWord
+Set-ItemProperty $adv ListviewShadow 0 -Type DWord
+Set-ItemProperty $adv IconsOnly 0 -Type DWord
+New-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects' -Force | Out-Null
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\VisualEffects' VisualFXSetting 3 -Type DWord   # "Custom"
+New-Item 'HKCU:\Software\Microsoft\Windows\DWM' -Force | Out-Null
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\DWM' EnableAeroPeek 0 -Type DWord
+New-Item 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' -Force | Out-Null
+Set-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Themes\Personalize' EnableTransparency 0 -Type DWord
+
+# Restart Explorer once so taskbar animations / transparency / Aero Peek pick up the change
+Stop-Process -Name explorer -Force -ErrorAction SilentlyContinue
+Start-Sleep -Seconds 2
+if (-not (Get-Process explorer -ErrorAction SilentlyContinue)) { Start-Process explorer.exe }
+"Done"
+Stop-Transcript | Out-Null
+]]></File>
+    <File path="C:\Windows\Setup\Scripts\RemoveEdge.ps1"><![CDATA[
+# Removes Edge. The WebView2 Runtime (own folder) and Edge Update (keeps WebView2 updated) stay.
+# Edge's own uninstaller refuses (region check + "not uninstallable for process"), so Edge is
+# deleted directly. Runs during setup (Specialize) and again at first logon as a backup.
+$edgeRoot = "${env:ProgramFiles(x86)}\Microsoft\Edge"
+$edgeDir = "$edgeRoot\Application"
+
+# Edge Update may not (re)install Edge; WebView2 stays allowed
+$pol = 'HKLM:\SOFTWARE\Policies\Microsoft\EdgeUpdate'
+New-Item -Path $pol -Force -ErrorAction SilentlyContinue | Out-Null
+New-ItemProperty -Path $pol -Name 'Install{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}' -Value 0 -PropertyType DWord -Force | Out-Null
+New-ItemProperty -Path $pol -Name 'Install{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}' -Value 1 -PropertyType DWord -Force | Out-Null
+
+if (Test-Path $edgeRoot) {
+  "Removing Edge from $edgeRoot"
+  Get-Process msedge, msedge_proxy, pwahelper, identity_helper, cookie_exporter -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+  Get-Process | Where-Object { $_.Path -like "$edgeRoot\*" } | Stop-Process -Force -ErrorAction SilentlyContinue
+  $svc = Get-Service MicrosoftEdgeElevationService -ErrorAction SilentlyContinue
+  if ($svc) { Stop-Service $svc -Force -ErrorAction SilentlyContinue; & sc.exe delete MicrosoftEdgeElevationService | Out-Null; "Deleted MicrosoftEdgeElevationService" }
+  Start-Sleep -Seconds 1
+  Remove-Item -LiteralPath $edgeRoot -Recurse -Force -ErrorAction SilentlyContinue
+  if (Test-Path $edgeRoot) { & cmd.exe /c "rd /s /q `"$edgeRoot`"" 2>$null }
+}
+
+foreach ($k in 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\Microsoft Edge',
+               'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}',
+               'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\ClientState\{56EB18F8-B008-4CBD-B6D2-8C97FE7E9062}',
+               'HKLM:\SOFTWARE\Microsoft\Active Setup\Installed Components\{9459C573-B17A-45AE-9F64-1857B5D58CEE}') {
+  if (Test-Path -LiteralPath $k) { Remove-Item -LiteralPath $k -Recurse -Force -ErrorAction SilentlyContinue }
+}
+
+# Edge's browser registration: otherwise Windows keeps offering "Microsoft Edge" (which no longer
+# exists) in "Select an app to open this link" and the Default apps list
+if (-not (Test-Path "$edgeDir\msedge.exe")) {
+  foreach ($k in 'HKLM:\SOFTWARE\Clients\StartMenuInternet\Microsoft Edge',
+                 'HKLM:\SOFTWARE\WOW6432Node\Clients\StartMenuInternet\Microsoft Edge',
+                 'HKLM:\SOFTWARE\Classes\MSEdgeHTM', 'HKLM:\SOFTWARE\Classes\MSEdgePDF', 'HKLM:\SOFTWARE\Classes\MSEdgeMHT',
+                 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths\msedge.exe') {
+    if (Test-Path -LiteralPath $k) { Remove-Item -LiteralPath $k -Recurse -Force -ErrorAction SilentlyContinue }
+  }
+  foreach ($k in 'HKLM:\SOFTWARE\RegisteredApplications', 'HKLM:\SOFTWARE\WOW6432Node\RegisteredApplications') {
+    Remove-ItemProperty -LiteralPath $k -Name 'Microsoft Edge' -ErrorAction SilentlyContinue
+  }
+  foreach ($ext in '.htm', '.html', '.shtml', '.xht', '.xhtml', '.svg', '.webp', '.pdf', '.mht', '.mhtml') {
+    foreach ($progId in 'MSEdgeHTM', 'MSEdgePDF', 'MSEdgeMHT') {
+      Remove-ItemProperty -LiteralPath "HKLM:\SOFTWARE\Classes\$ext\OpenWithProgids" -Name $progId -ErrorAction SilentlyContinue
+    }
+  }
+  "Edge browser registration removed"
+}
+
+# Shortcuts and taskbar pins (machine-wide, the current user and the default profile)
+$links = @("$env:PUBLIC\Desktop\Microsoft Edge.lnk",
+           "$env:ProgramData\Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk",
+           "$env:SystemDrive\Users\Default\AppData\Roaming\Microsoft\Windows\Start Menu\Programs\Microsoft Edge.lnk")
+foreach ($base in $env:USERPROFILE, "$env:SystemDrive\Users\Default") {
+  $links += "$base\Desktop\Microsoft Edge.lnk",
+            "$base\AppData\Roaming\Microsoft\Internet Explorer\Quick Launch\Microsoft Edge.lnk",
+            "$base\AppData\Roaming\Microsoft\Internet Explorer\Quick Launch\User Pinned\TaskBar\Microsoft Edge.lnk"
+}
+if (Test-Path "$env:SystemRoot\Setup\Scripts\Browsers.ps1") {
+  . "$env:SystemRoot\Setup\Scripts\Browsers.ps1"
+  $newBrowser = $BrowserList[(Get-BrowserChoice)]
+  if ($newBrowser) { Convert-EdgeShortcuts $newBrowser }
+}
+foreach ($lnk in $links) { Remove-Item -LiteralPath $lnk -Force -ErrorAction SilentlyContinue }
+
+"Edge still installed: $(Test-Path "$edgeDir\msedge.exe")"
+"WebView2 still installed: $(Test-Path "${env:ProgramFiles(x86)}\Microsoft\EdgeWebView\Application")"
+]]></File>
+    <File path="C:\Windows\Setup\Scripts\DeprovisionOnUninstall.ps1"><![CDATA[
+# Started by the DeprovisionOnUninstall task (SYSTEM) whenever an app package is removed.
+# If the app is a provisioned (built-in) one and the user really uninstalled it (not an update),
+# it is deprovisioned and removed for all other accounts too.
+param([string]$PackageFullName, [string]$Sid)
+$log = "$env:SystemRoot\Setup\Scripts\DeprovisionOnUninstall.log"
+function Write-Log([string]$m) { try { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $m" | Add-Content -Path $log -Encoding UTF8 } catch { } }
+
+if (-not $PackageFullName) { return }
+if ($Sid -eq 'S-1-5-18') { return }   # removals by Windows itself (servicing) or by this script
+# An account is being deleted: Windows then removes every app of it, also of its temporary setup account "defaultuser0" some
+# minutes after the first sign-in, and names the signed-in user for it. (The task already leaves out its profile service.)
+if (-not (Test-Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$Sid")) { return }
+$name = ($PackageFullName -split '_')[0]
+
+# Frameworks and components other apps or the Store depend on are never touched
+$keep = 'Microsoft.WindowsStore', 'Microsoft.StorePurchaseApp', 'Microsoft.DesktopAppInstaller', 'Microsoft.Winget.*',
+        'Microsoft.SecHealthUI', 'Microsoft.VCLibs.*', 'Microsoft.UI.Xaml.*', 'Microsoft.NET.*',
+        'Microsoft.WindowsAppRuntime.*', 'MicrosoftCorporationII.WinAppRuntime.*', 'Microsoft.Services.Store.Engagement',
+        'Microsoft.HEIFImageExtension', 'Microsoft.VP9VideoExtensions', 'Microsoft.WebMediaExtensions', 'Microsoft.WebpImageExtension',
+        'Microsoft.HEVCVideoExtension', 'Microsoft.AV1VideoExtension', 'Microsoft.RawImageExtension'
+if ($keep | Where-Object { $name -like $_ }) { return }
+
+$prov = @(Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq $name)
+if (-not $prov) { return }   # not a built-in app: normal per-user uninstall
+
+# Updates and deleted accounts remove packages too. Only go on if the user has had no version of it for a whole minute.
+# (-AllUsers: only then Windows tells for whom a package is installed. With -User that list is always empty.)
+foreach ($i in 1..4) {
+  Start-Sleep -Seconds 15
+  try { $all = @(Get-AppxPackage -AllUsers -Name $name -ErrorAction Stop) } catch { Write-Log "$name could not be checked, skipped: $_"; return }
+  foreach ($a in $all) {
+    $info = @($a.PackageUserInformation)
+    if (-not $info) { Write-Log "$name could not be checked, skipped"; return }
+    if ($info | Where-Object { "$($_.UserSecurityId.Sid)" -eq $Sid -and "$($_.InstallState)" -eq 'Installed' }) { Write-Log "$name $($a.Version) is installed for $Sid (update), skipped"; return }
+  }
+}
+
+foreach ($p in $prov) {
+  try { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -AllUsers -ErrorAction Stop | Out-Null }
+  catch { try { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -ErrorAction Stop | Out-Null } catch { Write-Log "deprovision $($p.PackageName) failed: $_"; continue } }
+  Write-Log "Deprovisioned $($p.PackageName) (uninstalled by $Sid)"
+}
+Get-AppxPackage -AllUsers -Name $name -ErrorAction SilentlyContinue | ForEach-Object {
+  try { Remove-AppxPackage -Package $_.PackageFullName -AllUsers -ErrorAction Stop; Write-Log "Removed $($_.PackageFullName) for all users" }
+  catch { Write-Log "remove $($_.PackageFullName) for all users failed: $_" }
+}
+]]></File>
+    <File path="C:\Windows\Setup\Scripts\Browsers.ps1"><![CDATA[
+# The browsers JTC OS can be set up with. Used by Specialize.ps1, BrowserSetup.ps1 and RemoveEdge.ps1.
+# Installers are looked for in \Installers on every drive (JTC OS ISO or USB stick), otherwise downloaded.
+$BrowserList = @{
+  chrome  = @{ Name = 'Google Chrome'; Lnk = 'Google Chrome.lnk'; Exe = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"
+               Files = 'chrome.msi', 'googlechromestandaloneenterprise64.msi'; Args = ''
+               Url = 'https://dl.google.com/dl/chrome/install/googlechromestandaloneenterprise64.msi' }
+  firefox = @{ Name = 'Firefox'; Lnk = 'Firefox.lnk'; Exe = "$env:ProgramFiles\Mozilla Firefox\firefox.exe"
+               Files = 'firefox-{lang}.msi', 'firefox-en-US.msi'; Args = 'TASKBAR_SHORTCUT=false DESKTOP_SHORTCUT=true'
+               Url = 'https://download.mozilla.org/?product=firefox-msi-latest-ssl&os=win64&lang={lang}' }
+  brave   = @{ Name = 'Brave'; Lnk = 'Brave.lnk'; Exe = "$env:ProgramFiles\BraveSoftware\Brave-Browser\Application\brave.exe"
+               Files = , 'brave.exe'; Args = '/silent /install'
+               Url = 'https://github.com/brave/brave-browser/releases/latest/download/BraveBrowserStandaloneSetup.exe' }
+  vivaldi = @{ Name = 'Vivaldi'; Lnk = 'Vivaldi.lnk'; Exe = "$env:ProgramFiles\Vivaldi\Application\vivaldi.exe"
+               Files = , 'vivaldi.exe'; Args = '--vivaldi-silent --do-not-launch-chrome --system-level'; Url = '' }
+  opera   = @{ Name = 'Opera'; Lnk = 'Opera.lnk'; Exe = "$env:ProgramFiles\Opera\opera.exe"
+               Files = , 'opera.exe'; Args = '/silent /allusers=1 /launchopera=0 /setdefaultbrowser=0'; Url = '' }
+}
+$BrowserDefaults = "$env:SystemRoot\Setup\Scripts\BrowserDefaults.xml"
+# While Windows is being installed its language isn't active yet, so the one picked on the setup page comes first
+$BrowserLang = (Get-UICulture).Name
+try { $o = Get-Content "$env:SystemRoot\Setup\Files\options.json" -Raw -ErrorAction Stop | ConvertFrom-Json; if ($o.language) { $BrowserLang = [string]$o.language } } catch { }
+$BrowserLang = if ($BrowserLang -like 'de*') { 'de' } else { 'en-US' }
+
+# The choice from setup ("browser" in options.json), otherwise Chrome. 'edge' keeps Edge.
+function Get-BrowserChoice([string]$Default = 'chrome') {
+  $c = $Default
+  try { $o = Get-Content "$env:SystemRoot\Setup\Files\options.json" -Raw -ErrorAction Stop | ConvertFrom-Json; if ($o.browser) { $c = [string]$o.browser } } catch { }
+  if ($c -ne 'edge' -and -not $BrowserList.ContainsKey($c)) { $c = 'chrome' }
+  $c.ToLower()
+}
+function Find-BrowserInstaller($B) {
+  $dirs = @("$env:SystemRoot\Setup\Files") + @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.Root 'Installers' })
+  foreach ($f in $B.Files) { foreach ($d in $dirs) { $p = Join-Path $d $f.Replace('{lang}', $BrowserLang); if (Test-Path -LiteralPath $p) { return $p } } }
+}
+function Install-Browser($B, [string]$File) {
+  "Installing $($B.Name) from $File"
+  # Vivaldi's installer cannot run from a read-only drive such as the ISO, so .exe installers run from a copy on C:
+  $copy = $null
+  if ($File -notlike '*.msi' -and $File -notlike "$env:SystemDrive\*") {
+    $copy = "$env:SystemRoot\Temp\setup-$(Split-Path $File -Leaf)"
+    try { Copy-Item -LiteralPath $File $copy -Force -ErrorAction Stop; Set-ItemProperty -LiteralPath $copy IsReadOnly $false; $File = $copy } catch { "Copying failed, running it from the drive: $_"; $copy = $null }
+  }
+  $p = if ($File -like '*.msi') { Start-Process msiexec.exe -ArgumentList "/i `"$File`" /qn /norestart $($B.Args)" -PassThru }
+       else { Start-Process $File -ArgumentList $B.Args -PassThru }
+  $null = $p.Handle
+  # A silent installer that shows a window has a problem and waits for a click: close it, or it blocks the whole setup
+  $end = (Get-Date).AddMinutes(15); $shown = 0
+  while (-not $p.WaitForExit(3000)) {
+    $ids = @($p.Id); $all = @(Get-CimInstance Win32_Process -Property ProcessId, ParentProcessId -ErrorAction SilentlyContinue)
+    for ($i = 0; $i -lt $ids.Count; $i++) { $ids += @($all | Where-Object { $_.ParentProcessId -eq $ids[$i] -and $ids -notcontains $_.ProcessId } | ForEach-Object { $_.ProcessId }) }
+    $w = @(Get-Process -Id $ids -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 })
+    if ($w.Count) { $shown++ } else { $shown = 0 }
+    if ($shown -ge 10 -or (Get-Date) -gt $end) {
+      "$($B.Name): $(if ($w.Count) { "installer shows a window ('$($w[0].MainWindowTitle)')" } else { 'installer still running after 15 minutes' }), stopping it"
+      & taskkill.exe /f /t /pid $p.Id 2>&1 | Out-Null; Get-Process -Id $ids -ErrorAction SilentlyContinue | Stop-Process -Force -ErrorAction SilentlyContinue
+      if ($copy) { Start-Sleep 1; Remove-Item -LiteralPath $copy -Force -ErrorAction SilentlyContinue }
+      "installed: $(Test-Path -LiteralPath $B.Exe)"; return
+    }
+  }
+  # some installers hand over to a second process
+  for ($i = 0; $i -lt 60 -and -not (Test-Path -LiteralPath $B.Exe); $i++) { Start-Sleep 2 }
+  "Exit code $($p.ExitCode), installed: $(Test-Path -LiteralPath $B.Exe)"
+  if ($copy) { Remove-Item -LiteralPath $copy -Force -ErrorAction SilentlyContinue }
+  if ($B.Name -eq 'Google Chrome' -and (Test-Path -LiteralPath $B.Exe)) {   # no welcome pages on first start
+    '{"distribution":{"skip_first_run_ui":true,"suppress_first_run_default_browser_prompt":true}}' | Set-Content (Join-Path (Split-Path $B.Exe) 'initial_preferences') -Encoding ASCII
+  }
+}
+# Start menu + desktop shortcut. $Force $false: only where the installer has not made its own
+function New-BrowserShortcut($B, [string]$Path) {
+  $l = (New-Object -ComObject WScript.Shell).CreateShortcut($Path)
+  $l.TargetPath = $B.Exe; $l.WorkingDirectory = Split-Path $B.Exe; $l.IconLocation = "$($B.Exe),0"; $l.Save()
+}
+function Add-BrowserShortcuts($B) {
+  $shell = New-Object -ComObject WScript.Shell
+  foreach ($d in "$env:ProgramData\Microsoft\Windows\Start Menu\Programs", "$env:PUBLIC\Desktop") {
+    # The installer's own shortcut can have another name ("Opera Browser"): give it ours, or the browser is there twice
+    $own = @(Get-ChildItem -LiteralPath $d -Filter *.lnk -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -ne $B.Lnk } |
+      Where-Object { $l = $shell.CreateShortcut($_.FullName); $l.TargetPath -eq $B.Exe -and -not $l.Arguments })
+    foreach ($f in $own) {
+      if (Test-Path -LiteralPath "$d\$($B.Lnk)") { Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue; "Removed second shortcut $($f.FullName)" }
+      else { Rename-Item -LiteralPath $f.FullName $B.Lnk -ErrorAction SilentlyContinue; "Renamed $($f.FullName) to $($B.Lnk)" }
+    }
+    if (-not (Test-Path -LiteralPath "$d\$($B.Lnk)")) { New-BrowserShortcut $B "$d\$($B.Lnk)"; "Created $d\$($B.Lnk)" }
+  }
+}
+# Every shortcut that opens Edge becomes one that opens the chosen browser
+function Convert-EdgeShortcuts($B) {
+  $shell = New-Object -ComObject WScript.Shell
+  $dirs = @("$env:PUBLIC\Desktop", "$env:ProgramData\Microsoft\Windows\Start Menu")
+  $dirs += Get-ChildItem "$env:SystemDrive\Users" -Directory -Force -ErrorAction SilentlyContinue | Where-Object { $_.Name -notin 'Public', 'All Users', 'Default User' } | ForEach-Object {
+    "$($_.FullName)\Desktop", "$($_.FullName)\AppData\Roaming\Microsoft\Windows\Start Menu", "$($_.FullName)\AppData\Roaming\Microsoft\Internet Explorer\Quick Launch" }
+  foreach ($d in $dirs | Where-Object { Test-Path -LiteralPath $_ }) {
+    foreach ($f in Get-ChildItem -LiteralPath $d -Filter *.lnk -Recurse -Force -ErrorAction SilentlyContinue) {
+      if ($f.Name -ne 'Microsoft Edge.lnk' -and $shell.CreateShortcut($f.FullName).TargetPath -notlike '*\msedge.exe') { continue }
+      Remove-Item -LiteralPath $f.FullName -Force -ErrorAction SilentlyContinue
+      $new = Join-Path $f.DirectoryName $B.Lnk
+      if (-not (Test-Path -LiteralPath $new)) { New-BrowserShortcut $B $new }
+      "Replaced $($f.FullName)"
+    }
+  }
+}
+# Everything Windows gives to Edge by default goes to this browser, as far as it can open it. New accounts get this list at
+# their first sign-in. (The "default associations" policy does the same only on company PCs that are in a domain.)
+function Set-BrowserDefault($B) {
+  $apps = Get-Item 'HKLM:\SOFTWARE\RegisteredApplications'
+  foreach ($n in $apps.GetValueNames()) {
+    $cap = "HKLM:\$($apps.GetValue($n))"
+    $cmd = (Get-ItemProperty (Join-Path (Split-Path $cap) 'shell\open\command') -ErrorAction SilentlyContinue).'(default)'
+    if (-not $cmd -or $cmd -notlike "*$(Split-Path (Split-Path $B.Exe) -NoQualifier)*") { continue }
+    $url = Get-Item "$cap\URLAssociations" -ErrorAction SilentlyContinue; $ext = Get-Item "$cap\FileAssociations" -ErrorAction SilentlyContinue
+    if (-not $url -or -not $url.GetValue('https')) { continue }
+    $x = New-Object Xml.XmlDocument; $oem = "$env:SystemRoot\System32\OEMDefaultAssociations.xml"
+    try { $x.Load($oem) } catch { $x.LoadXml('<DefaultAssociations/>') }
+    $new = @(); $gone = @(); $have = @()
+    foreach ($a in @($x.DocumentElement.SelectNodes('Association'))) {
+      $id = $a.GetAttribute('Identifier'); $have += $id
+      if ($a.GetAttribute('ProgId') -notlike 'MSEdge*' -and $a.GetAttribute('ApplicationName') -ne 'Microsoft Edge' -and $id -notin 'http', 'https', '.htm', '.html', '.pdf') { continue }
+      $k = if ($id[0] -eq '.') { $ext } else { $url }; $p = if ($k) { $k.GetValue($id) }
+      if (-not $p) { [void]$a.ParentNode.RemoveChild($a); $gone += $id; continue }
+      $a.RemoveAllAttributes(); $a.SetAttribute('Identifier', $id); $a.SetAttribute('ProgId', $p); $a.SetAttribute('ApplicationName', $B.Name); $new += $id
+    }
+    foreach ($id in 'http', 'https', '.htm', '.html', '.pdf') {
+      $k = if ($id[0] -eq '.') { $ext } else { $url }; $p = if ($k) { $k.GetValue($id) }; if ($have -contains $id -or -not $p) { continue }
+      $a = $x.CreateElement('Association'); $a.SetAttribute('Identifier', $id); $a.SetAttribute('ProgId', $p); $a.SetAttribute('ApplicationName', $B.Name); [void]$x.DocumentElement.AppendChild($a); $new += $id
+    }
+    $x.Save($BrowserDefaults)
+    $o = & dism.exe /Online "/Import-DefaultAppAssociations:$BrowserDefaults" 2>&1; $c = $LASTEXITCODE
+    "Default browser: $($B.Name) for $($new -join ' ') (dism $c$(if ($c) { ": $(@($o | Where-Object { "$_".Trim() })[-1])" })); no app: $($gone -join ' ')"
+    return
+  }
+  "$($B.Name) has not registered itself, default browser not set"
+}
+]]></File>
+    <File path="C:\Windows\Setup\Scripts\BrowserSetup.ps1"><![CDATA[
+# Scheduled task "BrowserSetup" (SYSTEM, every startup + logon) until finished: installs the chosen browser if it was
+# not on the ISO/USB stick and, if missing, the WebView2 Runtime. Once the browser is the default one it
+# deletes itself.
+$ErrorActionPreference = 'Continue'
+$ProgressPreference = 'SilentlyContinue'
+Start-Transcript -Path "$env:SystemRoot\Setup\Scripts\BrowserSetup.log" -Append | Out-Null
+. "$env:SystemRoot\Setup\Scripts\Browsers.ps1"
+$tmp = "$env:SystemRoot\Temp\BrowserSetup"
+New-Item -ItemType Directory -Path $tmp -Force | Out-Null
+$choice = Get-BrowserChoice
+$b = $BrowserList[$choice]
+$wv2Key = 'HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+function Test-WebView2 { $v = (Get-ItemProperty $wv2Key -ErrorAction SilentlyContinue).pv; [bool]($v -and $v -ne '0.0.0.0') }
+function Wait-Internet([int]$Minutes) {
+  $end = (Get-Date).AddMinutes($Minutes)
+  do {
+    & curl.exe -fs -o NUL --max-time 10 'https://www.google.com/generate_204'
+    if ($LASTEXITCODE -eq 0) { return $true }
+    Start-Sleep -Seconds 20
+  } while ((Get-Date) -lt $end)
+  return $false
+}
+
+"$(Get-Date) run started, browser: $choice"
+if ($b -and -not (Test-Path -LiteralPath $b.Exe)) {
+  $f = Find-BrowserInstaller $b
+  if ($f) { Install-Browser $b $f }
+  # No installer on a drive, or it did not work: download it
+  if (Test-Path -LiteralPath $b.Exe) { }
+  elseif (-not $b.Url) { "$($b.Name) is not installed and has no download address, trying again at the next start" }
+  elseif (Wait-Internet 90) {
+    $url = $b.Url.Replace('{lang}', $BrowserLang)
+    $f = "$tmp\browser" + $(if ($b.Files[0] -like '*.msi') { '.msi' } else { '.exe' })
+    & curl.exe -fsSL --retry 3 -o $f $url
+    if ($LASTEXITCODE -eq 0 -and (Get-AuthenticodeSignature $f).Status -eq 'Valid') { Install-Browser $b $f } else { "$($b.Name) download failed (curl $LASTEXITCODE)" }
+  }
+  if (Test-Path -LiteralPath $b.Exe) { Add-BrowserShortcuts $b; Set-BrowserDefault $b }
+}
+if (-not (Test-WebView2) -and (Wait-Internet 90)) {
+  "Installing WebView2 Runtime"
+  & curl.exe -fsSL --retry 3 -o "$tmp\wv2.exe" 'https://go.microsoft.com/fwlink/p/?LinkId=2124703'
+  if ($LASTEXITCODE -eq 0) { Start-Process "$tmp\wv2.exe" -ArgumentList '/silent /install' -Wait }
+  "WebView2 installed: $(Test-WebView2)"
+}
+
+# New accounts get the browser as default at their first sign-in (Set-BrowserDefault). An account that was there before the
+# browser still names Edge; with Edge gone, Windows opens links with the browser anyway, so that counts as well.
+$done = -not $b
+if ($b -and (Test-Path -LiteralPath $b.Exe)) {
+  Add-BrowserShortcuts $b   # again: Opera's installer adds its own shortcuts only after it has reported that it is done
+  Convert-EdgeShortcuts $b
+  $want = if (Test-Path $BrowserDefaults) { ([xml](Get-Content $BrowserDefaults -Raw)).DefaultAssociations.Association | Where-Object Identifier -eq 'https' | ForEach-Object ProgId }
+  # Not the temporary "defaultuser0" of the first start: only real people count
+  $users = @(Get-ChildItem Registry::HKEY_USERS | Where-Object { $_.PSChildName -match '^S-1-5-21-[\d-]+$' -and
+    "$((Get-ItemProperty "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$($_.PSChildName)" -ErrorAction SilentlyContinue).ProfileImagePath)" -notmatch '\\defaultuser\d+$' })
+  if ($users.Count -gt 0) {
+    $notDefault = @($users | Where-Object {
+      $id = (Get-ItemProperty "Registry::$($_.Name)\Software\Microsoft\Windows\Shell\Associations\UrlAssociations\https\UserChoice" -ErrorAction SilentlyContinue).ProgId
+      $id -ne $want -and (-not $id -or (Test-Path "HKLM:\SOFTWARE\Classes\$id")) })
+    $stateFile = "$tmp\logons.txt"
+    $count = [int](Get-Content $stateFile -ErrorAction SilentlyContinue) + 1
+    Set-Content $stateFile $count
+    if ($notDefault.Count -eq 0) { "$($b.Name) is the default browser"; $done = $true }
+    elseif ($count -ge 10) { "$($b.Name) still not default after 10 sign-ins, giving up"; $done = $true }
+    else { "$($b.Name) not default yet (sign-in $count), checking again next sign-in" }
+  }
+}
+if ($done -and (Test-WebView2)) {
+  Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\System' -Name DefaultAssociationsConfiguration -ErrorAction SilentlyContinue
+  Unregister-ScheduledTask -TaskName 'BrowserSetup' -Confirm:$false -ErrorAction SilentlyContinue
+  Remove-Item $tmp -Recurse -Force -ErrorAction SilentlyContinue
+  "Finished, task removed"
+}
+Stop-Transcript | Out-Null
+]]></File>
+    <File path="C:\Program Files\JTC Updater\Updater.cs"><![CDATA[
+// JTC Updater: keeps PCs that were set up with the autounattend file up to date.
+//
+// Runs as a service (SYSTEM) at every boot:
+//   0. waits until Windows has finished its own updates and the lock screen is up
+//   1. shows a maximized log window and blocks keyboard and mouse; LoginBlock.dll keeps the
+//      sign-in options away until this service is done
+//   2. downloads updates.ps1 from the server and checks its signature
+//   3. runs the updates that are newer than this PC's version, then lets the user sign in
+// Without internet the sign-in comes after a few seconds; the file is then fetched in the background
+// and used at the next boot. If the updater crashes or hangs, the sign-in screen comes back by itself.
+// Nothing about the PC is sent to the server. Compiled on the PC by Install-Updater.ps1 (C# 5).
+using System;
+using System.Collections.Generic;
+using System.Diagnostics;
+using System.Drawing;
+using System.IO;
+using System.Net;
+using System.Net.NetworkInformation;
+using System.Runtime.InteropServices;
+using System.Security.Cryptography;
+using System.ServiceProcess;
+using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading;
+using System.Windows.Forms;
+using Microsoft.Win32;
+
+static class Config
+{
+    public const string Url = "https://assets.jonasthecoderx.com/winsetup/";
+    public const string PublicKey = "<RSAKeyValue><Modulus>p8BDjZPnzWdAXVjk/avoEeN78MJ4yFtb6mQ/p/BC0TTK1HLBOTlU7UCRdcZGkBhZ0aisVsiHvIq1Tq9S5dHQQVube/i7xoeaQAwnU/6C6l4A4ratUxw4srAhQjZui0vazpQ1gtglatcdCw5DO2UZiKZNwVYCt+rvXHRELkAff/SV5ftRwwqZPqC/TAmip+cqEw4cLY/3ANLoxJGjMkkJncwvl/iiQz60d3tIrYTjJur5HzgFLVkI1Jtl+nUm6P2/zp9Plx/mqifhL/IRw/MtRTUEuPmq5PSJkdpVqUXTHo2O4H1zYyn/5u8nGQWhkIb88tv/sofrHGuO18LxtjdTHbuzyY9GHYEge+UdF8uxOhBwi7QkiomofD5RWQjq871hqXkvTU0QFK8Ga49hP5T29IuMPI/nVwo+l1DQVd65Bqz5o9t2jAZnGba3m+Gky8EA9kDY138FtZtuXDvrdBO/3F0jxO593hhHkAPFPdyIR0i9BJTVGi8gOLSC3AdxiWKx</Modulus><Exponent>AQAB</Exponent></RSAKeyValue>";
+    public const string RegKey = @"SOFTWARE\JTCUpdater";
+    public const int MaxRunMinutes = 30;      // an update run is stopped after this time
+    public const int MaxWindowsUpdateMinutes = 90;   // longest wait for Windows' own updates at boot
+    public const int MaxFailedBoots = 3;      // then the same file is not tried again
+    public static readonly string Dir = AppDomain.CurrentDomain.BaseDirectory;
+    public static readonly string Pending = Path.Combine(Dir, "updates.ps1");
+    public static readonly string LogFile = Path.Combine(Dir, "updater.log");
+}
+
+static class Program
+{
+    static int Main(string[] args)
+    {
+        if (args.Length == 3 && args[0] == "/ui")
+        {
+            Application.EnableVisualStyles();
+            Native.SetProcessDPIAware();
+            Application.Run(new LogWindow(int.Parse(args[1]), long.Parse(args[2])));
+            return 0;
+        }
+        ServiceBase.Run(new UpdaterService());
+        return 0;
+    }
+}
+
+// ---------------------------------------------------------------- service
+class UpdaterService : ServiceBase
+{
+    readonly Dictionary<string, Process> windows = new Dictionary<string, Process>();
+    readonly ManualResetEvent stopping = new ManualResetEvent(false);
+    Process script;
+    long logStart;   // the window only shows lines from this boot
+
+    public UpdaterService() { ServiceName = "JTCUpdater"; CanStop = true; CanShutdown = true; }
+
+    protected override void OnStart(string[] args)
+    {
+        var t = new Thread(delegate()
+        {
+            try { Work(); }
+            catch (Exception e) { Log("Updater error: " + e.Message); }
+            Release();
+            if (!stopping.WaitOne(0)) Stop();
+        });
+        t.IsBackground = true;
+        t.Start();
+    }
+
+    protected override void OnStop() { stopping.Set(); KillScript(); Release(); }
+    protected override void OnShutdown() { OnStop(); }
+
+    void Work()
+    {
+        // Never during Windows setup / OOBE
+        using (var k = Registry.LocalMachine.OpenSubKey(@"SYSTEM\Setup"))
+            if (k != null && (ToInt(k.GetValue("SystemSetupInProgress")) != 0 || ToInt(k.GetValue("OOBEInProgress")) != 0)) return;
+
+        TrimLog();
+        logStart = File.Exists(Config.LogFile) ? new FileInfo(Config.LogFile).Length : 0;
+        bool boot = Native.GetTickCount64() < 5 * 60 * 1000;   // started by hand later on: only download
+        int have = ToInt(GetReg("Version"));
+        if (boot && !WaitForWindowsUpdate()) return;   // PC is restarting, or Windows needs very long: sign-in is allowed again
+        if (boot) { Log("Looking for updates..."); ShowWindows(); }
+
+        UpdateFile latest = Download(boot ? 20 : 5);
+        UpdateFile file = latest ?? UpdateFile.Load(Config.Pending);   // no internet: maybe there is one from last time
+        if (boot && file != null && file.Version > have && !GivenUp(file)) { Apply(file, have); return; }
+        if (boot && latest != null) Log("Nothing new, this PC has version " + have);
+        Release();
+
+        // No internet yet (e.g. Wi-Fi connects after sign-in): keep trying, for the next boot
+        for (int i = 0; i < 48 && latest == null; i++)
+        {
+            if (stopping.WaitOne(TimeSpan.FromMinutes(5))) return;
+            latest = Download(0);
+        }
+    }
+
+    void Apply(UpdateFile file, int have)
+    {
+        Log("Installing updates: version " + have + " -> " + file.Version);
+        Native.SetThreadExecutionState(0x80000001);   // no sleep while updating
+        WaitUntilSettled();
+
+        // Counted before the run, so a crash or a power cut counts as a failed boot too
+        int tries = file.Hash == GetReg("FailedFile") as string ? ToInt(GetReg("FailedBoots")) : 0;
+        SetReg("FailedBoots", tries + 1, RegistryValueKind.DWord);
+        SetReg("FailedFile", file.Hash, RegistryValueKind.String);
+
+        int code = RunScript();
+        if (stopping.WaitOne(0)) return;
+        if (code == 0 || code == 3010)
+        {
+            DeleteReg("FailedFile"); DeleteReg("FailedBoots");
+            Log("All updates installed, this PC now has version " + ToInt(GetReg("Version")));
+        }
+        else Log("An update did not work (code " + code + "). You can use the PC normally" +
+                 (GivenUp(file) ? ", it will be tried again when a new version is out" : ", it will be tried again at the next boot"));
+        if (code == 3010)
+        {
+            Log("Restarting to finish the updates...");
+            Thread.Sleep(4000);
+            Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 0 /f") { UseShellExecute = false, CreateNoWindow = true });
+            stopping.WaitOne(60000);
+            return;
+        }
+        stopping.WaitOne(code == 0 ? 3000 : 8000);   // time to read the last line
+    }
+
+    int RunScript()
+    {
+        var psi = new ProcessStartInfo(
+            Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
+            "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + Config.Pending + "\"");
+        psi.UseShellExecute = false; psi.CreateNoWindow = true;
+        psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
+        psi.WorkingDirectory = Config.Dir;
+        script = Process.Start(psi);
+        script.OutputDataReceived += delegate(object s, DataReceivedEventArgs e) { if (!string.IsNullOrEmpty(e.Data)) Log("  " + e.Data); };
+        script.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e) { if (!string.IsNullOrEmpty(e.Data)) Log("  " + e.Data); };
+        script.BeginOutputReadLine(); script.BeginErrorReadLine();
+        if (!script.WaitForExit(Config.MaxRunMinutes * 60 * 1000))
+        {
+            Log("Stopped: took longer than " + Config.MaxRunMinutes + " minutes");
+            KillScript();
+            return -1;
+        }
+        // No endless WaitForExit(): a program left running by an update may keep the output open
+        Thread.Sleep(500);
+        return script.ExitCode;
+    }
+
+    void KillScript()
+    {
+        try
+        {
+            if (script == null || script.HasExited) return;
+            Process.Start(new ProcessStartInfo("taskkill.exe", "/T /F /PID " + script.Id) { UseShellExecute = false, CreateNoWindow = true }).WaitForExit(10000);
+        }
+        catch { }
+    }
+
+    static bool GivenUp(UpdateFile f)
+    {
+        return f.Hash == GetReg("FailedFile") as string && ToInt(GetReg("FailedBoots")) >= Config.MaxFailedBoots;
+    }
+
+    // ---- download
+    UpdateFile Download(int waitSeconds)
+    {
+        string channel = (GetReg("Channel") as string) ?? "live";
+        DateTime begin = DateTime.UtcNow, end = begin.AddSeconds(waitSeconds);
+        string error;
+        do
+        {
+            try
+            {
+                ServicePointManager.SecurityProtocol = (SecurityProtocolType)3072;   // TLS 1.2
+                var req = (HttpWebRequest)WebRequest.Create(Config.Url + channel + "/updates.ps1?t=" + DateTime.UtcNow.Ticks);
+                req.Timeout = 8000; req.ReadWriteTimeout = 8000; req.UserAgent = "JTCUpdater";
+                byte[] data;
+                using (var res = req.GetResponse())
+                using (var s = res.GetResponseStream())
+                using (var m = new MemoryStream())
+                {
+                    var buf = new byte[65536]; int n;
+                    while ((n = s.Read(buf, 0, buf.Length)) > 0)
+                    {
+                        m.Write(buf, 0, n);
+                        if (m.Length > 20 * 1024 * 1024) throw new Exception("file too large");
+                    }
+                    data = m.ToArray();
+                }
+                UpdateFile f = UpdateFile.Parse(data, channel);
+                if (f == null) { Log("The update file on the server has no valid signature, ignored"); return null; }
+                File.WriteAllBytes(Config.Pending, data);
+                SetReg("LastCheck", DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss"), RegistryValueKind.String);
+                return f;
+            }
+            catch (Exception e)
+            {
+                error = e.Message;
+                var web = e as WebException;
+                if (web != null && web.Response != null) break;   // the server answered with an error: waiting won't help
+            }
+            if (stopping.WaitOne(1000)) return null;
+            if (!NetworkInterface.GetIsNetworkAvailable() && (DateTime.UtcNow - begin).TotalSeconds > 10) break;   // offline: don't keep people waiting
+        } while (DateTime.UtcNow < end);
+        if (waitSeconds > 0) Log("Update server not reachable: " + error);
+        return null;
+    }
+
+    // ---- sign-in state
+    static bool SomeoneSignedIn()
+    {
+        uint session = Native.WTSGetActiveConsoleSessionId();
+        IntPtr p; int len;
+        if (session != 0xFFFFFFFF && Native.WTSQuerySessionInformation(IntPtr.Zero, session, 5, out p, out len))
+        {
+            string user = Marshal.PtrToStringUni(p);
+            Native.WTSFreeMemory(p);
+            if (!string.IsNullOrEmpty(user)) return true;
+        }
+        return Process.GetProcessesByName("explorer").Length > 0;
+    }
+
+    // After a restart Windows may still be installing its own updates ("Working on updates, don't turn off
+    // your PC"). LogonUI.exe draws that screen too, so nothing may be hidden or changed before it is over.
+    static bool WindowsIsUpdating()
+    {
+        const string cbs = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Component Based Servicing";
+        using (var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+        {
+            // Windows' installer starts by itself (2) as long as an update still has work to do at boot, otherwise only on demand (3)
+            using (var k = hklm.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\TrustedInstaller")) if (k != null && ToInt(k.GetValue("Start")) == 2) return true;
+            using (var k = hklm.OpenSubKey(cbs + @"\RebootInProgress")) if (k != null) return true;
+            using (var k = hklm.OpenSubKey(cbs + @"\SessionsPending")) return k != null && ToInt(k.GetValue("Exclusive")) != 0;
+        }
+    }
+
+    // The update screen ("Working on updates", "Please wait for the TrustedInstaller") is drawn by LogonUI too, so a running
+    // LogonUI says nothing. Windows loads LoginBlock.dll only when it really asks for a sign-in: that is the signal.
+    static bool SignInScreenIsUp()
+    {
+        using (var hklm = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+        using (var k = hklm.OpenSubKey(Config.RegKey + @"\SignIn")) return k != null;
+    }
+
+    // True: Windows is finished and the lock screen has been up for 3 seconds. False: do nothing at this boot.
+    bool WaitForWindowsUpdate()
+    {
+        bool waited = false; int ready = 0, idle = 0;
+        for (int s = 0; s < Config.MaxWindowsUpdateMinutes * 60; s++)
+        {
+            if (SomeoneSignedIn()) return true;
+            ready = SignInScreenIsUp() ? ready + 1 : 0;
+            if (ready > 3)
+            {
+                if (waited) Log("Windows is done");
+                // LoginBlock only works in the first 40 minutes, and nobody should be able to sign in halfway through an update
+                if (Native.GetTickCount64() < 35 * 60 * 1000) return true;
+                Log("Windows took very long, the updates come at the next boot"); return false;
+            }
+            bool installer = Process.GetProcessesByName("TiWorker").Length + Process.GetProcessesByName("TrustedInstaller").Length > 0;
+            bool updating = WindowsIsUpdating();
+            if (!waited && ready == 0 && updating) { waited = true; Log("Windows is still installing its own updates, waiting..."); }
+            // No signal although Windows is not installing anything: no lock screen at all, or LoginBlock is not loaded
+            idle = installer || (updating && s < 600) ? 0 : idle + 1;   // a marker that was left behind must not block forever
+            if (ready == 0 && idle > (Process.GetProcessesByName("LogonUI").Length > 0 ? 240 : 120)) return true;
+            if (stopping.WaitOne(1000)) return false;
+        }
+        Log("Windows is still not done, no updates at this boot");
+        return false;
+    }
+
+    // Some PCs are set up to sign in by themselves. Wait until that is over, because the
+    // updates open the registry files of users who are NOT signed in.
+    void WaitUntilSettled()
+    {
+        int quiet = 0, needed = 4;
+        using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Winlogon"))
+            if (k != null && k.GetValue("AutoAdminLogon") as string == "1") needed = 12;   // set to sign in by itself, LoginBlock can't stop that
+        for (int i = 0; i < 60 && !stopping.WaitOne(1000); i++)
+        {
+            if (SomeoneSignedIn()) { if (Process.GetProcessesByName("explorer").Length > 0) { Thread.Sleep(3000); return; } continue; }
+            quiet = Process.GetProcessesByName("LogonUI").Length > 0 ? quiet + 1 : 0;
+            if (quiet >= needed) return;
+        }
+    }
+
+    // ---- log windows (one on the sign-in screen, one on the user's desktop for accounts that sign in by themselves)
+    static readonly string[] desktops = { @"winsta0\winlogon", @"winsta0\default" };
+    System.Threading.Timer guard;
+
+    void ShowWindows()
+    {
+        lock (windows)
+        {
+            for (int i = 0; i < 80 && !OpenMissing(); i++) if (stopping.WaitOne(125)) return;
+            if (guard == null) guard = new System.Threading.Timer(delegate { lock (windows) if (guard != null) OpenMissing(); }, null, 2000, 2000);
+        }
+    }
+
+    bool OpenMissing()   // also replaces a window that has crashed
+    {
+        string exe = Process.GetCurrentProcess().MainModule.FileName;
+        string cmd = "\"" + exe + "\" /ui " + Process.GetCurrentProcess().Id + " " + logStart;
+        bool all = true;
+        foreach (string d in desktops)
+        {
+            Process p;
+            try { if (!windows.TryGetValue(d, out p) || p.HasExited) windows[d] = Native.StartOnDesktop(cmd, d); }
+            catch { all = false; }
+        }
+        return all;
+    }
+
+    void CloseWindows()
+    {
+        lock (windows)
+        {
+            if (guard != null) { guard.Dispose(); guard = null; }
+            if (windows.Count == 0) return;
+            foreach (var w in windows.Values) { try { if (!w.HasExited) { w.Kill(); w.WaitForExit(2000); } } catch { } }
+            windows.Clear();
+            Native.RestartSignInScreen();
+        }
+    }
+
+    // Allows signing in again until the next boot (a volatile key is gone after a restart)
+    void Release()
+    {
+        try { using (var k = OpenKey()) k.CreateSubKey("Released", RegistryKeyPermissionCheck.Default, RegistryOptions.Volatile).Dispose(); }
+        catch (Exception e) { Log("Release: " + e.Message); }
+        CloseWindows();
+    }
+
+    // ---- small helpers
+    static readonly object logLock = new object();
+    public static void Log(string line)
+    {
+        lock (logLock)
+        {
+            try { File.AppendAllText(Config.LogFile, DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  " + line + "\r\n", new UTF8Encoding(false)); } catch { }
+        }
+    }
+    static void TrimLog()
+    {
+        try { if (new FileInfo(Config.LogFile).Length > 2 * 1024 * 1024) { File.Delete(Config.LogFile + ".old"); File.Move(Config.LogFile, Config.LogFile + ".old"); } } catch { }
+    }
+    static int ToInt(object o) { try { return Convert.ToInt32(o); } catch { return 0; } }
+    static RegistryKey OpenKey()
+    {
+        using (var b = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64)) return b.CreateSubKey(Config.RegKey);
+    }
+    static object GetReg(string name) { using (var k = OpenKey()) return k.GetValue(name); }
+    static void SetReg(string name, object value, RegistryValueKind kind) { using (var k = OpenKey()) k.SetValue(name, value, kind); }
+    static void DeleteReg(string name) { using (var k = OpenKey()) k.DeleteValue(name, false); }
+}
+
+// updates.ps1 as published:
+//   line 1:  # SIGNATURE <base64>            signs every byte after line 1
+//   line 2:  # VERSION <number> CHANNEL <name>
+//   rest:    the script
+class UpdateFile
+{
+    public int Version;
+    public string Hash;
+
+    public static UpdateFile Load(string path)
+    {
+        try
+        {
+            string channel;
+            using (var b = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+            using (var k = b.OpenSubKey(Config.RegKey)) channel = (k == null ? null : k.GetValue("Channel") as string) ?? "live";
+            return File.Exists(path) ? Parse(File.ReadAllBytes(path), channel) : null;
+        }
+        catch { return null; }
+    }
+
+    public static UpdateFile Parse(byte[] data, string channel)
+    {
+        int nl = Array.IndexOf(data, (byte)'\n');
+        if (nl < 0) return null;
+        Match sig = Regex.Match(Encoding.ASCII.GetString(data, 0, nl), @"^# SIGNATURE ([A-Za-z0-9+/=]+)\r?$");
+        if (!sig.Success) return null;
+        byte[] body = new byte[data.Length - nl - 1];
+        Buffer.BlockCopy(data, nl + 1, body, 0, body.Length);
+        using (var rsa = new RSACryptoServiceProvider())
+        {
+            rsa.PersistKeyInCsp = false;
+            rsa.FromXmlString(Config.PublicKey);
+            byte[] s;
+            try { s = Convert.FromBase64String(sig.Groups[1].Value); } catch { return null; }
+            if (!rsa.VerifyData(body, "SHA256", s)) return null;
+        }
+        Match ver = Regex.Match(Encoding.ASCII.GetString(body, 0, Math.Min(200, body.Length)), @"^# VERSION (\d+) CHANNEL (\w+)\r?\n");
+        if (!ver.Success || ver.Groups[2].Value != channel) return null;
+        using (var sha = SHA256.Create())
+            return new UpdateFile { Version = int.Parse(ver.Groups[1].Value), Hash = BitConverter.ToString(sha.ComputeHash(data)).Replace("-", "") };
+    }
+}
+
+// ---------------------------------------------------------------- log window
+class LogWindow : Form
+{
+    readonly Process service;
+    readonly DateTime started = DateTime.UtcNow;
+    readonly List<string> lines = new List<string>();
+    readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
+    long position;
+    string rest = "";
+    int tick;
+    bool installing;
+
+    public LogWindow(int servicePid, long logStart)
+    {
+        try { service = Process.GetProcessById(servicePid); } catch { }
+        position = logStart;
+        Text = "JTC Updater";
+        FormBorderStyle = FormBorderStyle.Sizable;
+        ControlBox = false;                                  // normal frame, no buttons at the top right
+        Rectangle screen = Screen.PrimaryScreen.Bounds;
+        Size = new Size(screen.Width * 6 / 10, screen.Height * 6 / 10);
+        StartPosition = FormStartPosition.CenterScreen;      // opens normal, maximizes itself a moment later
+        ShowInTaskbar = false;
+        TopMost = true;
+        BackColor = Color.FromArgb(12, 14, 20);
+        DoubleBuffered = true;
+        ResizeRedraw = true;
+        MaximizedBounds = screen;                            // over the taskbar too, on PCs that sign in by themselves
+        timer.Interval = 50;
+        timer.Tick += delegate { OnTick(); };
+        timer.Start();
+    }
+
+    protected override void OnShown(EventArgs e) { base.OnShown(e); Cursor.Hide(); OnTick(); }
+
+    void OnTick()
+    {
+        // The window never outlives the service: whatever goes wrong, the PC stays usable
+        if (service == null || service.HasExited || (DateTime.UtcNow - started).TotalMinutes > Config.MaxRunMinutes + 5) { Native.BlockInput(false); Native.RestartSignInScreen(); Environment.Exit(0); }
+        if (WindowState != FormWindowState.Maximized && (DateTime.UtcNow - started).TotalMilliseconds > 900) WindowState = FormWindowState.Maximized;
+        Native.HideSignInScreen();
+        Native.SetWindowPos(Handle, new IntPtr(-1), 0, 0, 0, 0, 0x0053);   // topmost, keep size/position, no activate, show
+        Native.SetForegroundWindow(Handle);
+        Native.BlockInput(true);                                           // again and again: Ctrl+Alt+Del lifts it
+        ReadLog();
+        tick++;
+        Invalidate();
+    }
+
+    void ReadLog()
+    {
+        try
+        {
+            using (var f = new FileStream(Config.LogFile, FileMode.Open, FileAccess.Read, FileShare.ReadWrite | FileShare.Delete))
+            {
+                if (f.Length <= position) return;
+                f.Position = position;
+                var buf = new byte[f.Length - position];
+                int n = f.Read(buf, 0, buf.Length);
+                position += n;
+                string[] parts = (rest + Encoding.UTF8.GetString(buf, 0, n)).Split('\n');
+                rest = parts[parts.Length - 1];
+                for (int i = 0; i < parts.Length - 1; i++)
+                {
+                    string l = parts[i].TrimEnd('\r');
+                    if (l.Length > 11 && l[4] == '-') l = l.Substring(11);     // time without the date
+                    if (l.Length > 0) lines.Add(l);
+                    if (l.Contains("Installing updates:")) installing = true;
+                }
+                if (lines.Count > 500) lines.RemoveRange(0, lines.Count - 500);
+            }
+        }
+        catch { }
+    }
+
+    protected override void OnPaint(PaintEventArgs e)
+    {
+        Graphics g = e.Graphics;
+        g.TextRenderingHint = System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+        Rectangle s = ClientRectangle;
+        if (s.Height < 100) return;
+        float u = Screen.PrimaryScreen.Bounds.Height / 1080f;
+        int pad = (int)(40 * u);
+        using (var title = new Font("Segoe UI Light", 44 * u, GraphicsUnit.Pixel))
+        using (var sub = new Font("Segoe UI", 22 * u, GraphicsUnit.Pixel))
+        using (var mono = new Font("Consolas", 19 * u, GraphicsUnit.Pixel))
+        using (var dim = new SolidBrush(Color.FromArgb(150, 160, 180)))
+        using (var box = new SolidBrush(Color.FromArgb(20, 23, 32)))
+        using (var accent = new SolidBrush(Color.FromArgb(76, 148, 255)))
+        {
+            g.DrawString(installing ? "Installing updates" : "Checking for updates", title, Brushes.White, s.X + pad - 6 * u, s.Y + pad - 10 * u);
+            g.DrawString("Please don't turn off the PC. You can sign in as soon as this is done.", sub, dim, s.X + pad, s.Y + pad + 58 * u);
+
+            var bar = new RectangleF(s.X + pad, s.Y + pad + 108 * u, s.Width - 2 * pad, 4 * u);
+            g.FillRectangle(box, bar);
+            float w = bar.Width * 0.2f, x = bar.X - w + (bar.Width + w) * ((tick % 80) / 80f);
+            float left = Math.Max(bar.X, x), right = Math.Min(bar.Right, x + w);
+            if (right > left) g.FillRectangle(accent, left, bar.Y, right - left, bar.Height);
+
+            var area = new RectangleF(s.X + pad, bar.Bottom + 22 * u, s.Width - 2 * pad, s.Bottom - pad - bar.Bottom - 22 * u);
+            g.FillRectangle(box, area);
+            float lh = 27 * u;
+            int fit = Math.Max(1, (int)((area.Height - 32 * u) / lh));
+            using (var fmt = new StringFormat(StringFormatFlags.NoWrap))
+            {
+                fmt.Trimming = StringTrimming.EllipsisCharacter;
+                int first = Math.Max(0, lines.Count - fit);
+                for (int i = first; i < lines.Count; i++)
+                    g.DrawString(lines[i], mono, i == lines.Count - 1 ? Brushes.White : dim,
+                        new RectangleF(area.X + 20 * u, area.Y + 16 * u + (i - first) * lh, area.Width - 40 * u, lh), fmt);
+            }
+        }
+    }
+
+    protected override void OnFormClosing(FormClosingEventArgs e)
+    {
+        if (e.CloseReason == CloseReason.UserClosing) e.Cancel = true;
+        base.OnFormClosing(e);
+    }
+}
+
+// ---------------------------------------------------------------- Windows API
+static class Native
+{
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    struct STARTUPINFO
+    {
+        public int cb; public string lpReserved, lpDesktop, lpTitle;
+        public int dwX, dwY, dwXSize, dwYSize, dwXCountChars, dwYCountChars, dwFillAttribute, dwFlags;
+        public short wShowWindow, cbReserved2; public IntPtr lpReserved2, hStdInput, hStdOutput, hStdError;
+    }
+    [StructLayout(LayoutKind.Sequential)]
+    struct PROCESS_INFORMATION { public IntPtr hProcess, hThread; public int pid, tid; }
+
+    [DllImport("kernel32.dll")] public static extern ulong GetTickCount64();
+    [DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint flags);
+    [DllImport("kernel32.dll")] public static extern uint WTSGetActiveConsoleSessionId();
+    [DllImport("kernel32.dll")] static extern bool CloseHandle(IntPtr h);
+    [DllImport("wtsapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    public static extern bool WTSQuerySessionInformation(IntPtr server, uint session, int info, out IntPtr buffer, out int bytes);
+    [DllImport("wtsapi32.dll")] public static extern void WTSFreeMemory(IntPtr p);
+    [DllImport("user32.dll")] public static extern bool SetProcessDPIAware();
+    [DllImport("user32.dll")] public static extern bool BlockInput(bool block);
+    [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h);
+    [DllImport("user32.dll")] public static extern bool SetWindowPos(IntPtr h, IntPtr after, int x, int y, int cx, int cy, uint flags);
+    [DllImport("advapi32.dll", SetLastError = true)] static extern bool OpenProcessToken(IntPtr process, uint access, out IntPtr token);
+    [DllImport("advapi32.dll", SetLastError = true)]
+    static extern bool DuplicateTokenEx(IntPtr token, uint access, IntPtr attr, int level, int type, out IntPtr copy);
+    [DllImport("advapi32.dll", SetLastError = true)]
+    static extern bool SetTokenInformation(IntPtr token, int info, ref uint value, int size);
+    [DllImport("advapi32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+    static extern bool CreateProcessAsUser(IntPtr token, string app, StringBuilder cmd, IntPtr pa, IntPtr ta, bool inherit,
+        uint flags, IntPtr env, string dir, ref STARTUPINFO si, out PROCESS_INFORMATION pi);
+
+    delegate bool EnumProc(IntPtr h, IntPtr p);
+    [DllImport("user32.dll")] static extern bool EnumWindows(EnumProc f, IntPtr p);
+    [DllImport("user32.dll")] static extern bool IsWindowVisible(IntPtr h);
+    [DllImport("user32.dll")] static extern bool ShowWindowAsync(IntPtr h, int cmd);
+    [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out uint pid);
+
+    // LogonUI.exe draws the lock and sign-in screen. Windows keeps it above every other window, so
+    // covering it is not enough: its windows are hidden for as long as the log window is there.
+    public static void HideSignInScreen()
+    {
+        var pids = new List<uint>();
+        foreach (var p in Process.GetProcessesByName("LogonUI")) { pids.Add((uint)p.Id); p.Dispose(); }
+        if (pids.Count == 0) return;
+        EnumWindows(delegate(IntPtr h, IntPtr x)
+        {
+            uint pid; GetWindowThreadProcessId(h, out pid);
+            if (pids.Contains(pid) && IsWindowVisible(h)) ShowWindowAsync(h, 0);
+            return true;
+        }, IntPtr.Zero);
+    }
+
+    // Winlogon starts a new, visible one right away
+    public static void RestartSignInScreen()
+    {
+        foreach (var p in Process.GetProcessesByName("LogonUI")) { try { p.Kill(); } catch { } p.Dispose(); }
+    }
+
+    static void Check(bool ok, string what) { if (!ok) throw new Exception(what + " failed (" + Marshal.GetLastWin32Error() + ")"); }
+
+    // Starts a program as SYSTEM in the session at the screen, on the given desktop
+    public static Process StartOnDesktop(string command, string desktop)
+    {
+        uint session = WTSGetActiveConsoleSessionId();
+        if (session == 0xFFFFFFFF || session == 0) throw new Exception("no console session yet");
+        IntPtr token, copy = IntPtr.Zero;
+        Check(OpenProcessToken(Process.GetCurrentProcess().Handle, 0xF01FF, out token), "OpenProcessToken");
+        try
+        {
+            Check(DuplicateTokenEx(token, 0x02000000, IntPtr.Zero, 2, 1, out copy), "DuplicateTokenEx");
+            Check(SetTokenInformation(copy, 12, ref session, 4), "SetTokenInformation");
+            var si = new STARTUPINFO(); si.cb = Marshal.SizeOf(typeof(STARTUPINFO)); si.lpDesktop = desktop;
+            PROCESS_INFORMATION pi;
+            Check(CreateProcessAsUser(copy, null, new StringBuilder(command), IntPtr.Zero, IntPtr.Zero, false, 0, IntPtr.Zero, Config.Dir, ref si, out pi), "CreateProcessAsUser");
+            CloseHandle(pi.hThread);
+            Process p = Process.GetProcessById(pi.pid);
+            IntPtr keep = p.Handle;          // keeps the process object valid
+            CloseHandle(pi.hProcess);
+            return p;
+        }
+        finally { CloseHandle(token); if (copy != IntPtr.Zero) CloseHandle(copy); }
+    }
+}
+]]></File>
+    <File path="C:\Program Files\JTC Updater\LoginBlock.cs"><![CDATA[
+// Removes all sign-in options while the JTC Updater works after a boot: as a credential provider
+// filter it hides every other provider, as a credential provider it offers nothing itself. Both are
+// needed, because Windows brings the password field back when no provider is left. The result is
+// the sign-in background without any fields.
+// Loaded by LogonUI.exe (lock / sign-in screen). It must never lock anyone out, so it only blocks when
+//   - the PC booted less than 40 minutes ago, and
+//   - the updater has not finished yet in this boot (volatile registry key "Released"), and
+//   - the updater service is really running (or Windows is still starting its services).
+// A watcher ends LogonUI as soon as one of these is no longer true; Windows then starts a new
+// sign-in screen with all options. Not loaded in safe mode. Every error means: don't block.
+using System;
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.ServiceProcess;
+using System.Threading;
+using Microsoft.Win32;
+
+[ComImport, Guid("a5da53f9-d475-4080-a120-910c4a739880"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+public interface ICredentialProviderFilter
+{
+    [PreserveSig] int Filter(int scenario, uint flags, IntPtr providers, IntPtr allow, uint count);
+    [PreserveSig] int UpdateRemoteCredential(IntPtr input, IntPtr output);
+}
+
+[ComImport, Guid("d27c3481-5a1c-45b2-8aaa-c20ebbe8229e"), InterfaceType(ComInterfaceType.InterfaceIsIUnknown)]
+public interface ICredentialProvider
+{
+    [PreserveSig] int SetUsageScenario(int scenario, uint flags);
+    [PreserveSig] int SetSerialization(IntPtr serialization);
+    [PreserveSig] int Advise(IntPtr events, IntPtr context);
+    [PreserveSig] int UnAdvise();
+    [PreserveSig] int GetFieldDescriptorCount(out uint count);
+    [PreserveSig] int GetFieldDescriptorAt(uint index, out IntPtr descriptor);
+    [PreserveSig] int GetCredentialCount(out uint count, out uint defaultIndex, out int autoLogon);
+    [PreserveSig] int GetCredentialAt(uint index, out IntPtr credential);
+}
+
+[ComVisible(true), Guid("7E0C9A5B-3C1D-4B52-9C0E-5D1F6A2B8E47"), ClassInterface(ClassInterfaceType.None)]
+public class LoginBlock : ICredentialProviderFilter, ICredentialProvider
+{
+    const int NotImplemented = unchecked((int)0x80004001);
+    static int watching;
+    static bool seen;   // the service was running: if it is gone after that, it is done or has crashed
+
+    public int Filter(int scenario, uint flags, IntPtr providers, IntPtr allow, uint count)
+    {
+        try
+        {
+            if (scenario != 1 && scenario != 2) return 0;   // 1 sign-in, 2 unlock
+            Mark("SignIn");   // the updater waits for this: Windows asks for a sign-in only when its own updates are finished
+            if (!Blocked()) return 0;
+            // The watcher comes first: without it nothing would bring the sign-in back
+            if (Interlocked.Exchange(ref watching, 1) == 0)
+            {
+                var t = new Thread(Watch); t.IsBackground = true; t.Start();
+            }
+            // Only if this provider is in the list too, otherwise Windows would ignore the filter anyway
+            byte[] own = typeof(LoginBlock).GUID.ToByteArray(), id = new byte[16];
+            for (int i = 0; i < count; i++)
+            {
+                Marshal.Copy(new IntPtr(providers.ToInt64() + i * 16), id, 0, 16);
+                bool same = true;
+                for (int b = 0; b < 16; b++) same &= id[b] == own[b];
+                Marshal.WriteInt32(allow, i * 4, same ? 1 : 0);
+            }
+        }
+        catch { }
+        return 0;
+    }
+
+    public int UpdateRemoteCredential(IntPtr input, IntPtr output) { return NotImplemented; }
+
+    // The provider: takes part only while blocked, and has nothing to show
+    public int SetUsageScenario(int scenario, uint flags) { return (scenario == 1 || scenario == 2) && Blocked() ? 0 : NotImplemented; }
+    public int SetSerialization(IntPtr serialization) { return NotImplemented; }
+    public int Advise(IntPtr events, IntPtr context) { return 0; }
+    public int UnAdvise() { return 0; }
+    public int GetFieldDescriptorCount(out uint count) { count = 0; return 0; }
+    public int GetFieldDescriptorAt(uint index, out IntPtr descriptor) { descriptor = IntPtr.Zero; return unchecked((int)0x80070057); }
+    public int GetCredentialCount(out uint count, out uint defaultIndex, out int autoLogon) { count = 0; defaultIndex = 0xFFFFFFFF; autoLogon = 0; return 0; }
+    public int GetCredentialAt(uint index, out IntPtr credential) { credential = IntPtr.Zero; return unchecked((int)0x80070057); }
+
+    static void Watch()
+    {
+        try { while (Blocked()) Thread.Sleep(300); } catch { }
+        Mark("Released");   // the next LogonUI must know it too, also when the updater has crashed
+        if (Process.GetCurrentProcess().ProcessName.Equals("LogonUI", StringComparison.OrdinalIgnoreCase)) Process.GetCurrentProcess().Kill();
+    }
+
+    // Volatile keys: gone after a restart
+    static void Mark(string name)
+    {
+        try
+        {
+            using (var b = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+            using (var k = b.OpenSubKey(@"SOFTWARE\JTCUpdater", true))
+                if (k != null) k.CreateSubKey(name, RegistryKeyPermissionCheck.Default, RegistryOptions.Volatile).Dispose();
+        }
+        catch { }
+    }
+
+    static bool Blocked()
+    {
+        try
+        {
+            ulong up = GetTickCount64();
+            if (up > 40 * 60 * 1000) return false;
+            using (var b = RegistryKey.OpenBaseKey(RegistryHive.LocalMachine, RegistryView.Registry64))
+            {
+                using (var k = b.OpenSubKey(@"SOFTWARE\JTCUpdater\Released")) if (k != null) return false;
+                using (var k = b.OpenSubKey(@"SYSTEM\Setup"))
+                    if (Convert.ToInt32(k.GetValue("SystemSetupInProgress", 0)) != 0 || Convert.ToInt32(k.GetValue("OOBEInProgress", 0)) != 0) return false;
+                using (var k = b.OpenSubKey(@"SYSTEM\CurrentControlSet\Services\JTCUpdater"))
+                    if (k == null || Convert.ToInt32(k.GetValue("Start", 4)) != 2) return false;
+            }
+            bool starting = up < 60 * 1000;
+            try
+            {
+                using (var s = new ServiceController("JTCUpdater"))
+                {
+                    ServiceControllerStatus now = s.Status;
+                    if (now == ServiceControllerStatus.Running || now == ServiceControllerStatus.StartPending) return seen = true;
+                    return now == ServiceControllerStatus.Stopped && starting && !seen;
+                }
+            }
+            catch { return starting && !seen; }
+        }
+        catch { return false; }
+    }
+
+    [DllImport("kernel32.dll")] static extern ulong GetTickCount64();
+}
+]]></File>
+    <File path="C:\Program Files\JTC Updater\Install-Updater.ps1"><![CDATA[
+# Compiles Updater.cs + LoginBlock.cs and registers them as the service "JTCUpdater" (starts at every boot) and its sign-in block.
+# Called by Specialize.ps1 on new installs and by install.ps1 on PCs that are already set up.
+#   -Version     updates up to this number are already part of this installation
+#   -Variant     normal or lowend
+#   -Uninstall   removes the updater (the settings it made stay)
+param([int]$Version = 0, [ValidateSet('normal', 'lowend')][string]$Variant = 'normal',
+      [ValidateSet('live', 'test')][string]$Channel = 'live', [switch]$Uninstall)
+$dir = "$env:ProgramFiles\JTC Updater"
+$exe = "$dir\Updater.exe"
+$key = 'HKLM:\SOFTWARE\JTCUpdater'
+$clsid = '{7E0C9A5B-3C1D-4B52-9C0E-5D1F6A2B8E47}'   # LoginBlock in LoginBlock.cs
+$auth = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Authentication'
+$filterKey = "$auth\Credential Provider Filters\$clsid"
+$providerKey = "$auth\Credential Providers\$clsid"
+$comKey = "HKLM:\SOFTWARE\Classes\CLSID\$clsid"
+$installed = Get-Service JTCUpdater -ErrorAction SilentlyContinue
+
+if ($Uninstall) {
+  Remove-Item $filterKey, $providerKey, $comKey -Recurse -Force -ErrorAction SilentlyContinue   # first: never leave a filter without its updater
+  if ($installed) { Stop-Service JTCUpdater -Force -ErrorAction SilentlyContinue; & sc.exe delete JTCUpdater | Out-Null }
+  Remove-Item $key -Recurse -Force -ErrorAction SilentlyContinue
+  Start-Sleep -Seconds 2
+  Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
+  "JTC Updater removed"
+  return
+}
+
+# A running exe can't be overwritten, but it can be renamed (lets an update replace the updater itself)
+$dll = "$dir\LoginBlock.dll"
+Remove-Item "$dir\*.old-*" -Force -ErrorAction SilentlyContinue
+foreach ($f in $exe, $dll) { if (Test-Path $f) { Rename-Item $f "$(Split-Path $f -Leaf).old-$(Get-Date -Format yyyyMMddHHmmss)" } }
+Add-Type -Path "$dir\Updater.cs" -OutputAssembly $exe -OutputType WindowsApplication -ErrorAction Stop `
+  -ReferencedAssemblies System, System.Core, System.Drawing, System.Windows.Forms, System.ServiceProcess
+Add-Type -Path "$dir\LoginBlock.cs" -OutputAssembly $dll -OutputType Library -ErrorAction Stop -ReferencedAssemblies System, System.ServiceProcess
+if (-not (Test-Path $exe) -or -not (Test-Path $dll)) { throw "Updater.exe / LoginBlock.dll was not created" }
+
+if (-not (Test-Path $key)) { New-Item $key -Force | Out-Null }
+$old = Get-ItemProperty $key
+if ($null -eq $old.Version) { New-ItemProperty $key -Name Version -Value $Version -PropertyType DWord -Force | Out-Null }   # never lowered or raised by a reinstall
+if (-not $old.Variant) { New-ItemProperty $key -Name Variant -Value $Variant -Force | Out-Null }
+if (-not $old.Channel -or $PSBoundParameters.ContainsKey('Channel')) { New-ItemProperty $key -Name Channel -Value $Channel -Force | Out-Null }
+
+if (-not $installed) {
+  New-Service -Name JTCUpdater -BinaryPathName "`"$exe`"" -DisplayName 'JTC Updater' -StartupType Automatic `
+    -Description 'Installs updates for this custom Windows setup at boot, before anyone signs in.' | Out-Null
+}
+# Start with the first services, before the sign-in screen is up
+Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\JTCUpdater' Group 'ProfSvc_Group'
+# After "Shut down", fast startup only resumes Windows and starts no services: updates would be missed
+Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Session Manager\Power' HiberbootEnabled 0 -Type DWord
+
+# Register the sign-in block last, when everything it depends on is there
+$com = "$comKey\InprocServer32"
+New-Item $com -Force | Out-Null
+Set-ItemProperty $comKey '(default)' 'JTC Updater sign-in block'
+Set-ItemProperty $com '(default)' "$env:SystemRoot\System32\mscoree.dll"
+Set-ItemProperty $com ThreadingModel 'Both'
+Set-ItemProperty $com Class 'LoginBlock'
+Set-ItemProperty $com Assembly ([Reflection.AssemblyName]::GetAssemblyName($dll).FullName)
+Set-ItemProperty $com RuntimeVersion 'v4.0.30319'
+Set-ItemProperty $com CodeBase ('file:///' + $dll.Replace('\', '/'))   # with a real space: %20 is not found
+foreach ($k in $providerKey, $filterKey) {
+  New-Item $k -Force | Out-Null
+  Set-ItemProperty $k '(default)' 'JTC Updater sign-in block'
+}
+
+$now = Get-ItemProperty $key
+"JTC Updater installed: version $($now.Version), variant $($now.Variant), channel $($now.Channel)"
+]]></File>
+  </Extensions>
+</unattend>

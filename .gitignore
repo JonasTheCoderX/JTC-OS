@@ -1,0 +1,26 @@
+# Only on the developer's PC
+*.local.ps1
+signing-key.xml
+backup-*/
+failed-install-logs-*/
+iso-out/
+FixNow.*
+LeanEffects.*
+getlogs.cmd
+old-ventoy*
+
+# Not ours to share: Windows files and browser installers
+*.iso
+*.wim
+*.esd
+*.cab
+*.msu
+iso/browsers/
+segoeui.ttf
+
+# Built from the sources
+settings/bin/
+setup/bin/
+setup/texts.h
+branding/*-3840.png
+branding/text-*.png

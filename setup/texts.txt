@@ -1,0 +1,1404 @@
+# Texts of the JTC OS setup page. Every language has the same lines in the same order as [en]; \n is a line break.
+# Build.sh turns this into texts.h and stops if a language or a line is missing. Not listed on purpose: en-GB (= en), es-MX (= es-ES), fr-CA (= fr-FR).
+# App names are the ones Windows itself uses in that language. Keep the three lists in step with $Apps, $LightApps, $MaximumApps
+# and $Capabilities in autounattend.xml (only what is really in Windows 11 25H2).
+[en]
+Set up JTC OS
+Pick what you like. Most of it can be changed later in JTC OS Settings.
+Continue
+Next: choose the disk. Nothing is deleted yet.
+Back
+Choose your language
+Windows and JTC OS are installed in this language.
+Region and keyboard come after the installation.
+Starting Windows Setup …
+Browser
+Installed from this ISO
+This PC
+What it's used for
+Everyday
+Windows' normal power and mouse settings
+Gaming
+Game Mode, full power, no mouse acceleration
+Low-end gaming
+Also saves memory and disk space
+Debloat
+What gets removed
+Light
+Copilot, Recall, Teams, Widgets, News, Weather, Clipchamp, Microsoft 365, Solitaire, To Do, Sticky Notes, Power Automate, Dev Home, Feedback Hub, Get Help, Quick Assist, face sign-in, old Windows tools
+Recommended
+Everything in Light, plus:\nXbox app, Game Bar, OneDrive, Outlook, Phone Link
+Maximum
+Everything in Recommended, plus:\nPaint, Camera, Clock, Media Player
+Account
+How you sign in
+Local account
+Stays on this PC, no internet needed
+Microsoft account
+For Store and OneDrive sync, needs internet
+Windows updates
+Security updates
+Automatic
+Windows installs them by itself
+Ask first
+Windows tells you and waits for you
+[de-DE]
+JTC OS einrichten
+Wähle, was dir gefällt. Das meiste lässt sich später in den JTC OS Settings ändern.
+Weiter
+Danach: Festplatte auswählen. Noch wird nichts gelöscht.
+Zurück
+Sprache wählen
+Windows und JTC OS werden in dieser Sprache installiert.
+Region und Tastatur kommen nach der Installation.
+Windows Setup wird gestartet …
+Browser
+Wird von dieser ISO installiert
+Dieser PC
+Wofür du ihn nutzt
+Alltag
+Normale Energie- und Mauseinstellungen
+Gaming
+Spielmodus, volle Leistung, keine Mausbeschleunigung
+Gaming auf schwachem PC
+Spart zusätzlich Arbeitsspeicher und Speicherplatz
+Entrümpeln
+Was entfernt wird
+Leicht
+Copilot, Recall, Teams, Widgets, Nachrichten, Wetter, Clipchamp, Microsoft 365, Solitaire, To Do, Kurznotizen, Power Automate, Dev Home, Feedback-Hub, Hilfe, Remotehilfe, Anmelden per Gesicht, alte Windows-Tools
+Empfohlen
+Alles aus Leicht, dazu:\nXbox-App, Game Bar, OneDrive, Outlook, Smartphone-Link
+Maximal
+Alles aus Empfohlen, dazu:\nPaint, Kamera, Uhr, Medienwiedergabe
+Konto
+Wie du dich anmeldest
+Lokales Konto
+Bleibt auf diesem PC, ohne Internet
+Microsoft-Konto
+Für Store und OneDrive, braucht Internet
+Windows-Updates
+Sicherheitsupdates
+Automatisch
+Windows installiert sie von selbst
+Erst fragen
+Windows meldet sie und wartet auf dich
+[fr-FR]
+Configurer JTC OS
+Choisissez ce qui vous plaît. Presque tout peut être modifié plus tard dans JTC OS Settings.
+Continuer
+Ensuite : choix du disque. Rien n'est encore effacé.
+Retour
+Choisissez votre langue
+Windows et JTC OS sont installés dans cette langue.
+La région et le clavier viennent après l'installation.
+Démarrage de l'installation de Windows …
+Navigateur
+Installé depuis cette ISO
+Ce PC
+Son utilisation
+Quotidien
+Réglages normaux de Windows pour l'énergie et la souris
+Jeux
+Mode Jeu, pleine puissance, sans accélération de la souris
+Jeux sur PC modeste
+Économise aussi la mémoire et l'espace disque
+Nettoyage
+Ce qui est supprimé
+Léger
+Copilot, Recall, Teams, Widgets, Actualités, Météo, Clipchamp, Microsoft 365, Solitaire, To Do, Pense-bêtes, Power Automate, Dev Home, Hub de commentaires, Obtenir de l'aide, Assistance rapide, connexion par visage, anciens outils Windows
+Recommandé
+Tout de Léger, plus :\nappli Xbox, Game Bar, OneDrive, Outlook, Mobile connecté
+Maximum
+Tout de Recommandé, plus :\nPaint, Caméra, Horloge, Lecteur multimédia
+Compte
+Votre façon de vous connecter
+Compte local
+Reste sur ce PC, sans Internet
+Compte Microsoft
+Pour le Store et OneDrive, Internet requis
+Mises à jour
+Mises à jour de sécurité
+Automatiques
+Windows les installe tout seul
+Demander d'abord
+Windows vous prévient et attend votre accord
+[es-ES]
+Configurar JTC OS
+Elige lo que te guste. Casi todo se puede cambiar después en JTC OS Settings.
+Continuar
+Después: elegir el disco. Todavía no se borra nada.
+Atrás
+Elige tu idioma
+Windows y JTC OS se instalan en este idioma.
+La región y el teclado vienen después de la instalación.
+Iniciando la instalación de Windows …
+Navegador
+Se instala desde esta ISO
+Este PC
+Para qué lo usas
+Uso diario
+Ajustes normales de energía y ratón de Windows
+Juegos
+Modo de juego, máxima potencia, sin aceleración del ratón
+Juegos en PC modesto
+Ahorra también memoria y espacio en disco
+Limpieza
+Lo que se elimina
+Ligera
+Copilot, Recall, Teams, Widgets, Noticias, El tiempo, Clipchamp, Microsoft 365, Solitaire, To Do, Notas rápidas, Power Automate, Dev Home, Centro de opiniones, Obtener ayuda, Asistencia rápida, inicio de sesión facial, herramientas antiguas de Windows
+Recomendada
+Todo lo de Ligera, más:\napp Xbox, Game Bar, OneDrive, Outlook, Enlace Móvil
+Máxima
+Todo lo de Recomendada, más:\nPaint, Cámara, Reloj, Reproductor multimedia
+Cuenta
+Cómo inicias sesión
+Cuenta local
+Se queda en este PC, sin internet
+Cuenta Microsoft
+Para Store y OneDrive, necesita internet
+Actualizaciones
+Actualizaciones de seguridad
+Automáticas
+Windows las instala solo
+Preguntar antes
+Windows te avisa y espera tu respuesta
+[it-IT]
+Configura JTC OS
+Scegli quello che preferisci. Quasi tutto si può cambiare dopo in JTC OS Settings.
+Continua
+Poi: scelta del disco. Non viene ancora cancellato nulla.
+Indietro
+Scegli la lingua
+Windows e JTC OS vengono installati in questa lingua.
+Area geografica e tastiera si scelgono dopo l'installazione.
+Avvio dell'installazione di Windows …
+Browser
+Installato da questa ISO
+Questo PC
+Per cosa lo usi
+Uso quotidiano
+Impostazioni normali di Windows per energia e mouse
+Giochi
+Modalità gioco, massima potenza, nessuna accelerazione del mouse
+Giochi su PC modesto
+Risparmia anche memoria e spazio su disco
+Pulizia
+Cosa viene rimosso
+Leggera
+Copilot, Recall, Teams, Widget, Notizie, Meteo, Clipchamp, Microsoft 365, Solitaire, To Do, Note adesive, Power Automate, Dev Home, Hub di Feedback, Richiesta supporto, Assistenza rapida, accesso con il volto, vecchi strumenti di Windows
+Consigliata
+Tutto di Leggera, più:\napp Xbox, Game Bar, OneDrive, Outlook, Collegamento al telefono
+Massima
+Tutto di Consigliata, più:\nPaint, Fotocamera, Orologio, Lettore multimediale
+Account
+Come accedi
+Account locale
+Resta su questo PC, senza Internet
+Account Microsoft
+Per Store e OneDrive, serve Internet
+Aggiornamenti
+Aggiornamenti di sicurezza
+Automatici
+Windows li installa da solo
+Chiedi prima
+Windows ti avvisa e aspetta te
+[pl-PL]
+Skonfiguruj JTC OS
+Wybierz, co chcesz. Większość można później zmienić w JTC OS Settings.
+Dalej
+Następnie: wybór dysku. Nic nie zostało jeszcze usunięte.
+Wstecz
+Wybierz język
+Windows i JTC OS zostaną zainstalowane w tym języku.
+Region i klawiaturę wybierzesz po instalacji.
+Uruchamianie instalatora Windows …
+Przeglądarka
+Instalowana z tego obrazu ISO
+Ten komputer
+Do czego służy
+Na co dzień
+Zwykłe ustawienia zasilania i myszy w Windows
+Gry
+Tryb gry, pełna moc, bez przyspieszenia myszy
+Gry na słabszym PC
+Oszczędza też pamięć i miejsce na dysku
+Odchudzanie
+Co zostanie usunięte
+Lekkie
+Copilot, Recall, Teams, Widżety, Wiadomości, Pogoda, Clipchamp, Microsoft 365, Solitaire, To Do, Notatki samoprzylepne, Power Automate, Dev Home, Centrum opinii, Uzyskaj pomoc, Szybka pomoc, logowanie twarzą, stare narzędzia Windows
+Zalecane
+Wszystko z Lekkie oraz:\naplikacja Xbox, Game Bar, OneDrive, Outlook, Łącze z telefonem
+Maksymalne
+Wszystko z Zalecane oraz:\nPaint, Aparat, Zegar, Odtwarzacz multimedialny
+Konto
+Jak się logujesz
+Konto lokalne
+Zostaje na tym komputerze, bez internetu
+Konto Microsoft
+Dla Sklepu i OneDrive, wymaga internetu
+Aktualizacje
+Aktualizacje zabezpieczeń
+Automatycznie
+Windows instaluje je sam
+Najpierw pytaj
+Windows powiadamia i czeka na Ciebie
+[tr-TR]
+JTC OS'yi ayarla
+İstediğini seç. Çoğu daha sonra JTC OS Settings'te değiştirilebilir.
+Devam
+Sonraki adım: diski seçmek. Henüz hiçbir şey silinmiyor.
+Geri
+Dilini seç
+Windows ve JTC OS bu dilde yüklenir.
+Bölge ve klavye yüklemeden sonra sorulur.
+Windows Kurulumu başlatılıyor …
+Tarayıcı
+Bu ISO'dan yüklenir
+Bu bilgisayar
+Ne için kullanılıyor
+Günlük
+Windows'un normal güç ve fare ayarları
+Oyun
+Oyun Modu, tam güç, fare ivmesi yok
+Zayıf PC'de oyun
+Bellek ve disk alanından da tasarruf eder
+Temizlik
+Neler kaldırılır
+Hafif
+Copilot, Recall, Teams, Pencere öğeleri, Haberler, Hava Durumu, Clipchamp, Microsoft 365, Solitaire, To Do, Yapışkan Notlar, Power Automate, Dev Home, Geri Bildirim Merkezi, Yardım Al, Hızlı Yardım, yüzle oturum açma, eski Windows araçları
+Önerilen
+Hafif'teki her şey ve:\nXbox uygulaması, Game Bar, OneDrive, Outlook, Telefon Bağlantısı
+En fazla
+Önerilen'deki her şey ve:\nPaint, Kamera, Saat, Medya Oynatıcı
+Hesap
+Nasıl oturum açıyorsun
+Yerel hesap
+Bu bilgisayarda kalır, internet gerekmez
+Microsoft hesabı
+Store ve OneDrive için, internet gerekir
+Güncelleştirmeler
+Güvenlik güncelleştirmeleri
+Otomatik
+Windows kendisi yükler
+Önce sor
+Windows haber verir ve seni bekler
+[ja-JP]
+JTC OS のセットアップ
+お好みで選んでください。ほとんどの項目は後から JTC OS Settings で変更できます。
+続ける
+次はディスクの選択です。まだ何も削除されません。
+戻る
+言語を選択
+Windows と JTC OS はこの言語でインストールされます。
+地域とキーボードはインストール後に設定します。
+Windows セットアップを開始しています…
+ブラウザー
+この ISO からインストール
+この PC
+使いみち
+普段使い
+Windows 標準の電源とマウスの設定
+ゲーム
+ゲーム モード、最大性能、マウス加速なし
+低スペック PC でゲーム
+メモリとディスク容量も節約
+不要アプリの削除
+削除されるもの
+軽め
+Copilot、Recall、Teams、ウィジェット、ニュース、天気、Clipchamp、Microsoft 365、Solitaire、To Do、付箋、Power Automate、Dev Home、フィードバック Hub、問い合わせ、クイック アシスト、顔認証サインイン、古い Windows ツール
+おすすめ
+「軽め」のすべてに加えて:\nXbox アプリ、Game Bar、OneDrive、Outlook、スマートフォン連携
+最大
+「おすすめ」のすべてに加えて:\nペイント、カメラ、クロック、メディア プレーヤー
+アカウント
+サインイン方法
+ローカル アカウント
+この PC 内だけ、インターネット不要
+Microsoft アカウント
+Store と OneDrive の同期用、インターネットが必要
+Windows の更新
+セキュリティ更新プログラム
+自動
+Windows が自動でインストールします
+確認してから
+Windows が通知し、操作を待ちます
+[zh-CN]
+设置 JTC OS
+按喜好选择。大部分选项以后可以在 JTC OS Settings 中更改。
+继续
+下一步：选择磁盘。现在还不会删除任何内容。
+返回
+选择语言
+Windows 和 JTC OS 将以此语言安装。
+区域和键盘在安装后设置。
+正在启动 Windows 安装程序…
+浏览器
+从此 ISO 安装
+这台电脑
+主要用途
+日常
+Windows 默认的电源和鼠标设置
+游戏
+游戏模式、全性能、无鼠标加速
+低配电脑游戏
+还会节省内存和磁盘空间
+精简
+将被移除的内容
+轻度
+Copilot、Recall、Teams、小组件、资讯、天气、Clipchamp、Microsoft 365、Solitaire、To Do、便笺、Power Automate、Dev Home、反馈中心、获取帮助、快速助手、人脸登录、旧版 Windows 工具
+推荐
+包含“轻度”的全部内容，另加：\nXbox 应用、Game Bar、OneDrive、Outlook、手机连接
+最大
+包含“推荐”的全部内容，另加：\n画图、相机、时钟、媒体播放器
+帐户
+登录方式
+本地帐户
+只保存在这台电脑上，无需联网
+Microsoft 帐户
+用于应用商店和 OneDrive 同步，需要联网
+Windows 更新
+安全更新
+自动
+Windows 自行安装
+先询问
+Windows 会通知你并等待你操作
+[pt-BR]
+Configurar o JTC OS
+Escolha o que preferir. Quase tudo pode ser alterado depois no JTC OS Settings.
+Continuar
+A seguir: escolher o disco. Nada foi apagado ainda.
+Voltar
+Escolha seu idioma
+O Windows e o JTC OS são instalados neste idioma.
+Região e teclado vêm depois da instalação.
+Iniciando a instalação do Windows …
+Navegador
+Instalado a partir desta ISO
+Este PC
+Para que é usado
+Dia a dia
+Configurações normais de energia e mouse do Windows
+Jogos
+Modo de Jogo, potência total, sem aceleração do mouse
+Jogos em PC fraco
+Também economiza memória e espaço em disco
+Limpeza
+O que é removido
+Leve
+Copilot, Recall, Teams, Widgets, Notícias, Clima, Clipchamp, Microsoft 365, Solitaire, To Do, Notas Autoadesivas, Power Automate, Dev Home, Hub de Comentários, Obter Ajuda, Assistência Rápida, entrada com o rosto, ferramentas antigas do Windows
+Recomendada
+Tudo da Leve, mais:\naplicativo Xbox, Game Bar, OneDrive, Outlook, Vincular ao Celular
+Máxima
+Tudo da Recomendada, mais:\nPaint, Câmera, Relógio, Reprodutor Multimídia
+Conta
+Como você entra
+Conta local
+Fica neste PC, sem precisar de internet
+Conta Microsoft
+Para Store e OneDrive, precisa de internet
+Atualizações
+Atualizações de segurança
+Automáticas
+O Windows instala sozinho
+Perguntar antes
+O Windows avisa e espera por você
+[pt-PT]
+Configurar o JTC OS
+Escolha o que preferir. Quase tudo pode ser alterado depois no JTC OS Settings.
+Continuar
+A seguir: escolher o disco. Ainda nada é apagado.
+Retroceder
+Escolha o seu idioma
+O Windows e o JTC OS são instalados neste idioma.
+A região e o teclado vêm depois da instalação.
+A iniciar a instalação do Windows …
+Browser
+Instalado a partir desta ISO
+Este PC
+Para que é usado
+Dia a dia
+Definições normais de energia e rato do Windows
+Jogos
+Modo de Jogo, potência máxima, sem aceleração do rato
+Jogos em PC fraco
+Também poupa memória e espaço em disco
+Limpeza
+O que é removido
+Ligeira
+Copilot, Recall, Teams, Widgets, Notícias, Meteorologia, Clipchamp, Microsoft 365, Solitaire, To Do, Notas Autocolantes, Power Automate, Dev Home, Hub de Comentários, Obter Ajuda, Assistência Rápida, início de sessão com o rosto, ferramentas antigas do Windows
+Recomendada
+Tudo da Ligeira, mais:\naplicação Xbox, Game Bar, OneDrive, Outlook, Ligação ao Telemóvel
+Máxima
+Tudo da Recomendada, mais:\nPaint, Câmara, Relógio, Leitor de Multimédia
+Conta
+Como inicia sessão
+Conta local
+Fica neste PC, sem precisar de Internet
+Conta Microsoft
+Para a Store e o OneDrive, precisa de Internet
+Atualizações
+Atualizações de segurança
+Automáticas
+O Windows instala-as sozinho
+Perguntar primeiro
+O Windows avisa e espera por si
+[ar-SA]
+إعداد JTC OS
+اختر ما يناسبك. يمكن تغيير معظم الخيارات لاحقًا في JTC OS Settings.
+متابعة
+التالي: اختيار القرص. لم يُحذف أي شيء بعد.
+رجوع
+اختر لغتك
+سيتم تثبيت Windows و JTC OS بهذه اللغة.
+تأتي المنطقة ولوحة المفاتيح بعد التثبيت.
+جارٍ بدء إعداد Windows …
+المتصفح
+يُثبَّت من ملف ISO هذا
+هذا الكمبيوتر
+الغرض من استخدامه
+استخدام يومي
+إعدادات Windows العادية للطاقة والماوس
+الألعاب
+وضع اللعب، أقصى أداء، بدون تسارع الماوس
+ألعاب على جهاز ضعيف
+يوفر أيضًا الذاكرة ومساحة القرص
+إزالة الزوائد
+ما ستتم إزالته
+خفيف
+Copilot، Recall، Teams، عناصر واجهة المستخدم، الأخبار، الطقس، Clipchamp، Microsoft 365، Solitaire، To Do، الملاحظات الملصقة، Power Automate، Dev Home، مركز الملاحظات، الحصول على المساعدة، المساعدة السريعة، تسجيل الدخول بالوجه، أدوات Windows القديمة
+موصى به
+كل ما في "خفيف" بالإضافة إلى:\nتطبيق Xbox، Game Bar، OneDrive، Outlook، ربط الهاتف
+الحد الأقصى
+كل ما في "موصى به" بالإضافة إلى:\nالرسام، الكاميرا، الساعة، مشغل الوسائط
+الحساب
+طريقة تسجيل الدخول
+حساب محلي
+يبقى على هذا الكمبيوتر، دون إنترنت
+حساب Microsoft
+لمزامنة المتجر و OneDrive، يتطلب الإنترنت
+تحديثات Windows
+تحديثات الأمان
+تلقائي
+يثبّتها Windows من تلقاء نفسه
+السؤال أولاً
+يخبرك Windows وينتظر موافقتك
+[he-IL]
+הגדרת JTC OS
+בחרו מה שמתאים לכם. את רוב האפשרויות אפשר לשנות אחר כך ב-JTC OS Settings.
+המשך
+בשלב הבא: בחירת הדיסק. עדיין לא נמחק דבר.
+הקודם
+בחרו שפה
+Windows ו-JTC OS יותקנו בשפה זו.
+האזור והמקלדת ייקבעו אחרי ההתקנה.
+מפעיל את התקנת Windows …
+דפדפן
+מותקן מקובץ ISO זה
+מחשב זה
+למה הוא משמש
+שימוש יומיומי
+הגדרות החשמל והעכבר הרגילות של Windows
+משחקים
+מצב משחק, עוצמה מלאה, ללא האצת עכבר
+משחקים במחשב חלש
+חוסך גם זיכרון ושטח דיסק
+ניקוי
+מה יוסר
+קל
+Copilot, Recall, Teams, יישומונים, חדשות, מזג אוויר, Clipchamp, Microsoft 365, Solitaire, To Do, פתקים נדבקים, Power Automate, Dev Home, מרכז המשוב, קבלת עזרה, עזרה מהירה, כניסה בזיהוי פנים, כלי Windows ישנים
+מומלץ
+כל מה שב"קל", ובנוסף:\nאפליקציית Xbox, Game Bar, OneDrive, Outlook, קישור לטלפון
+מרבי
+כל מה שב"מומלץ", ובנוסף:\nצייר, מצלמה, שעון, נגן מדיה
+חשבון
+איך נכנסים
+חשבון מקומי
+נשאר במחשב זה, ללא צורך באינטרנט
+חשבון Microsoft
+לסנכרון Store ו-OneDrive, דורש אינטרנט
+עדכוני Windows
+עדכוני אבטחה
+אוטומטי
+Windows מתקין אותם בעצמו
+לשאול קודם
+Windows מודיע וממתין לכם
+[uk-UA]
+Налаштування JTC OS
+Виберіть, що вам до вподоби. Майже все можна змінити пізніше в JTC OS Settings.
+Продовжити
+Далі: вибір диска. Поки що нічого не видаляється.
+Назад
+Виберіть мову
+Windows і JTC OS буде встановлено цією мовою.
+Регіон і клавіатуру можна вибрати після встановлення.
+Запуск інсталятора Windows …
+Браузер
+Встановлюється з цього ISO
+Цей ПК
+Для чого він
+Щоденний
+Звичайні параметри живлення й миші Windows
+Ігри
+Ігровий режим, повна потужність, без прискорення миші
+Ігри на слабкому ПК
+Також заощаджує пам'ять і місце на диску
+Очищення
+Що буде видалено
+Легке
+Copilot, Recall, Teams, Віджети, Новини, Погода, Clipchamp, Microsoft 365, Solitaire, To Do, Нотатки, Power Automate, Dev Home, Центр відгуків, Отримати довідку, Швидка допомога, вхід за обличчям, старі інструменти Windows
+Рекомендоване
+Усе з «Легке», а також:\nпрограма Xbox, Game Bar, OneDrive, Outlook, Зв'язок зі смартфоном
+Максимальне
+Усе з «Рекомендоване», а також:\nPaint, Камера, Годинник, Медіапрогравач
+Обліковий запис
+Як ви входите
+Локальний запис
+Лише на цьому ПК, без інтернету
+Обліковий запис Microsoft
+Для Store та OneDrive, потрібен інтернет
+Оновлення
+Оновлення безпеки
+Автоматично
+Windows встановлює їх сама
+Спочатку питати
+Windows повідомляє й чекає на вас
+[cs-CZ]
+Nastavení JTC OS
+Vyberte si, co chcete. Většinu lze později změnit v JTC OS Settings.
+Pokračovat
+Dále: výběr disku. Zatím se nic nemaže.
+Zpět
+Vyberte jazyk
+Windows a JTC OS se nainstalují v tomto jazyce.
+Oblast a klávesnice přijdou na řadu po instalaci.
+Spouští se instalace Windows …
+Prohlížeč
+Nainstaluje se z tohoto ISO
+Tento počítač
+K čemu slouží
+Každodenní
+Běžné nastavení napájení a myši ve Windows
+Hraní
+Herní režim, plný výkon, bez akcelerace myši
+Hraní na slabším PC
+Šetří také paměť a místo na disku
+Pročištění
+Co se odebere
+Lehké
+Copilot, Recall, Teams, Widgety, Zprávy, Počasí, Clipchamp, Microsoft 365, Solitaire, To Do, Rychlé poznámky, Power Automate, Dev Home, Centrum Feedback, Získat pomoc, Rychlá pomoc, přihlášení obličejem, staré nástroje Windows
+Doporučené
+Vše z Lehké a navíc:\naplikace Xbox, Game Bar, OneDrive, Outlook, Propojení s telefonem
+Maximální
+Vše z Doporučené a navíc:\nMalování, Kamera, Hodiny, Přehrávač médií
+Účet
+Jak se přihlašujete
+Místní účet
+Zůstává v tomto počítači, bez internetu
+Účet Microsoft
+Pro Store a OneDrive, vyžaduje internet
+Aktualizace
+Aktualizace zabezpečení
+Automaticky
+Windows je nainstaluje sám
+Nejdřív se zeptat
+Windows upozorní a počká na vás
+[sk-SK]
+Nastavenie JTC OS
+Vyberte si, čo chcete. Väčšinu možno neskôr zmeniť v JTC OS Settings.
+Pokračovať
+Ďalej: výber disku. Zatiaľ sa nič nemaže.
+Späť
+Vyberte jazyk
+Windows a JTC OS sa nainštalujú v tomto jazyku.
+Oblasť a klávesnica prídu na rad po inštalácii.
+Spúšťa sa inštalácia Windows …
+Prehliadač
+Nainštaluje sa z tohto ISO
+Tento počítač
+Na čo slúži
+Každodenné
+Bežné nastavenia napájania a myši vo Windows
+Hranie
+Herný režim, plný výkon, bez akcelerácie myši
+Hranie na slabšom PC
+Šetrí aj pamäť a miesto na disku
+Prečistenie
+Čo sa odstráni
+Ľahké
+Copilot, Recall, Teams, Miniaplikácie, Správy, Počasie, Clipchamp, Microsoft 365, Solitaire, To Do, Rýchle poznámky, Power Automate, Dev Home, Centrum pripomienok, Získať pomoc, Rýchla pomoc, prihlásenie tvárou, staré nástroje Windows
+Odporúčané
+Všetko z Ľahké a navyše:\naplikácia Xbox, Game Bar, OneDrive, Outlook, Prepojenie s telefónom
+Maximálne
+Všetko z Odporúčané a navyše:\nSkicár, Kamera, Hodiny, Prehrávač médií
+Konto
+Ako sa prihlasujete
+Lokálne konto
+Zostáva v tomto počítači, bez internetu
+Konto Microsoft
+Pre Store a OneDrive, vyžaduje internet
+Aktualizácie
+Aktualizácie zabezpečenia
+Automaticky
+Windows ich nainštaluje sám
+Najprv sa opýtať
+Windows upozorní a počká na vás
+[sv-SE]
+Konfigurera JTC OS
+Välj det du gillar. Det mesta kan ändras senare i JTC OS Settings.
+Fortsätt
+Härnäst: välj disk. Inget raderas ännu.
+Tillbaka
+Välj språk
+Windows och JTC OS installeras på det här språket.
+Region och tangentbord kommer efter installationen.
+Startar Windows-installationen …
+Webbläsare
+Installeras från den här ISO-filen
+Den här datorn
+Vad den används till
+Vardag
+Windows vanliga energi- och musinställningar
+Spel
+Spelläge, full kraft, ingen musacceleration
+Spel på svag dator
+Sparar även minne och diskutrymme
+Rensning
+Det här tas bort
+Lätt
+Copilot, Recall, Teams, Widgetar, Nyheter, Väder, Clipchamp, Microsoft 365, Solitaire, To Do, Fästisar, Power Automate, Dev Home, Feedbackhubben, Få hjälp, Snabbhjälp, inloggning med ansiktet, gamla Windows-verktyg
+Rekommenderad
+Allt i Lätt, plus:\nXbox-appen, Game Bar, OneDrive, Outlook, Mobillänk
+Maximal
+Allt i Rekommenderad, plus:\nPaint, Kamera, Klocka, Mediespelare
+Konto
+Så loggar du in
+Lokalt konto
+Stannar på datorn, inget internet behövs
+Microsoft-konto
+För Store och OneDrive, kräver internet
+Uppdateringar
+Säkerhetsuppdateringar
+Automatiskt
+Windows installerar dem på egen hand
+Fråga först
+Windows säger till och väntar på dig
+[hu-HU]
+A JTC OS beállítása
+Válaszd ki, ami tetszik. A legtöbb később is módosítható a JTC OS Settings alkalmazásban.
+Tovább
+Következik: a lemez kiválasztása. Még semmi sem törlődik.
+Vissza
+Válassz nyelvet
+A Windows és a JTC OS ezen a nyelven települ.
+A régió és a billentyűzet a telepítés után következik.
+A Windows telepítőjének indítása …
+Böngésző
+Erről az ISO-ról települ
+Ez a gép
+Mire használod
+Mindennapi
+A Windows szokásos energia- és egérbeállításai
+Játék
+Játékmód, teljes erő, egérgyorsítás nélkül
+Játék gyengébb gépen
+Memóriát és lemezterületet is megtakarít
+Karcsúsítás
+Mi kerül eltávolításra
+Enyhe
+Copilot, Recall, Teams, Minialkalmazások, Hírek, Időjárás, Clipchamp, Microsoft 365, Solitaire, To Do, Cetlik, Power Automate, Dev Home, Visszajelzési központ, Segítségkérés, Gyorssegély, bejelentkezés arccal, régi Windows-eszközök
+Ajánlott
+Minden az Enyhéből, továbbá:\nXbox alkalmazás, Game Bar, OneDrive, Outlook, Telefonkapcsolat
+Maximális
+Minden az Ajánlottból, továbbá:\nPaint, Kamera, Óra, Médialejátszó
+Fiók
+Hogyan jelentkezel be
+Helyi fiók
+Ezen a gépen marad, internet nélkül
+Microsoft-fiók
+Store-hoz és OneDrive-hoz, internet kell
+Frissítések
+Biztonsági frissítések
+Automatikus
+A Windows magától telepíti őket
+Előbb kérdezzen
+A Windows szól, és megvár
+[el-GR]
+Ρύθμιση του JTC OS
+Επιλέξτε ό,τι σας αρέσει. Τα περισσότερα αλλάζουν και αργότερα στο JTC OS Settings.
+Συνέχεια
+Επόμενο: επιλογή δίσκου. Δεν διαγράφεται τίποτα ακόμα.
+Πίσω
+Επιλέξτε γλώσσα
+Τα Windows και το JTC OS εγκαθίστανται σε αυτή τη γλώσσα.
+Η περιοχή και το πληκτρολόγιο ορίζονται μετά την εγκατάσταση.
+Εκκίνηση της εγκατάστασης των Windows …
+Περιηγητής
+Εγκαθίσταται από αυτό το ISO
+Αυτός ο υπολογιστής
+Πού χρησιμοποιείται
+Καθημερινή χρήση
+Κανονικές ρυθμίσεις ενέργειας και ποντικιού των Windows
+Παιχνίδια
+Λειτουργία παιχνιδιού, πλήρης ισχύς, χωρίς επιτάχυνση ποντικιού
+Παιχνίδια σε αδύναμο PC
+Εξοικονομεί επίσης μνήμη και χώρο στον δίσκο
+Εκκαθάριση
+Τι αφαιρείται
+Ελαφριά
+Copilot, Recall, Teams, Γραφικά στοιχεία, Ειδήσεις, Καιρός, Clipchamp, Microsoft 365, Solitaire, To Do, Αυτοκόλλητες σημειώσεις, Power Automate, Dev Home, Κέντρο σχολίων, Λήψη βοήθειας, Γρήγορη βοήθεια, είσοδος με το πρόσωπο, παλιά εργαλεία Windows
+Προτεινόμενη
+Όλα της Ελαφριάς, συν:\nεφαρμογή Xbox, Game Bar, OneDrive, Outlook, Σύνδεση τηλεφώνου
+Μέγιστη
+Όλα της Προτεινόμενης, συν:\nΖωγραφική, Κάμερα, Ρολόι, Media Player
+Λογαριασμός
+Πώς συνδέεστε
+Τοπικός λογαριασμός
+Μένει σε αυτόν τον υπολογιστή, χωρίς internet
+Λογαριασμός Microsoft
+Για Store και OneDrive, απαιτεί internet
+Ενημερώσεις
+Ενημερώσεις ασφαλείας
+Αυτόματα
+Τα Windows τις εγκαθιστούν μόνα τους
+Πρώτα ερώτηση
+Τα Windows ειδοποιούν και σας περιμένουν
+[fi-FI]
+JTC OS:n käyttöönotto
+Valitse mieleisesi. Useimpia voi muuttaa myöhemmin JTC OS Settings -sovelluksessa.
+Jatka
+Seuraavaksi: levyn valinta. Mitään ei poisteta vielä.
+Takaisin
+Valitse kieli
+Windows ja JTC OS asennetaan tällä kielellä.
+Alue ja näppäimistö valitaan asennuksen jälkeen.
+Käynnistetään Windowsin asennusta …
+Selain
+Asennetaan tästä ISOsta
+Tämä tietokone
+Mihin sitä käytetään
+Arki
+Windowsin tavalliset virta- ja hiiriasetukset
+Pelaaminen
+Pelitila, täysi teho, ei hiiren kiihdytystä
+Pelit heikolla koneella
+Säästää myös muistia ja levytilaa
+Karsinta
+Mitä poistetaan
+Kevyt
+Copilot, Recall, Teams, Pienoissovellukset, Uutiset, Sää, Clipchamp, Microsoft 365, Solitaire, To Do, Muistilaput, Power Automate, Dev Home, Palautekeskus, Pyydä apua, Pika-apu, kasvokirjautuminen, vanhat Windows-työkalut
+Suositeltu
+Kaikki Kevyestä sekä:\nXbox-sovellus, Game Bar, OneDrive, Outlook, Puhelinlinkki
+Enintään
+Kaikki Suositellusta sekä:\nPaint, Kamera, Kello, Mediasoitin
+Tili
+Miten kirjaudut sisään
+Paikallinen tili
+Pysyy tällä koneella, ei vaadi internetiä
+Microsoft-tili
+Storea ja OneDrivea varten, vaatii internetin
+Päivitykset
+Suojauspäivitykset
+Automaattisesti
+Windows asentaa ne itse
+Kysy ensin
+Windows ilmoittaa ja odottaa sinua
+[bg-BG]
+Настройка на JTC OS
+Изберете каквото желаете. Повечето може да се промени по-късно в JTC OS Settings.
+Продължи
+Следва: избор на диск. Все още нищо не се изтрива.
+Назад
+Изберете език
+Windows и JTC OS се инсталират на този език.
+Регионът и клавиатурата се избират след инсталирането.
+Стартиране на инсталацията на Windows …
+Браузър
+Инсталира се от този ISO
+Този компютър
+За какво се използва
+Ежедневие
+Обичайните настройки за захранване и мишка
+Игри
+Режим на игра, пълна мощност, без ускорение на мишката
+Игри на слаб компютър
+Пести и памет, и място на диска
+Изчистване
+Какво се премахва
+Леко
+Copilot, Recall, Teams, Уиджети, Новини, Времето, Clipchamp, Microsoft 365, Solitaire, To Do, Лепящи се бележки, Power Automate, Dev Home, Център за обратна връзка, Получаване на помощ, Бърза помощ, влизане с лице, стари инструменти на Windows
+Препоръчано
+Всичко от „Леко“ и още:\nприложението Xbox, Game Bar, OneDrive, Outlook, Връзка с телефона
+Максимално
+Всичко от „Препоръчано“ и още:\nPaint, Камера, Часовник, Media Player
+Акаунт
+Как влизате
+Локален акаунт
+Остава на този компютър, без интернет
+Акаунт в Microsoft
+За Store и OneDrive, изисква интернет
+Актуализации
+Актуализации на защитата
+Автоматично
+Windows ги инсталира сам
+Първо питай
+Windows ви уведомява и изчаква
+[et-EE]
+JTC OS-i seadistamine
+Vali, mis meeldib. Enamikku saab hiljem muuta rakenduses JTC OS Settings.
+Jätka
+Järgmiseks: ketta valimine. Midagi veel ei kustutata.
+Tagasi
+Vali keel
+Windows ja JTC OS paigaldatakse selles keeles.
+Piirkond ja klaviatuur tulevad pärast paigaldamist.
+Windowsi paigaldus käivitub …
+Brauser
+Paigaldatakse sellelt ISO-lt
+See arvuti
+Milleks seda kasutad
+Igapäevane
+Windowsi tavalised toite- ja hiiresätted
+Mängimine
+Mängurežiim, täisvõimsus, hiirekiirenduseta
+Mängud nõrgal arvutil
+Säästab ka mälu ja kettaruumi
+Puhastus
+Mis eemaldatakse
+Kerge
+Copilot, Recall, Teams, Vidinad, Uudised, Ilm, Clipchamp, Microsoft 365, Solitaire, To Do, Märkmepaberid, Power Automate, Dev Home, Tagasisidekeskus, Abi hankimine, Kiirabi, näoga sisselogimine, vanad Windowsi tööriistad
+Soovitatav
+Kõik tasemelt Kerge ja lisaks:\nXboxi rakendus, Game Bar, OneDrive, Outlook, Telefonilink
+Maksimaalne
+Kõik tasemelt Soovitatav ja lisaks:\nPaint, Kaamera, Kell, Meediumipleier
+Konto
+Kuidas sisse logid
+Kohalik konto
+Jääb sellesse arvutisse, internetti pole vaja
+Microsofti konto
+Store'i ja OneDrive'i jaoks, vajab internetti
+Uuendused
+Turbeuuendused
+Automaatselt
+Windows paigaldab need ise
+Küsi enne
+Windows annab teada ja ootab sind
+[lt-LT]
+JTC OS sąranka
+Pasirinkite, kas patinka. Daugumą vėliau galima pakeisti programoje „JTC OS Settings“.
+Tęsti
+Toliau: disko pasirinkimas. Dar niekas netrinama.
+Atgal
+Pasirinkite kalbą
+„Windows“ ir JTC OS bus įdiegtos šia kalba.
+Regioną ir klaviatūrą pasirinksite po diegimo.
+Paleidžiama „Windows“ sąranka …
+Naršyklė
+Diegiama iš šio ISO
+Šis kompiuteris
+Kam jis naudojamas
+Kasdienis
+Įprasti „Windows“ energijos ir pelės nustatymai
+Žaidimai
+Žaidimų režimas, visa galia, be pelės greitinimo
+Žaidimai silpname PC
+Taip pat taupo atmintį ir vietą diske
+Valymas
+Kas pašalinama
+Lengvas
+Copilot, Recall, Teams, Valdikliai, Naujienos, Orai, Clipchamp, Microsoft 365, Solitaire, To Do, Lipnūs lapeliai, Power Automate, Dev Home, Atsiliepimų centras, Gauti pagalbos, Greita pagalba, prisijungimas veidu, seni „Windows“ įrankiai
+Rekomenduojamas
+Viskas iš „Lengvas“ ir:\n„Xbox“ programa, Game Bar, OneDrive, Outlook, Telefono saitas
+Didžiausias
+Viskas iš „Rekomenduojamas“ ir:\nPaint, Kamera, Laikrodis, Medijos leistuvė
+Paskyra
+Kaip prisijungiate
+Vietinė paskyra
+Lieka šiame kompiuteryje, be interneto
+„Microsoft“ paskyra
+„Store“ ir „OneDrive“, reikia interneto
+Naujinimai
+Saugos naujinimai
+Automatiškai
+„Windows“ juos įdiegia pati
+Pirma klausti
+„Windows“ praneša ir laukia jūsų
+[lv-LV]
+JTC OS iestatīšana
+Izvēlieties, kas patīk. Lielāko daļu vēlāk var mainīt lietotnē JTC OS Settings.
+Turpināt
+Tālāk: diska izvēle. Pagaidām nekas netiek dzēsts.
+Atpakaļ
+Izvēlieties valodu
+Windows un JTC OS tiks instalēta šajā valodā.
+Reģions un tastatūra būs pēc instalēšanas.
+Tiek startēta Windows iestatīšana …
+Pārlūks
+Tiek instalēts no šī ISO
+Šis dators
+Kam to izmanto
+Ikdiena
+Windows parastie enerģijas un peles iestatījumi
+Spēles
+Spēles režīms, pilna jauda, bez peles paātrinājuma
+Spēles vājā datorā
+Ietaupa arī atmiņu un vietu diskā
+Attīrīšana
+Kas tiek noņemts
+Viegla
+Copilot, Recall, Teams, Logrīki, Ziņas, Laikapstākļi, Clipchamp, Microsoft 365, Solitaire, To Do, Līmlapiņas, Power Automate, Dev Home, Atsauksmju centrs, Saņemt palīdzību, Ātrā palīdzība, pierakstīšanās ar seju, vecie Windows rīki
+Ieteicama
+Viss no “Viegla” un vēl:\nXbox lietotne, Game Bar, OneDrive, Outlook, Tālruņa saite
+Maksimāla
+Viss no “Ieteicama” un vēl:\nPaint, Kamera, Pulkstenis, Multivides atskaņotājs
+Konts
+Kā jūs pierakstāties
+Lokāls konts
+Paliek šajā datorā, internets nav vajadzīgs
+Microsoft konts
+Veikalam un OneDrive, vajadzīgs internets
+Atjauninājumi
+Drošības atjauninājumi
+Automātiski
+Windows tos instalē pati
+Vispirms jautāt
+Windows paziņo un gaida jūs
+[nl-NL]
+JTC OS instellen
+Kies wat je prettig vindt. Het meeste kun je later wijzigen in JTC OS Settings.
+Doorgaan
+Hierna: schijf kiezen. Er wordt nog niets gewist.
+Terug
+Kies je taal
+Windows en JTC OS worden in deze taal geïnstalleerd.
+Regio en toetsenbord komen na de installatie.
+Windows Setup wordt gestart …
+Browser
+Wordt vanaf deze ISO geïnstalleerd
+Deze pc
+Waarvoor je hem gebruikt
+Dagelijks
+Normale energie- en muisinstellingen van Windows
+Gamen
+Gamemodus, volle kracht, geen muisversnelling
+Gamen op zwakke pc
+Bespaart ook geheugen en schijfruimte
+Opschonen
+Wat wordt verwijderd
+Licht
+Copilot, Recall, Teams, Widgets, Nieuws, Weer, Clipchamp, Microsoft 365, Solitaire, To Do, Plaknotities, Power Automate, Dev Home, Feedback-hub, Hulp vragen, Snelle hulp, aanmelden met gezicht, oude Windows-hulpprogramma's
+Aanbevolen
+Alles van Licht, plus:\nXbox-app, Game Bar, OneDrive, Outlook, Telefoonkoppeling
+Maximaal
+Alles van Aanbevolen, plus:\nPaint, Camera, Klok, Mediaspeler
+Account
+Hoe je je aanmeldt
+Lokaal account
+Blijft op deze pc, geen internet nodig
+Microsoft-account
+Voor Store en OneDrive, internet nodig
+Updates
+Beveiligingsupdates
+Automatisch
+Windows installeert ze zelf
+Eerst vragen
+Windows meldt het en wacht op jou
+[ru-RU]
+Настройка JTC OS
+Выберите, что вам нравится. Почти всё можно изменить позже в JTC OS Settings.
+Продолжить
+Далее: выбор диска. Пока ничего не удаляется.
+Назад
+Выберите язык
+Windows и JTC OS будут установлены на этом языке.
+Регион и клавиатура выбираются после установки.
+Запуск установки Windows …
+Браузер
+Устанавливается с этого ISO
+Этот ПК
+Для чего он нужен
+Повседневный
+Обычные настройки питания и мыши Windows
+Игры
+Игровой режим, полная мощность, без ускорения мыши
+Игры на слабом ПК
+Также экономит память и место на диске
+Очистка
+Что будет удалено
+Лёгкая
+Copilot, Recall, Teams, Виджеты, Новости, Погода, Clipchamp, Microsoft 365, Solitaire, To Do, Записки, Power Automate, Dev Home, Центр отзывов, Техническая поддержка, Быстрая поддержка, вход по лицу, старые инструменты Windows
+Рекомендуемая
+Всё из «Лёгкой», а также:\nприложение Xbox, Game Bar, OneDrive, Outlook, Связь с телефоном
+Максимальная
+Всё из «Рекомендуемой», а также:\nPaint, Камера, Часы, Медиаплеер
+Учётная запись
+Как вы входите
+Локальная запись
+Только на этом ПК, без интернета
+Учётная запись Microsoft
+Для Store и OneDrive, нужен интернет
+Обновления
+Обновления безопасности
+Автоматически
+Windows устанавливает их сама
+Сначала спросить
+Windows сообщает и ждёт вас
+[ko-KR]
+JTC OS 설정
+원하는 대로 선택하세요. 대부분은 나중에 JTC OS Settings에서 바꿀 수 있습니다.
+계속
+다음: 디스크 선택. 아직 아무것도 삭제되지 않습니다.
+뒤로
+언어 선택
+Windows와 JTC OS가 이 언어로 설치됩니다.
+지역과 키보드는 설치 후에 설정합니다.
+Windows 설치를 시작하는 중…
+브라우저
+이 ISO에서 설치
+이 PC
+사용 용도
+일상용
+Windows 기본 전원 및 마우스 설정
+게임
+게임 모드, 최대 성능, 마우스 가속 없음
+저사양 PC 게임
+메모리와 디스크 공간도 절약
+불필요한 앱 정리
+제거되는 항목
+가볍게
+Copilot, Recall, Teams, 위젯, 뉴스, 날씨, Clipchamp, Microsoft 365, Solitaire, To Do, 스티커 메모, Power Automate, Dev Home, 피드백 허브, 문의하기, 빠른 지원, 얼굴 로그인, 오래된 Windows 도구
+권장
+'가볍게'의 모든 항목과:\nXbox 앱, Game Bar, OneDrive, Outlook, 휴대폰과 연결
+최대
+'권장'의 모든 항목과:\n그림판, 카메라, 시계, 미디어 플레이어
+계정
+로그인 방법
+로컬 계정
+이 PC에만 저장, 인터넷 불필요
+Microsoft 계정
+Store 및 OneDrive 동기화용, 인터넷 필요
+Windows 업데이트
+보안 업데이트
+자동
+Windows가 알아서 설치합니다
+먼저 묻기
+Windows가 알리고 기다립니다
+[zh-TW]
+設定 JTC OS
+依喜好選擇。大部分選項之後都可以在 JTC OS Settings 中變更。
+繼續
+下一步：選擇磁碟。目前還不會刪除任何內容。
+返回
+選擇語言
+Windows 和 JTC OS 會以此語言安裝。
+地區和鍵盤會在安裝後設定。
+正在啟動 Windows 安裝程式…
+瀏覽器
+從此 ISO 安裝
+這部電腦
+主要用途
+日常
+Windows 預設的電源和滑鼠設定
+遊戲
+遊戲模式、全效能、無滑鼠加速
+低階電腦遊戲
+還會節省記憶體和磁碟空間
+精簡
+會移除的項目
+輕度
+Copilot、Recall、Teams、小工具、新聞、天氣、Clipchamp、Microsoft 365、Solitaire、To Do、自黏便箋、Power Automate、Dev Home、意見反應中樞、取得協助、快速助手、臉部登入、舊版 Windows 工具
+建議
+包含「輕度」的所有項目，另加：\nXbox 應用程式、Game Bar、OneDrive、Outlook、手機連結
+最大
+包含「建議」的所有項目，另加：\n小畫家、相機、時鐘、媒體播放器
+帳戶
+登入方式
+本機帳戶
+只保留在這部電腦上，不需要網路
+Microsoft 帳戶
+用於 Store 和 OneDrive 同步，需要網路
+Windows 更新
+安全性更新
+自動
+Windows 會自行安裝
+先詢問
+Windows 會通知您並等候您操作
+[da-DK]
+Konfigurer JTC OS
+Vælg det, du kan lide. Det meste kan ændres senere i JTC OS Settings.
+Fortsæt
+Derefter: vælg disk. Der slettes ikke noget endnu.
+Tilbage
+Vælg sprog
+Windows og JTC OS installeres på dette sprog.
+Område og tastatur kommer efter installationen.
+Starter Windows Installation …
+Browser
+Installeres fra denne ISO
+Denne pc
+Hvad den bruges til
+Hverdag
+Windows' normale strøm- og museindstillinger
+Spil
+Spiltilstand, fuld kraft, ingen museacceleration
+Spil på svag pc
+Sparer også hukommelse og diskplads
+Oprydning
+Hvad der fjernes
+Let
+Copilot, Recall, Teams, Widgets, Nyheder, Vejr, Clipchamp, Microsoft 365, Solitaire, To Do, Gule sedler, Power Automate, Dev Home, Feedback-hub, Få hjælp, Hurtig hjælp, log på med ansigt, gamle Windows-værktøjer
+Anbefalet
+Alt i Let samt:\nXbox-appen, Game Bar, OneDrive, Outlook, Mobillink
+Maksimal
+Alt i Anbefalet samt:\nPaint, Kamera, Ur, Medieafspiller
+Konto
+Hvordan du logger på
+Lokal konto
+Bliver på denne pc, uden internet
+Microsoft-konto
+Til Store og OneDrive, kræver internet
+Opdateringer
+Sikkerhedsopdateringer
+Automatisk
+Windows installerer dem selv
+Spørg først
+Windows giver besked og venter på dig
+[nb-NO]
+Konfigurer JTC OS
+Velg det du liker. Det meste kan endres senere i JTC OS Settings.
+Fortsett
+Deretter: velg disk. Ingenting slettes ennå.
+Tilbake
+Velg språk
+Windows og JTC OS installeres på dette språket.
+Område og tastatur kommer etter installasjonen.
+Starter Windows-installasjonen …
+Nettleser
+Installeres fra denne ISO-en
+Denne PC-en
+Hva den brukes til
+Hverdag
+Windows' vanlige strøm- og museinnstillinger
+Spill
+Spillmodus, full kraft, ingen museakselerasjon
+Spill på svak PC
+Sparer også minne og diskplass
+Opprydding
+Hva som fjernes
+Lett
+Copilot, Recall, Teams, Widgeter, Nyheter, Vær, Clipchamp, Microsoft 365, Solitaire, To Do, Gule lapper, Power Automate, Dev Home, Tilbakemeldingssenter, Få hjelp, Hurtighjelp, pålogging med ansikt, gamle Windows-verktøy
+Anbefalt
+Alt i Lett, pluss:\nXbox-appen, Game Bar, OneDrive, Outlook, Mobilkobling
+Maksimal
+Alt i Anbefalt, pluss:\nPaint, Kamera, Klokke, Mediespiller
+Konto
+Hvordan du logger på
+Lokal konto
+Blir på denne PC-en, uten Internett
+Microsoft-konto
+For Store og OneDrive, krever Internett
+Oppdateringer
+Sikkerhetsoppdateringer
+Automatisk
+Windows installerer dem selv
+Spør først
+Windows sier fra og venter på deg
+[ro-RO]
+Configurează JTC OS
+Alege ce îți place. Aproape totul poate fi schimbat mai târziu în JTC OS Settings.
+Continuă
+Urmează: alegerea discului. Încă nu se șterge nimic.
+Înapoi
+Alege limba
+Windows și JTC OS se instalează în această limbă.
+Regiunea și tastatura vin după instalare.
+Se pornește instalarea Windows …
+Browser
+Se instalează de pe acest ISO
+Acest PC
+La ce îl folosești
+Zi de zi
+Setările obișnuite Windows pentru alimentare și mouse
+Jocuri
+Mod joc, putere maximă, fără accelerarea mouse-ului
+Jocuri pe PC slab
+Economisește și memorie, și spațiu pe disc
+Curățare
+Ce se elimină
+Ușoară
+Copilot, Recall, Teams, Widgeturi, Știri, Vreme, Clipchamp, Microsoft 365, Solitaire, To Do, Note adezive, Power Automate, Dev Home, Hub de feedback, Obținere ajutor, Asistență rapidă, conectare facială, instrumente Windows vechi
+Recomandată
+Tot din Ușoară, plus:\naplicația Xbox, Game Bar, OneDrive, Outlook, Legătură telefonică
+Maximă
+Tot din Recomandată, plus:\nPaint, Cameră, Ceas, Media Player
+Cont
+Cum te conectezi
+Cont local
+Rămâne pe acest PC, fără internet
+Cont Microsoft
+Pentru Store și OneDrive, necesită internet
+Actualizări
+Actualizări de securitate
+Automat
+Windows le instalează singur
+Întreabă întâi
+Windows te anunță și te așteaptă
+[th-TH]
+ตั้งค่า JTC OS
+เลือกตามที่คุณชอบ ส่วนใหญ่เปลี่ยนได้ภายหลังใน JTC OS Settings
+ดำเนินการต่อ
+ถัดไป: เลือกดิสก์ ยังไม่มีการลบข้อมูลใด ๆ
+ย้อนกลับ
+เลือกภาษาของคุณ
+Windows และ JTC OS จะติดตั้งในภาษานี้
+ภูมิภาคและแป้นพิมพ์จะตั้งค่าหลังการติดตั้ง
+กำลังเริ่มการติดตั้ง Windows …
+เบราว์เซอร์
+ติดตั้งจาก ISO นี้
+พีซีเครื่องนี้
+ใช้ทำอะไร
+ใช้งานทั่วไป
+การตั้งค่าพลังงานและเมาส์ปกติของ Windows
+เล่นเกม
+โหมดเกม เต็มกำลัง ไม่มีการเร่งเมาส์
+เล่นเกมบนพีซีสเปกต่ำ
+ประหยัดหน่วยความจำและพื้นที่ดิสก์ด้วย
+ลดแอปส่วนเกิน
+สิ่งที่จะถูกลบออก
+เบา
+Copilot, Recall, Teams, วิดเจ็ต, ข่าว, สภาพอากาศ, Clipchamp, Microsoft 365, Solitaire, To Do, โน้ตย่อ, Power Automate, Dev Home, ฮับคำติชม, รับความช่วยเหลือ, ความช่วยเหลือด่วน, ลงชื่อเข้าใช้ด้วยใบหน้า, เครื่องมือ Windows เก่า
+แนะนำ
+ทุกอย่างใน "เบา" และ:\nแอป Xbox, Game Bar, OneDrive, Outlook, ลิงก์โทรศัพท์
+สูงสุด
+ทุกอย่างใน "แนะนำ" และ:\nระบายสี, กล้อง, นาฬิกา, เครื่องเล่นสื่อ
+บัญชี
+วิธีลงชื่อเข้าใช้
+บัญชีภายในเครื่อง
+อยู่บนพีซีนี้ ไม่ต้องใช้อินเทอร์เน็ต
+บัญชี Microsoft
+สำหรับ Store และ OneDrive ต้องใช้อินเทอร์เน็ต
+การอัปเดต Windows
+อัปเดตความปลอดภัย
+อัตโนมัติ
+Windows ติดตั้งให้เอง
+ถามก่อน
+Windows แจ้งให้ทราบและรอคุณ
+[hr-HR]
+Postavljanje JTC OS-a
+Odaberite što želite. Većinu možete kasnije promijeniti u aplikaciji JTC OS Settings.
+Nastavi
+Zatim: odabir diska. Još se ništa ne briše.
+Natrag
+Odaberite jezik
+Windows i JTC OS instaliraju se na ovom jeziku.
+Regija i tipkovnica dolaze nakon instalacije.
+Pokretanje instalacije sustava Windows …
+Preglednik
+Instalira se s ovog ISO-a
+Ovo računalo
+Za što se koristi
+Svakodnevno
+Uobičajene postavke napajanja i miša
+Igranje
+Način igre, puna snaga, bez ubrzanja miša
+Igranje na slabijem PC-u
+Štedi i memoriju i prostor na disku
+Čišćenje
+Što se uklanja
+Lagano
+Copilot, Recall, Teams, Widgeti, Vijesti, Vrijeme, Clipchamp, Microsoft 365, Solitaire, To Do, Ljepljive bilješke, Power Automate, Dev Home, Centar za povratne informacije, Zatraži pomoć, Brza pomoć, prijava licem, stari alati sustava Windows
+Preporučeno
+Sve iz Lagano i još:\naplikacija Xbox, Game Bar, OneDrive, Outlook, Veza s telefonom
+Najviše
+Sve iz Preporučeno i još:\nBojanje, Kamera, Sat, Reproduktor medija
+Račun
+Kako se prijavljujete
+Lokalni račun
+Ostaje na ovom računalu, bez interneta
+Microsoftov račun
+Za Store i OneDrive, potreban je internet
+Ažuriranja
+Sigurnosna ažuriranja
+Automatski
+Windows ih instalira sam
+Prvo pitaj
+Windows vas obavijesti i čeka
+[sl-SI]
+Nastavitev JTC OS
+Izberite, kar želite. Večino lahko pozneje spremenite v aplikaciji JTC OS Settings.
+Nadaljuj
+Nato: izbira diska. Nič se še ne izbriše.
+Nazaj
+Izberite jezik
+Windows in JTC OS se namestita v tem jeziku.
+Regija in tipkovnica prideta na vrsto po namestitvi.
+Zaganjanje namestitve sistema Windows …
+Brskalnik
+Namesti se s tega ISO-ja
+Ta računalnik
+Za kaj se uporablja
+Vsakdanje
+Običajne nastavitve napajanja in miške
+Igranje
+Igralni način, polna moč, brez pospeška miške
+Igranje na šibkem PC-ju
+Prihrani tudi pomnilnik in prostor na disku
+Čiščenje
+Kaj se odstrani
+Lahko
+Copilot, Recall, Teams, Gradniki, Novice, Vreme, Clipchamp, Microsoft 365, Solitaire, To Do, Samolepilni listki, Power Automate, Dev Home, Središče za povratne informacije, Pridobi pomoč, Hitra pomoč, prijava z obrazom, stara orodja Windows
+Priporočeno
+Vse iz Lahko in še:\naplikacija Xbox, Game Bar, OneDrive, Outlook, Povezava s telefonom
+Največ
+Vse iz Priporočeno in še:\nSlikar, Kamera, Ura, Predvajalnik predstavnosti
+Račun
+Kako se prijavite
+Lokalni račun
+Ostane v tem računalniku, brez interneta
+Microsoftov račun
+Za Store in OneDrive, potreben je internet
+Posodobitve
+Varnostne posodobitve
+Samodejno
+Windows jih namesti sam
+Najprej vprašaj
+Windows vas obvesti in počaka
+[sr-Latn-RS]
+Podešavanje JTC OS-a
+Izaberite šta želite. Većinu možete kasnije da promenite u aplikaciji JTC OS Settings.
+Nastavi
+Zatim: izbor diska. Još se ništa ne briše.
+Nazad
+Izaberite jezik
+Windows i JTC OS se instaliraju na ovom jeziku.
+Region i tastatura dolaze posle instalacije.
+Pokretanje instalacije operativnog sistema Windows …
+Pregledač
+Instalira se sa ovog ISO-a
+Ovaj računar
+Za šta se koristi
+Svakodnevno
+Uobičajene postavke napajanja i miša
+Igranje
+Režim igre, puna snaga, bez ubrzanja miša
+Igranje na slabijem PC-u
+Štedi i memoriju i prostor na disku
+Čišćenje
+Šta se uklanja
+Lagano
+Copilot, Recall, Teams, Vidžeti, Vesti, Vreme, Clipchamp, Microsoft 365, Solitaire, To Do, Lepljive beleške, Power Automate, Dev Home, Centar za povratne informacije, Zatraži pomoć, Brza pomoć, prijavljivanje licem, stare Windows alatke
+Preporučeno
+Sve iz Lagano i još:\naplikacija Xbox, Game Bar, OneDrive, Outlook, Veza sa telefonom
+Maksimalno
+Sve iz Preporučeno i još:\nBojanka, Kamera, Sat, Medija plejer
+Nalog
+Kako se prijavljujete
+Lokalni nalog
+Ostaje na ovom računaru, bez interneta
+Microsoft nalog
+Za Store i OneDrive, potreban je internet
+Ažuriranja
+Bezbednosne ispravke
+Automatski
+Windows ih sam instalira
+Prvo pitaj
+Windows vas obaveštava i čeka

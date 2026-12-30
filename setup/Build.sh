@@ -1,0 +1,2 @@
+# Builds JTCSetup.exe. ZIG = python with the "ziglang" package (uv venv; uv pip install ziglang)
+cd "$(dirname "$0")" && mkdir -p bin && python gen-texts.py && "${ZIG:-/c/WinIsoLang/zig/v/Scripts/python.exe}" -m ziglang c++ -target x86_64-windows-gnu -Os -s -municode -Wl,--subsystem,windows -o bin/JTCSetup.exe JTCSetup.cpp -lgdiplus -lgdi32 -luser32 -lshell32 -lole32 && rm -f bin/*.pdb && ls -l bin/JTCSetup.exe
