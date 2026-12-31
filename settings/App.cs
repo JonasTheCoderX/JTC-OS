@@ -21,7 +21,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("JTC OS Settings")]
 [assembly: AssemblyProduct("JTC OS")]
-[assembly: AssemblyVersion("1.3.3.0")]
+[assembly: AssemblyVersion("1.3.4.0")]
 
 namespace JtcOs
 {
@@ -114,9 +114,6 @@ namespace JtcOs
                 if (!ok) bad++;
                 sb.AppendLine((ok ? "ok    " : "FAIL  ") + s.Id + (s.NeedsAdmin ? "  (admin)" : ""));
             }
-            var def = Catalog.All.First(s => s.Id == "defender"); def.Set(store, false); bool whole = !def.IsPartly(store); store.Write(def.Values[0], false);
-            if (!whole || !def.IsPartly(store) || !def.IsOn(store)) { bad++; sb.AppendLine("PARTLY not noticed"); }
-            def.Set(store, true); if (def.IsPartly(store)) { bad++; sb.AppendLine("PARTLY not repaired"); }
             foreach (var t in Lang.Missing(Catalog.All.SelectMany(s => new[] { s.Title, s.Text, s.Patched }), "de")) { bad++; sb.AppendLine("NOT TRANSLATED " + t); }
             foreach (var t in UpdateCheck.Test(store)) { bad++; sb.AppendLine("UPDATE CHECK " + t); }
             Registry.CurrentUser.DeleteSubKeyTree(Store.SandboxKey, false);

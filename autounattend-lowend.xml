@@ -126,7 +126,7 @@
 # Runs as SYSTEM during the specialize pass, before any user exists.
 # Number of the newest update in updater\updates.ps1 that is already part of this file.
 # The updater on this PC runs everything above it.
-$SetupVersion = 13
+$SetupVersion = 14
 # ------------------------------ Options ------------------------------
 $AutoUpdates          = $true    # JTC Updater: fetches later changes to this setup at boot, before sign-in
 $ShowFileExtensions   = $true    # show .exe/.txt etc. in Explorer
@@ -2030,6 +2030,30 @@ if ($PSScriptRoot -eq "$env:SystemRoot\JTC OS\Updater") {
   if (Test-Path "$env:SystemRoot\JTC OS\Settings\JTCOSSettings.exe") { Remove-Item "$env:ProgramFiles\JTC OS" -Recurse -Force -ErrorAction SilentlyContinue }
 }
 $me = Get-ItemProperty $key
+
+# Microsoft Defender: JTC OS Settings records the choice in DefenderOff; it is applied here as SYSTEM,
+# because the WinDefend service key and the Defender policy refuse an elevated administrator. Re-applied every
+# boot, so if a Windows update repairs the service it is stopped again. Needs Tamper Protection off to succeed.
+if (-not $Remember) {
+  try {
+    $wd = 'HKLM:\SYSTEM\CurrentControlSet\Services\WinDefend'
+    $rtp = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection'
+    $dep = @((Get-ItemProperty -LiteralPath $wd -ErrorAction SilentlyContinue).DependOnService)
+    if ($me.DefenderOff -eq 1) {
+      if ($dep -notcontains 'RpcSs-DISABLED') {
+        Set-ItemProperty -LiteralPath $wd -Name DependOnService -Value ([string[]]@('RpcSs-DISABLED')) -Type MultiString
+        if (-not (Test-Path -LiteralPath $rtp)) { New-Item -Path $rtp -Force | Out-Null }
+        Set-ItemProperty -LiteralPath $rtp -Name DisableRealtimeMonitoring -Value 1 -Type DWord
+        'Microsoft Defender turned off (its service will not start)'
+      }
+    } elseif ($dep -contains 'RpcSs-DISABLED') {
+      Set-ItemProperty -LiteralPath $wd -Name DependOnService -Value ([string[]]@('RpcSs')) -Type MultiString
+      Remove-ItemProperty -LiteralPath $rtp -Name DisableRealtimeMonitoring -ErrorAction SilentlyContinue
+      'Microsoft Defender turned back on'
+    }
+  } catch { "Microsoft Defender change did not work (is Tamper Protection still on?): $($_.Exception.Message)" }
+}
+
 if ($null -eq $me.Track -or $me.AutoRepair -eq 0) { exit 0 }
 $scripts = "$env:SystemRoot\Setup\Scripts"
 

@@ -146,11 +146,10 @@ namespace JtcOs
                 Tweak("system", "verbose", "\uE8BD", "Detailed status messages", "Show what Windows is doing at startup, sign-in and shutdown", After.Nothing, M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "VerboseStatus", 1, null)),
                 Feature("system", "arso", "\uE72E", "Sign in automatically after updates", "Finish setting up and lock the PC after an update restart", After.Nothing, M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "DisableAutomaticRestartSignOn", 1, null)),
             };
-            // Windows 11 ignores the DisableAntiSpyware policy and turns the engine back on. So the engine (MsMpEng) is
-            // stopped by breaking the WinDefend service's dependency, and real-time protection is still blocked by its policy.
+            // Turning Defender off is done by the SYSTEM updater at the next boot (updater\Recheck.ps1): the WinDefend service
+            // key and the Defender policy refuse an elevated administrator. The switch only records the choice in our own key.
             var defender = Feature("system", "defender", "\uEA18", "Microsoft Defender Antivirus", "Protects this PC from viruses. Turning it off stops its background service and frees memory, but then nothing checks your downloads and programs.", After.Restart,
-                M(Pol + @"Windows Defender\Real-Time Protection", "DisableRealtimeMonitoring", 1, null),
-                M(@"SYSTEM\CurrentControlSet\Services\WinDefend", "DependOnService", new[] { "RpcSs-DISABLED" }, new[] { "RpcSs" }));
+                M(@"SOFTWARE\JTCUpdater", "DefenderOff", 1, null));
             defender.Locked = TamperProtected;
             defender.Confirm = "Turn off virus protection? Anything harmful you open can then run without a warning.";
             l.Add(defender);
