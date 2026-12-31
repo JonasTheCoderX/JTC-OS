@@ -17,7 +17,9 @@ foreach ($p in $Parts) {
   }
 }
 if ($SettingsBin) {
-  foreach ($i in 1..$n) { foreach ($f in 'JTCOSSettings.exe', 'Uninstall.ps1') { Wim update $out $i "--command=add '$SettingsBin\$f' '\Program Files\JTC OS\Settings\$f'" } }
+  # the parts must have been made with settings\Install.ps1 from version 1.2 on: before that everything pointed to Program Files
+  # --no-acls: the file gets the permissions of the Windows folder, not those of this PC
+  foreach ($i in 1..$n) { Wim update $out $i --no-acls "--command=add '$SettingsBin\JTCOSSettings.exe' '\Windows\JTC OS\Settings\JTCOSSettings.exe'" }
   "$(Get-Date -f T) JTC OS Settings $((Get-Item "$SettingsBin\JTCOSSettings.exe").VersionInfo.FileVersion) in $n images"
 }
 Wim verify $out

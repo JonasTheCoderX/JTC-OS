@@ -20,8 +20,12 @@ namespace JtcOs
     {
         public string Id, Page, Icon, Title, Text; public object Arg; public After After; public Reg[] Values;
         public bool Inverted;   // the switch names a Windows feature: On = Windows default, Off = tweaked
+        public Func<bool> Locked;   // Windows protects this feature: while true it stays on, whatever the registry says
+        public string Confirm;      // asked before the switch is turned off
         public bool NeedsAdmin { get { return Values.Any(v => v.NeedsAdmin); } }
-        public bool IsOn(Store s) { return Values.All(v => s.Matches(v)) != Inverted; }
+        public bool IsStored(Store s) { return Values.All(v => s.Matches(v)); }
+        public bool IsLocked(Store s) { return Locked != null && !s.Sandbox && Locked(); }
+        public bool IsOn(Store s) { return (IsStored(s) && !IsLocked(s)) != Inverted; }
         public void Set(Store s, bool on) { foreach (var v in Values) s.Write(v, on != Inverted); }
         public bool DefaultOn { get { return Inverted; } }
     }
@@ -31,6 +35,7 @@ namespace JtcOs
     {
         public const string SandboxKey = @"Software\JTCOS-SettingsTest";
         readonly string sid; readonly bool sandbox;
+        public bool Sandbox { get { return sandbox; } }
         public Store(string userSid, bool useSandbox) { sid = userSid; sandbox = useSandbox; }
 
         RegistryKey Root(Reg v, out string path)
@@ -76,6 +81,14 @@ namespace JtcOs
         { return new Setting { Page = page, Id = id, Icon = icon, Title = title, Text = text, After = after, Values = v }; }
         static Setting Feature(string page, string id, string icon, string title, string text, After after, params Reg[] v)
         { var s = Tweak(page, id, icon, title, text, after, v); s.Inverted = true; return s; }
+
+        // Tamper Protection only lets people themselves turn Defender off, in Windows Security. It is never worked around here.
+        // Odd values mean on (1, 5), even ones off (0, 4). If it can't be read it counts as on.
+        static bool TamperProtected()
+        {
+            try { using (var k = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\Microsoft\Windows Defender\Features")) { var v = k == null ? null : k.GetValue("TamperProtection"); return !(v is int) || ((int)v & 1) == 1; } }
+            catch (Exception) { return true; }
+        }
 
         public static readonly List<Setting> All = Build();
         static List<Setting> Build()
@@ -129,6 +142,11 @@ namespace JtcOs
                 Tweak("system", "verbose", "\uE8BD", "Detailed status messages", "Show what Windows is doing at startup, sign-in and shutdown", After.Nothing, M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "VerboseStatus", 1, null)),
                 Feature("system", "arso", "\uE72E", "Sign in automatically after updates", "Finish setting up and lock the PC after an update restart", After.Nothing, M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "DisableAutomaticRestartSignOn", 1, null)),
             };
+            var defender = Feature("system", "defender", "\uEA18", "Microsoft Defender Antivirus", "Protects this PC from viruses. Turning it off frees memory, but then nothing checks your downloads and programs.", After.Restart,
+                M(Pol + "Windows Defender", "DisableAntiSpyware", 1, null), M(Pol + @"Windows Defender\Real-Time Protection", "DisableRealtimeMonitoring", 1, null));
+            defender.Locked = TamperProtected;
+            defender.Confirm = "Turn off virus protection? Anything harmful you open can then run without a warning.";
+            l.Add(defender);
             if (product == "Windows 11")
                 l.Insert(7, Tweak("personal", "classic-menu", "\uE700", "Classic right-click menu", "Show all options straight away", After.Explorer, classic));
             return l;

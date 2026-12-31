@@ -28,5 +28,5 @@ $fw = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
   "/resource:$src\MainWindow.xaml,MainWindow.xaml" "/r:$fw\WPF\PresentationFramework.dll" "/r:$fw\WPF\PresentationCore.dll" "/r:$fw\WPF\WindowsBase.dll" `
   "/r:$fw\System.Xaml.dll" "/r:$fw\System.Windows.Forms.dll" "/r:$fw\System.Drawing.dll" "/r:$fw\WPF\UIAutomationTypes.dll" "$src\App.cs" "$src\Catalog.cs" "$src\Lang.cs" "$src\UpdateCheck.cs"
 if ($LASTEXITCODE) { throw 'Build failed' }
-Copy-Item "$src\Install.ps1", "$src\Uninstall.ps1" $out
+Copy-Item "$src\Install.ps1" $out
 "Built $out\JTCOSSettings.exe"

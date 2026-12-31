@@ -21,7 +21,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("JTC OS Settings")]
 [assembly: AssemblyProduct("JTC OS")]
-[assembly: AssemblyVersion("1.1.1.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 namespace JtcOs
 {
@@ -55,7 +55,9 @@ namespace JtcOs
                 foreach (var c in changes.Split(';'))
                 {
                     var p = c.Split('=');
-                    var set = Catalog.All.First(s => s.Id == p[0]); set.Set(store, p[1] == "1");
+                    var set = Catalog.All.First(s => s.Id == p[0]); bool on = p[1] == "1";
+                    if (on != set.DefaultOn && set.IsLocked(store)) return 1;
+                    set.Set(store, on);
                     TellUpdater(set);
                 }
                 return 0;
@@ -256,7 +258,13 @@ namespace JtcOs
         {
             var t = new CheckBox { Style = (Style)Win.FindResource("Toggle"), IsChecked = s.IsOn(store) };
             AutomationProperties.SetName(t, Head(s)); AutomationProperties.SetAutomationId(t, s.Id);
-            t.Click += async delegate { bool want = t.IsChecked == true; t.IsEnabled = false; await Change(new[] { s }, x => want); t.IsChecked = s.IsOn(store); t.IsEnabled = true; };
+            Func<bool, Task> set = async want => { t.IsEnabled = false; await Change(new[] { s }, x => want); t.IsChecked = s.IsOn(store); t.IsEnabled = true; };
+            t.Click += async delegate
+            {
+                bool want = t.IsChecked == true;
+                if (want || s.Confirm == null || s.IsLocked(store)) { await set(want); return; }
+                t.IsChecked = true; Info(s.Confirm, "Turn off", async delegate { await set(false); });
+            };
             return Wrap(Row(s.Icon, Head(s), s.Text, t));
         }
 
@@ -264,6 +272,11 @@ namespace JtcOs
         async Task<bool> Change(Setting[] list, Func<Setting, bool> on)
         {
             string error = null;
+            if (list.Any(s => on(s) != s.DefaultOn && s.IsLocked(store)))
+            {
+                Info("Windows protects Defender from being turned off. Turn off Tamper Protection in Windows Security first, then try again here.", "Open Windows Security", delegate { Process.Start("windowsdefender://threatsettings"); });
+                return false;
+            }
             if (list.Any(s => s.NeedsAdmin) && !sandbox)
             {
                 var sid = WindowsIdentity.GetCurrent().User.Value;
@@ -286,6 +299,7 @@ namespace JtcOs
             After need = list.Max(s => s.After);
             if (need == After.Explorer) Info("Restart File Explorer to see this change. Open folders will close.", "Restart Explorer", RestartExplorer);
             else if (need == After.SignOut) Info("Sign out and back in to finish this change.", null, null);
+            else if (list.Any(s => s.Locked != null && s.IsOn(store))) Info("Restart your PC to turn Defender on. Then turn Tamper Protection back on in Windows Security.", null, null);
             else if (need == After.Restart) Info("Restart your PC to finish this change.", null, null);
             else Get<Border>("Info").Visibility = Visibility.Collapsed;
             return true;
@@ -362,7 +376,8 @@ namespace JtcOs
         }
         async Task ResetAll()
         {
-            var list = Catalog.All.Where(s => s.IsOn(store) != s.DefaultOn).ToArray();
+            // IsStored: also clears a value that has no effect at the moment
+            var list = Catalog.All.Where(s => s.IsOn(store) != s.DefaultOn || s.Locked != null && s.IsStored(store)).ToArray();
             if (list.Length > 0) await Change(list, s => s.DefaultOn);
             int left = Catalog.All.Count(s => s.IsOn(store) != s.DefaultOn);
             if (left == 0) Info("Everything is back to Windows defaults. Restart your PC to finish.", null, null);

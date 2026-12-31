@@ -78,27 +78,29 @@ function Run([string]$Exe, [string[]]$Arguments, [int[]]$Ok = @(0, 3010)) {
   if ($Ok -notcontains $LASTEXITCODE) { throw "$Exe ended with code $LASTEXITCODE" }
 }
 # JTC OS Settings: replaces the program with the version that was published with this file ($Payload, added by Publish.ps1).
-# People's settings are not touched. Where it was uninstalled it stays away.
+# People's settings are not touched. Where it was uninstalled (possible until version 1.1) it stays away.
+# settings\Install.ps1 does the work: it also moves it from Program Files into the Windows folder.
 function Update-SettingsApp {
-  $dir = "$env:ProgramFiles\JTC OS\Settings"; $exe = "$dir\JTCOSSettings.exe"
-  if (-not (Test-Path -LiteralPath $exe)) { '  JTC OS Settings is not installed on this PC'; return }
-  $have = [version](Get-Item -LiteralPath $exe).VersionInfo.FileVersion; $new = [version]$Payload.AppVersion
-  if ($have -ge $new) { "  JTC OS Settings $have is up to date"; return }
-  [IO.File]::WriteAllBytes("$exe.new", [Convert]::FromBase64String($Payload.App))
-  if ([version](Get-Item -LiteralPath "$exe.new").VersionInfo.FileVersion -ne $new) { Remove-Item -LiteralPath "$exe.new" -Force; throw 'the new JTC OS Settings is damaged' }
-  # a running program can't be overwritten, but it can be renamed
-  Remove-Item "$dir\*.old-*" -Force -ErrorAction SilentlyContinue
-  $old = "$exe.old-$(Get-Date -Format yyyyMMddHHmmss)"
-  Move-Item -LiteralPath $exe $old -Force
-  try { Move-Item -LiteralPath "$exe.new" $exe -Force } catch { Move-Item -LiteralPath $old $exe -Force; throw }
-  Remove-Item -LiteralPath $old -Force -ErrorAction SilentlyContinue
-  $k = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\JTCOSSettings'
-  if (Test-Path $k) { Set-ItemProperty $k DisplayVersion "$new" }
+  $exe = "$env:SystemRoot\JTC OS\Settings\JTCOSSettings.exe"; $before = "$env:ProgramFiles\JTC OS\Settings\JTCOSSettings.exe"
+  $now = @($exe, $before | Where-Object { Test-Path -LiteralPath $_ })[0]
+  if (-not $now) { '  JTC OS Settings is not installed on this PC'; return }
+  $have = [version](Get-Item -LiteralPath $now).VersionInfo.FileVersion; $new = [version]$Payload.AppVersion
+  if ($now -eq $exe -and $have -ge $new) { "  JTC OS Settings $have is up to date"; return }
+  $tmp = "$env:SystemRoot\JTC OS\new"
+  Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue; New-Item -ItemType Directory $tmp -Force | Out-Null
+  try {
+    [IO.File]::WriteAllBytes("$tmp\JTCOSSettings.exe", [Convert]::FromBase64String($Payload.App))
+    [IO.File]::WriteAllBytes("$tmp\Install.ps1", [Convert]::FromBase64String($Payload.AppInstall))
+    if ([version](Get-Item -LiteralPath "$tmp\JTCOSSettings.exe").VersionInfo.FileVersion -ne $new) { throw 'the new JTC OS Settings is damaged' }
+    & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$tmp\Install.ps1"
+    if ($LASTEXITCODE -or -not (Test-Path -LiteralPath $exe)) { throw 'JTC OS Settings could not be replaced' }
+  } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
   "  JTC OS Settings $have -> $new"
 }
-# The updater itself. The new version runs from the next boot on.
+# The updater itself. The new version runs from the next boot on. If this one still runs from Program Files, Recheck.ps1
+# deletes that folder then.
 function Update-Updater {
-  $dir = "$env:ProgramFiles\JTC Updater"
+  $dir = "$env:SystemRoot\JTC OS\Updater"; New-Item -ItemType Directory $dir -Force | Out-Null
   foreach ($f in $Payload.Updater.Keys) { [IO.File]::WriteAllBytes("$dir\$f", [Convert]::FromBase64String($Payload.Updater[$f])) }
   & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$dir\Install-Updater.ps1" -Version $State.Version -Variant $State.Variant
   if ($LASTEXITCODE) { throw 'the updater could not be replaced' }

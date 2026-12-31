@@ -10,6 +10,11 @@
 param([switch]$Remember)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $key = 'HKLM:\SOFTWARE\JTCUpdater'; $base = "$key\Baseline"
+# Until update 9 JTC OS was in Program Files. The updater can't delete the folder it runs from, so that happens here, one boot later
+if ($PSScriptRoot -eq "$env:SystemRoot\JTC OS\Updater") {
+  Remove-Item "$env:ProgramFiles\JTC Updater" -Recurse -Force -ErrorAction SilentlyContinue
+  if (Test-Path "$env:SystemRoot\JTC OS\Settings\JTCOSSettings.exe") { Remove-Item "$env:ProgramFiles\JTC OS" -Recurse -Force -ErrorAction SilentlyContinue }
+}
 $me = Get-ItemProperty $key
 if ($null -eq $me.Track -or $me.AutoRepair -eq 0) { exit 0 }
 $scripts = "$env:SystemRoot\Setup\Scripts"

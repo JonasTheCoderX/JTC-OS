@@ -10,6 +10,7 @@ elseif (-not $Check) { throw 'server.local.ps1 is missing: it sets $Server and $
 $Url     = 'https://assets.jonasthecoderx.com/winsetup'
 $Channel = if ($Test) { 'test' } else { 'live' }
 $Xmls    = "$PSScriptRoot\..\autounattend.xml", "$PSScriptRoot\..\autounattend-lowend.xml"
+$Files   = 'Updater.cs', 'LoginBlock.cs', 'Install-Updater.ps1', 'Recheck.ps1'   # what the updater consists of on the PCs
 $Ledger  = "$PSScriptRoot\published.json"                    # what each live update looked like
 $utf8 = New-Object Text.UTF8Encoding $false
 function Read-Text($f) { [IO.File]::ReadAllText((Resolve-Path $f)).Replace("`r`n", "`n") }
@@ -45,10 +46,10 @@ foreach ($u in $list) {
 # ---- Check the xml files, put the current updater into them ----
 foreach ($x in $Xmls) {
   $text = $old = Read-Text $x
-  foreach ($f in 'Updater.cs', 'LoginBlock.cs', 'Install-Updater.ps1', 'Recheck.ps1') {
+  foreach ($f in $Files) {
     $src = (Read-Text "$PSScriptRoot\$f").Trim()
     if ($src.Contains(']]>')) { throw "$f must not contain ]]>" }
-    $start = "<File path=`"C:\Program Files\JTC Updater\$f`"><![CDATA["
+    $start = "<File path=`"C:\Windows\JTC OS\Updater\$f`"><![CDATA["
     $a = $text.IndexOf($start); if ($a -lt 0) { throw "$x has no entry for $f" }
     $a += $start.Length; $b = $text.IndexOf(']]></File>', $a)
     $text = $text.Substring(0, $a) + "`n$src`n" + $text.Substring($b)
@@ -85,8 +86,8 @@ $rsa = New-Object Security.Cryptography.RSACryptoServiceProvider
 $rsa.PersistKeyInCsp = $false
 $rsa.FromXmlString([IO.File]::ReadAllText($KeyFile))
 if (-not (Read-Text "$PSScriptRoot\Updater.cs").Contains($rsa.ToXmlString($false))) { throw 'The signing key does not match the public key in Updater.cs' }
-$parts = foreach ($f in 'Updater.cs', 'LoginBlock.cs', 'Install-Updater.ps1', 'Recheck.ps1') { "'$f' = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\$f")))'" }
-$payload = "`$Payload = @{ AppVersion = '$appVersion'; App = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes($AppExe)))'; Updater = @{ $($parts -join '; ') } }"
+$parts = foreach ($f in $Files) { "'$f' = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\$f")))'" }
+$payload = "`$Payload = @{ AppVersion = '$appVersion'; App = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes($AppExe)))'; AppInstall = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes("$AppDir\Install.ps1")))'; Updater = @{ $($parts -join '; ') } }"
 $body = $utf8.GetBytes("# VERSION $version CHANNEL $Channel`n$engine`n$payload`n$updates`nInvoke-Updates`n")
 $sig = [Convert]::ToBase64String($rsa.SignData($body, 'SHA256'))
 $file = [byte[]]($utf8.GetBytes("# SIGNATURE $sig`n") + $body)
@@ -101,7 +102,7 @@ param([ValidateSet('live', 'test')][string]`$Channel = 'live')
 `$ErrorActionPreference = 'Stop'
 if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Please run PowerShell as administrator' }
 if (-not (Test-Path "`$env:SystemRoot\Setup\Scripts\Specialize.ps1")) { throw 'This PC was not set up with the autounattend file' }
-`$dir = "`$env:ProgramFiles\JTC Updater"
+`$dir = "`$env:SystemRoot\JTC OS\Updater"
 New-Item -ItemType Directory `$dir -Force | Out-Null
 Set-Content "`$dir\Updater.cs" -Value @'
 $cs

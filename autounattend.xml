@@ -116,7 +116,7 @@
 # Runs as SYSTEM during the specialize pass, before any user exists.
 # Number of the newest update in updater\updates.ps1 that is already part of this file.
 # The updater on this PC runs everything above it.
-$SetupVersion = 7
+$SetupVersion = 9
 # ------------------------------ Options ------------------------------
 $AutoUpdates          = $true    # JTC Updater: fetches later changes to this setup at boot, before sign-in
 $ShowFileExtensions   = $true    # show .exe/.txt etc. in Explorer
@@ -684,7 +684,7 @@ if ($taskbarPart) {
 
 # ---- Updater ----
 if ($AutoUpdates) {
-  try { & "$env:ProgramFiles\JTC Updater\Install-Updater.ps1" -Version $SetupVersion -Variant normal
+  try { & "$env:SystemRoot\JTC OS\Updater\Install-Updater.ps1" -Version $SetupVersion -Variant normal
     # For its check at every boot: what was removed and set here, so it can be repaired if Windows changes it
     $ju = 'HKLM:\SOFTWARE\JTCUpdater'
     $orders = @('DevHomeUpdate', 'CopilotUpdate', 'TFLUpdate'); if ('Microsoft.OutlookForWindows' -in $Apps) { $orders += 'OutlookUpdate' }; if ('MicrosoftWindows.CrossDevice' -in $Apps) { $orders += 'CrossDeviceUpdate' }
@@ -692,7 +692,7 @@ if ($AutoUpdates) {
     Set-ItemProperty $ju NoOneDrive ([int]$RemoveOneDrive); Set-ItemProperty $ju NoEdge ([int]$RemoveEdge)
   }
   catch { "Updater not installed: $_" }
-} else { Remove-Item "$env:ProgramFiles\JTC Updater" -Recurse -Force -ErrorAction SilentlyContinue }
+} else { Remove-Item "$env:SystemRoot\JTC OS\Updater" -Recurse -Force -ErrorAction SilentlyContinue }
 
 "Specialize done"
 Set-Content $Done (Get-Date -Format s)
@@ -765,7 +765,7 @@ foreach ($r in (Get-PSDrive -PSProvider FileSystem).Root) {
 Remove-Item "$env:SystemDrive\JTCOS-install-here.txt" -Force -ErrorAction SilentlyContinue
 try { [IO.Directory]::Delete("$env:SystemDrive\Windows.old") } catch { }   # Setup leaves an empty one on an erased drive; one with files in it stays
 # From now on JTC Updater remembers the settings as they are now
-if (Test-Path "$env:ProgramFiles\JTC Updater\Recheck.ps1") { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:ProgramFiles\JTC Updater\Recheck.ps1" }
+if (Test-Path "$env:SystemRoot\JTC OS\Updater\Recheck.ps1") { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:SystemRoot\JTC OS\Updater\Recheck.ps1" }
 "FirstLogon done"
 Stop-Transcript | Out-Null
 ]]></File>
@@ -1097,7 +1097,7 @@ if ($done -and (Test-WebView2)) {
 }
 Stop-Transcript | Out-Null
 ]]></File>
-    <File path="C:\Program Files\JTC Updater\Updater.cs"><![CDATA[
+    <File path="C:\Windows\JTC OS\Updater\Updater.cs"><![CDATA[
 // JTC Updater: keeps PCs that were set up with the autounattend file up to date.
 //
 // Runs as a service (SYSTEM) at every boot:
@@ -1745,7 +1745,7 @@ static class Native
     }
 }
 ]]></File>
-    <File path="C:\Program Files\JTC Updater\LoginBlock.cs"><![CDATA[
+    <File path="C:\Windows\JTC OS\Updater\LoginBlock.cs"><![CDATA[
 // Removes all sign-in options while the JTC Updater works after a boot: as a credential provider
 // filter it hides every other provider, as a credential provider it offers nothing itself. Both are
 // needed, because Windows brings the password field back when no provider is left. The result is
@@ -1879,7 +1879,7 @@ public class LoginBlock : ICredentialProviderFilter, ICredentialProvider
     [DllImport("kernel32.dll")] static extern ulong GetTickCount64();
 }
 ]]></File>
-    <File path="C:\Program Files\JTC Updater\Recheck.ps1"><![CDATA[
+    <File path="C:\Windows\JTC OS\Updater\Recheck.ps1"><![CDATA[
 # Repairs what Windows changed on its own: removed apps that came back, JTC OS settings that were reset.
 # Started by JTC Updater at every boot, before sign-in. Every line it writes is shown in the updater window.
 # What to look after was written down during setup (Specialize.ps1) in HKLM\SOFTWARE\JTCUpdater.
@@ -1892,6 +1892,11 @@ public class LoginBlock : ICredentialProviderFilter, ICredentialProvider
 param([switch]$Remember)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $key = 'HKLM:\SOFTWARE\JTCUpdater'; $base = "$key\Baseline"
+# Until update 9 JTC OS was in Program Files. The updater can't delete the folder it runs from, so that happens here, one boot later
+if ($PSScriptRoot -eq "$env:SystemRoot\JTC OS\Updater") {
+  Remove-Item "$env:ProgramFiles\JTC Updater" -Recurse -Force -ErrorAction SilentlyContinue
+  if (Test-Path "$env:SystemRoot\JTC OS\Settings\JTCOSSettings.exe") { Remove-Item "$env:ProgramFiles\JTC OS" -Recurse -Force -ErrorAction SilentlyContinue }
+}
 $me = Get-ItemProperty $key
 if ($null -eq $me.Track -or $me.AutoRepair -eq 0) { exit 0 }
 $scripts = "$env:SystemRoot\Setup\Scripts"
@@ -2012,7 +2017,7 @@ if ((Test-Path $ours) -and (-not (Test-Path $lock) -or (Get-FileHash $ours).Hash
 Set-ItemProperty $key CheckedBuild $build
 exit 0
 ]]></File>
-    <File path="C:\Program Files\JTC Updater\Install-Updater.ps1"><![CDATA[
+    <File path="C:\Windows\JTC OS\Updater\Install-Updater.ps1"><![CDATA[
 # Compiles Updater.cs + LoginBlock.cs and registers them as the service "JTCUpdater" (starts at every boot) and its sign-in block.
 # Called by Specialize.ps1 on new installs and by install.ps1 on PCs that are already set up.
 #   -Version     updates up to this number are already part of this installation
@@ -2020,7 +2025,7 @@ exit 0
 #   -Uninstall   removes the updater (the settings it made stay)
 param([int]$Version = 0, [ValidateSet('normal', 'lowend')][string]$Variant = 'normal',
       [ValidateSet('live', 'test')][string]$Channel = 'live', [switch]$Uninstall)
-$dir = "$env:ProgramFiles\JTC Updater"
+$dir = "$env:SystemRoot\JTC OS\Updater"
 $exe = "$dir\Updater.exe"
 $key = 'HKLM:\SOFTWARE\JTCUpdater'
 $clsid = '{7E0C9A5B-3C1D-4B52-9C0E-5D1F6A2B8E47}'   # LoginBlock in LoginBlock.cs
@@ -2059,6 +2064,8 @@ if (-not $installed) {
   New-Service -Name JTCUpdater -BinaryPathName "`"$exe`"" -DisplayName 'JTC Updater' -StartupType Automatic `
     -Description 'Installs updates for this custom Windows setup at boot, before anyone signs in.' | Out-Null
 }
+# Moved from Program Files: read again when the service starts at the next boot
+else { Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\JTCUpdater' ImagePath "`"$exe`"" -Type ExpandString }
 # Start with the first services, before the sign-in screen is up
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\JTCUpdater' Group 'ProfSvc_Group'
 # After "Shut down", fast startup only resumes Windows and starts no services: updates would be missed

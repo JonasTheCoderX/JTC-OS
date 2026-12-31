@@ -1,5 +1,7 @@
 #Requires -RunAsAdministrator
 # Installs JTC OS Settings and makes it reachable where Windows' own settings are. Run from the bin folder.
+# It is part of the system: it lives in the Windows folder and has no entry in Installed apps. PCs that still have it in
+# Program Files are moved over (JTC Updater runs this file for that, see Update-SettingsApp in updater\engine.ps1).
 #   Install.ps1                   on this PC
 #   Install.ps1 -Image C:\mount   into a mounted Windows image, so it is there from the first boot (used by Build-Iso.ps1)
 param([string]$Image)
@@ -8,10 +10,14 @@ $root = if ($Image) { $Image } else { 'C:' }
 $hklm = if ($Image) { 'HKLM:\JTCOS_IMAGE' } else { 'HKLM:\SOFTWARE' }
 if ($Image) { & reg.exe load 'HKLM\JTCOS_IMAGE' "$Image\Windows\System32\config\SOFTWARE" | Out-Null; if ($LASTEXITCODE) { throw 'Could not open the registry of the image' } }
 try {
-$dir = 'C:\Program Files\JTC OS\Settings'; $exe = "$dir\JTCOSSettings.exe"; $target = "$root\Program Files\JTC OS\Settings"
+$dir = 'C:\Windows\JTC OS\Settings'; $exe = "$dir\JTCOSSettings.exe"; $target = "$root\Windows\JTC OS\Settings"
 $clsid = '{6B0C3B5E-52E1-4C0B-9C2C-4E2D5A7F9A31}'; $classes = "$hklm\Classes"
 New-Item -ItemType Directory -Force $target | Out-Null
-Copy-Item "$PSScriptRoot\JTCOSSettings.exe", "$PSScriptRoot\Uninstall.ps1" $target -Force
+# a running program can't be overwritten, but it can be renamed
+Remove-Item "$target\*.old-*" -Force -ErrorAction SilentlyContinue
+if (Test-Path "$target\JTCOSSettings.exe") { Rename-Item "$target\JTCOSSettings.exe" "JTCOSSettings.exe.old-$(Get-Date -Format yyyyMMddHHmmss)" }
+Copy-Item "$PSScriptRoot\JTCOSSettings.exe" $target -Force
+Remove-Item "$target\*.old-*" -Force -ErrorAction SilentlyContinue
 
 function Set-Key($path, $values) {
   New-Item -Path $path -Force | Out-Null
@@ -33,10 +39,9 @@ Set-Key "$classes\jtcos-settings" @{ '' = 'URL:JTC OS Settings'; 'URL Protocol' 
 Set-Key "$classes\jtcos-settings\shell\open\command" @{ '' = "`"$exe`" `"%1`"" }
 # At sign-in: did a Windows update undo settings or bring apps back? (only shows a message, changes nothing)
 Set-ItemProperty "$hklm\Microsoft\Windows\CurrentVersion\Run" -Name JTCOSSettingsCheck -Value "`"$exe`" --check"
-# Normal entry in Installed apps
-Set-Key "$hklm\Microsoft\Windows\CurrentVersion\Uninstall\JTCOSSettings" @{
-  DisplayName = 'JTC OS Settings'; DisplayIcon = $exe; DisplayVersion = '1.0.0'; Publisher = 'JTC OS'; InstallLocation = $dir; NoModify = 1; NoRepair = 1
-  UninstallString = "powershell.exe -NoProfile -ExecutionPolicy Bypass -File `"$dir\Uninstall.ps1`"" }
+# Until version 1.1 it was a normal program: remove that entry and the old folder (if it is in use, Recheck.ps1 does it at the next boot)
+Remove-Item "$hklm\Microsoft\Windows\CurrentVersion\Uninstall\JTCOSSettings" -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item "$root\Program Files\JTC OS" -Recurse -Force -ErrorAction SilentlyContinue
 if ($Image) {   # Settings > System > About
   $ver = (Get-ItemProperty "$hklm\Microsoft\Windows NT\CurrentVersion").DisplayVersion
   Set-Key "$hklm\Microsoft\Windows\CurrentVersion\OEMInformation" @{ Manufacturer = "JTC OS $ver" }

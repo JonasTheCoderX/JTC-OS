@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Force $Out, "$t\p\branding", "$t\p\settings-bin", 
 try {
   Copy-Item "$PSScriptRoot\Engine.ps1", "$PSScriptRoot\Direct.ps1", "$PSScriptRoot\windows-25H2.txt", "$r\browsers\Browsers.ps1", "$r\autounattend.xml", "$r\autounattend-lowend.xml", "$r\iso\Add-Branding.ps1", "$r\iso\SetupTitles.cs" "$t\p"
   Copy-Item "$r\branding\desktop.jpg", "$r\branding\lock.jpg", "$r\branding\setup.jpg" "$t\p\branding"
-  Copy-Item "$r\settings\bin\JTCOSSettings.exe", "$r\settings\bin\Install.ps1", "$r\settings\bin\Uninstall.ps1" "$t\p\settings-bin"; Copy-Item "$r\setup\bin\JTCSetup.exe" "$t\p\setup-bin"
+  Copy-Item "$r\settings\bin\JTCOSSettings.exe", "$r\settings\bin\Install.ps1" "$t\p\settings-bin"; Copy-Item "$r\setup\bin\JTCSetup.exe" "$t\p\setup-bin"
   Add-Type -AssemblyName System.IO.Compression.FileSystem; [IO.Compression.ZipFile]::CreateFromDirectory("$t\p", "$t\payload.zip")
   & "$PSScriptRoot\Icon.ps1" -Out "$t\tool.ico"
   $fw = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"; $man = if ($Test) { '/nowin32manifest' } else { "/win32manifest:$PSScriptRoot\app.manifest" }; $exe = if ($Test) { "$Out\test.exe" } else { "$Out\JTC-OS-Media-Creation-Tool.exe" }

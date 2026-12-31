@@ -5,7 +5,7 @@
 #   -Uninstall   removes the updater (the settings it made stay)
 param([int]$Version = 0, [ValidateSet('normal', 'lowend')][string]$Variant = 'normal',
       [ValidateSet('live', 'test')][string]$Channel = 'live', [switch]$Uninstall)
-$dir = "$env:ProgramFiles\JTC Updater"
+$dir = "$env:SystemRoot\JTC OS\Updater"
 $exe = "$dir\Updater.exe"
 $key = 'HKLM:\SOFTWARE\JTCUpdater'
 $clsid = '{7E0C9A5B-3C1D-4B52-9C0E-5D1F6A2B8E47}'   # LoginBlock in LoginBlock.cs
@@ -44,6 +44,8 @@ if (-not $installed) {
   New-Service -Name JTCUpdater -BinaryPathName "`"$exe`"" -DisplayName 'JTC Updater' -StartupType Automatic `
     -Description 'Installs updates for this custom Windows setup at boot, before anyone signs in.' | Out-Null
 }
+# Moved from Program Files: read again when the service starts at the next boot
+else { Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\JTCUpdater' ImagePath "`"$exe`"" -Type ExpandString }
 # Start with the first services, before the sign-in screen is up
 Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Services\JTCUpdater' Group 'ProfSvc_Group'
 # After "Shut down", fast startup only resumes Windows and starts no services: updates would be missed
