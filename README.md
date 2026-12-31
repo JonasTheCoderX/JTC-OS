@@ -53,6 +53,16 @@ The tool always uses the same Windows version, build 26200.8037, because that's 
 
 **"Unknown publisher":** Windows shows this when you start the tool, and may warn about it, because it isn't signed with a paid certificate. Only download it from this repository.
 
+> [!WARNING]
+> **Not tested yet.** These may work, but nobody has checked:
+>
+> - **Real PCs:** so far JTC OS has only been tested in virtual machines, not with real hardware and its drivers.
+> - **Rufus:** writing the ISO file to a stick with Rufus. If you try it, leave every option in its "Windows User Experience" window off (local account, no TPM check, privacy questions and so on). Rufus makes those changes with an answer file of its own, and that can get in the way of the one JTC OS needs for its setup.
+> - **Ventoy:** starting the ISO file from a Ventoy stick, also with Ventoy's own options for Windows and its auto install plugin.
+> - **Other programs that make USB sticks.**
+>
+> The tested way is to let the JTC OS Media Creation Tool create the stick.
+
 Don't start `setup.exe` from the stick inside Windows. JTC OS can't be installed that way, and it only shows a message that says so.
 
 ## Setup
