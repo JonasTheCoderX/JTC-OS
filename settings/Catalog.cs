@@ -22,8 +22,11 @@ namespace JtcOs
         public bool Inverted;   // the switch names a Windows feature: On = Windows default, Off = tweaked
         public Func<bool> Locked;   // Windows protects this feature: while true it stays on, whatever the registry says
         public string Confirm;      // asked before the switch is turned off
+        public string Patched;      // Windows undoes this by itself: the switch is greyed out, with this warning under it. Reset still clears old values
         public bool NeedsAdmin { get { return Values.Any(v => v.NeedsAdmin); } }
         public bool IsStored(Store s) { return Values.All(v => s.Matches(v)); }
+        // Windows removed only some of the values: the switch is back on, but what the other values block is still off
+        public bool IsPartly(Store s) { return Locked != null && !IsLocked(s) && !IsStored(s) && Values.Any(v => s.Matches(v)); }
         public bool IsLocked(Store s) { return Locked != null && !s.Sandbox && Locked(); }
         public bool IsOn(Store s) { return (IsStored(s) && !IsLocked(s)) != Inverted; }
         public void Set(Store s, bool on) { foreach (var v in Values) s.Write(v, on != Inverted); }
@@ -142,10 +145,12 @@ namespace JtcOs
                 Tweak("system", "verbose", "\uE8BD", "Detailed status messages", "Show what Windows is doing at startup, sign-in and shutdown", After.Nothing, M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "VerboseStatus", 1, null)),
                 Feature("system", "arso", "\uE72E", "Sign in automatically after updates", "Finish setting up and lock the PC after an update restart", After.Nothing, M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "DisableAutomaticRestartSignOn", 1, null)),
             };
-            var defender = Feature("system", "defender", "\uEA18", "Microsoft Defender Antivirus", "Protects this PC from viruses. Turning it off frees memory, but then nothing checks your downloads and programs.", After.Restart,
+            var defender = Feature("system", "defender", "\uEA18", "Microsoft Defender Antivirus", "Protects this PC from viruses", After.Restart,
                 M(Pol + "Windows Defender", "DisableAntiSpyware", 1, null), M(Pol + @"Windows Defender\Real-Time Protection", "DisableRealtimeMonitoring", 1, null));
             defender.Locked = TamperProtected;
             defender.Confirm = "Turn off virus protection? Anything harmful you open can then run without a warning.";
+            // Windows removes DisableAntiSpyware again after a while. Update 12 clears both values on every PC
+            defender.Patched = "Currently patched: Windows turns Defender back on by itself, so this switch can\u2019t be used right now.";
             l.Add(defender);
             if (product == "Windows 11")
                 l.Insert(7, Tweak("personal", "classic-menu", "\uE700", "Classic right-click menu", "Show all options straight away", After.Explorer, classic));

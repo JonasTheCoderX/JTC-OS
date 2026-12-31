@@ -21,7 +21,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("JTC OS Settings")]
 [assembly: AssemblyProduct("JTC OS")]
-[assembly: AssemblyVersion("1.3.1.0")]
+[assembly: AssemblyVersion("1.3.2.0")]
 
 namespace JtcOs
 {
@@ -56,7 +56,7 @@ namespace JtcOs
                 {
                     var p = c.Split('=');
                     var set = Catalog.All.First(s => s.Id == p[0]); bool on = p[1] == "1";
-                    if (on != set.DefaultOn && set.IsLocked(store)) return 1;
+                    if (on != set.DefaultOn && (set.Patched != null || set.IsLocked(store))) return 1;
                     set.Set(store, on);
                     TellUpdater(set);
                 }
@@ -114,7 +114,10 @@ namespace JtcOs
                 if (!ok) bad++;
                 sb.AppendLine((ok ? "ok    " : "FAIL  ") + s.Id + (s.NeedsAdmin ? "  (admin)" : ""));
             }
-            foreach (var t in Lang.Missing(Catalog.All.SelectMany(s => new[] { s.Title, s.Text }), "de")) { bad++; sb.AppendLine("NOT TRANSLATED " + t); }
+            var def = Catalog.All.First(s => s.Id == "defender"); def.Set(store, false); bool whole = !def.IsPartly(store); store.Write(def.Values[0], false);
+            if (!whole || !def.IsPartly(store) || !def.IsOn(store)) { bad++; sb.AppendLine("PARTLY not noticed"); }
+            def.Set(store, true); if (def.IsPartly(store)) { bad++; sb.AppendLine("PARTLY not repaired"); }
+            foreach (var t in Lang.Missing(Catalog.All.SelectMany(s => new[] { s.Title, s.Text, s.Patched }), "de")) { bad++; sb.AppendLine("NOT TRANSLATED " + t); }
             foreach (var t in UpdateCheck.Test(store)) { bad++; sb.AppendLine("UPDATE CHECK " + t); }
             Registry.CurrentUser.DeleteSubKeyTree(Store.SandboxKey, false);
             sb.AppendLine(Catalog.All.Count + " settings, " + bad + " failed");
@@ -185,7 +188,7 @@ namespace JtcOs
             Brush("Control", "#0FFFFFFF", "#B3FFFFFF", d); Brush("ControlHover", "#1AFFFFFF", "#80E9E9E9", d); Brush("ControlStroke", "#18FFFFFF", "#20000000", d);
             Brush("NavHover", "#0FFFFFFF", "#09000000", d); Brush("NavSelected", "#14FFFFFF", "#0D000000", d);
             Brush("ToggleOff", "#19000000", "#06000000", d); Brush("ToggleStroke", "#C5FFFFFF", "#9E000000", d); Brush("Scroll", "#8BFFFFFF", "#72000000", d);
-            Brush("OnAccent", "#000000", "#FFFFFF", d);
+            Brush("OnAccent", "#000000", "#FFFFFF", d); Brush("Caution", "#433519", "#FFF4CE", d); Brush("CautionIcon", "#FCE100", "#9D5D00", d);
             // Same shades Windows uses: a lighter accent on dark, a darker one on light
             var pal = Registry.GetValue(@"HKEY_CURRENT_USER\Software\Microsoft\Windows\CurrentVersion\Explorer\Accent", "AccentPalette", null) as byte[];
             int o = d ? 4 : 16;
@@ -254,6 +257,14 @@ namespace JtcOs
             for (int i = 0; i < l.Length; i += 3) { var uri = l[i + 2]; body.Children.Add(LinkCard(l[i + 1], l[i], null, true, delegate { Process.Start(uri); })); }
         }
 
+        // Yellow warning under a switch that does not work at the moment
+        Border Warning(string text)
+        {
+            var row = new DockPanel(); var g = Glyph(Win, "\uE7BA"); g.FontSize = 16; g.Margin = new Thickness(0, 0, 12, 0); g.SetResourceReference(TextBlock.ForegroundProperty, "CautionIcon"); row.Children.Add(g);
+            row.Children.Add(new TextBlock { Text = T(text), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
+            var b = new Border { Child = row, CornerRadius = new CornerRadius(4), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 12, 0, 0) };
+            b.SetResourceReference(Border.BackgroundProperty, "Caution"); return b;
+        }
         Border Card(Setting s)
         {
             var t = new CheckBox { Style = (Style)Win.FindResource("Toggle"), IsChecked = s.IsOn(store) };
@@ -265,7 +276,9 @@ namespace JtcOs
                 if (want || s.Confirm == null || s.IsLocked(store)) { await set(want); return; }
                 t.IsChecked = true; Info(s.Confirm, "Turn off", async delegate { await set(false); });
             };
-            return Wrap(Row(s.Icon, Head(s), s.Text, t));
+            var row = Row(s.Icon, Head(s), s.Text, t); if (s.Patched == null) return Wrap(row);
+            t.IsEnabled = false; t.IsChecked = s.IsOn(store) && !s.IsPartly(store); AutomationProperties.SetHelpText(t, T(s.Patched));
+            var p = new StackPanel(); p.Children.Add(row); p.Children.Add(Warning(s.Patched)); return Wrap(p);
         }
 
         // ---- Applying changes ----
@@ -377,9 +390,9 @@ namespace JtcOs
         async Task ResetAll()
         {
             // IsStored: also clears a value that has no effect at the moment
-            var list = Catalog.All.Where(s => s.IsOn(store) != s.DefaultOn || s.Locked != null && s.IsStored(store)).ToArray();
+            var list = Catalog.All.Where(s => s.IsOn(store) != s.DefaultOn || s.Locked != null && s.IsStored(store) || s.IsPartly(store)).ToArray();
             if (list.Length > 0) await Change(list, s => s.DefaultOn);
-            int left = Catalog.All.Count(s => s.IsOn(store) != s.DefaultOn);
+            int left = Catalog.All.Count(s => s.IsOn(store) != s.DefaultOn || s.IsPartly(store));
             if (left == 0) Info("Everything is back to Windows defaults. Restart your PC to finish.", null, null);
             else Info(T("{0} settings could not be reset.", left), null, null);
         }

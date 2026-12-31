@@ -144,3 +144,13 @@ Update 9 'JTC OS moves into the Windows folder' { Update-Updater; Update-Setting
 Update 10 'JTC OS Settings: apps from the PC maker and drivers in the app list' { Update-SettingsApp }
 
 Update 11 'JTC OS Settings: the left-aligned taskbar needs no Explorer restart' { Update-SettingsApp }
+
+# Windows undoes this switch by itself and leaves half of it behind: Defender runs, but its real-time protection stays blocked
+Update 12 'Microsoft Defender is fully on again, its switch is greyed out' {
+  $k = 'HKLM\SOFTWARE\Policies\Microsoft\Windows Defender'
+  foreach ($v in @($k, 'DisableAntiSpyware'), @("$k\Real-Time Protection", 'DisableRealtimeMonitoring')) {
+    if ($null -ne (Get-ItemProperty -LiteralPath "Registry::$($v[0])" -ErrorAction SilentlyContinue).($v[1])) { "  Removed $($v[1])"; Request-Restart }
+    Remove-Reg $v[0] $v[1]
+  }
+  Update-SettingsApp
+}

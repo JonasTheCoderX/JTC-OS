@@ -120,7 +120,7 @@ An app that looks and feels like Windows' own settings, for everything you may w
 - **Privacy:** suggestions, tips, ads, web search, advertising ID, Recall, diagnostic data
 - **Gaming:** Game Mode, background recording, GPU scheduling, mouse acceleration, Sticky Keys
 - **Updates:** turn automatic updates off, ask first, restart notifications, optional updates
-- **System and built-in apps:** fast startup, status messages, Microsoft Defender, uninstall built-in apps and the apps your PC maker or drivers added
+- **System and built-in apps:** fast startup, status messages, uninstall built-in apps and the apps your PC maker or drivers added
 
 Every switch can go back to Windows' default. The app is in English and German so far.
 
@@ -140,7 +140,7 @@ These changes have a price:
 
 - **Drive encryption doesn't turn itself on.** On a laptop you carry around, turn BitLocker on yourself.
 - **Low-end gaming turns Memory Integrity off.** That gives more performance and less protection, and a few anti-cheat programs require it to be on.
-- **Microsoft Defender is on, and you decide if it stays on.** Turning it off in JTC OS Settings freed about 300 MB of memory in our test, but then nothing checks your downloads and programs for viruses. Windows asks you to turn off Tamper Protection yourself first.
+- **Microsoft Defender is on and stays on.** JTC OS Settings has a switch for it, but Windows currently turns Defender back on by itself, so the switch is greyed out.
 - **With automatic updates off, security updates stop as well** until you install them yourself.
 - **PCs without TPM or with an unsupported CPU** are not supported by Microsoft for Windows 11.
 - **25H2 won't get updates forever.** Moving to a newer Windows version will come with a new version of JTC OS.
