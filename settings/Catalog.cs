@@ -57,6 +57,7 @@ namespace JtcOs
             {
                 if (v.WholeKey) return k != null;
                 var cur = k == null ? null : k.GetValue(v.Name);
+                if (v.Tweaked is string[]) return cur is string[] && ((string[])cur).SequenceEqual((string[])v.Tweaked, StringComparer.OrdinalIgnoreCase);
                 return cur != null && v.Tweaked != null && string.Equals(cur.ToString(), v.Tweaked.ToString(), StringComparison.OrdinalIgnoreCase);
             }
         }
@@ -66,7 +67,7 @@ namespace JtcOs
             var value = tweaked ? v.Tweaked : v.Default;
             if (v.WholeKey && !tweaked) { root.DeleteSubKeyTree(path, false); return; }
             if (value == null) { using (var k = root.OpenSubKey(path, true)) if (k != null) k.DeleteValue(v.Name, false); return; }
-            using (var k = root.CreateSubKey(path)) k.SetValue(v.Name, value, value is int ? RegistryValueKind.DWord : RegistryValueKind.String);
+            using (var k = root.CreateSubKey(path)) k.SetValue(v.Name, value, value is int ? RegistryValueKind.DWord : value is string[] ? RegistryValueKind.MultiString : RegistryValueKind.String);
         }
     }
 
@@ -145,12 +146,13 @@ namespace JtcOs
                 Tweak("system", "verbose", "\uE8BD", "Detailed status messages", "Show what Windows is doing at startup, sign-in and shutdown", After.Nothing, M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "VerboseStatus", 1, null)),
                 Feature("system", "arso", "\uE72E", "Sign in automatically after updates", "Finish setting up and lock the PC after an update restart", After.Nothing, M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "DisableAutomaticRestartSignOn", 1, null)),
             };
-            var defender = Feature("system", "defender", "\uEA18", "Microsoft Defender Antivirus", "Protects this PC from viruses", After.Restart,
-                M(Pol + "Windows Defender", "DisableAntiSpyware", 1, null), M(Pol + @"Windows Defender\Real-Time Protection", "DisableRealtimeMonitoring", 1, null));
+            // Windows 11 ignores the DisableAntiSpyware policy and turns the engine back on. So the engine (MsMpEng) is
+            // stopped by breaking the WinDefend service's dependency, and real-time protection is still blocked by its policy.
+            var defender = Feature("system", "defender", "\uEA18", "Microsoft Defender Antivirus", "Protects this PC from viruses. Turning it off stops its background service and frees memory, but then nothing checks your downloads and programs.", After.Restart,
+                M(Pol + @"Windows Defender\Real-Time Protection", "DisableRealtimeMonitoring", 1, null),
+                M(@"SYSTEM\CurrentControlSet\Services\WinDefend", "DependOnService", new[] { "RpcSs-DISABLED" }, new[] { "RpcSs" }));
             defender.Locked = TamperProtected;
             defender.Confirm = "Turn off virus protection? Anything harmful you open can then run without a warning.";
-            // Windows removes DisableAntiSpyware again after a while. Update 12 clears both values on every PC
-            defender.Patched = "Currently patched: Windows turns Defender back on by itself, so this switch can\u2019t be used right now.";
             l.Add(defender);
             if (product == "Windows 11")
                 l.Insert(7, Tweak("personal", "classic-menu", "\uE700", "Classic right-click menu", "Show all options straight away", After.Explorer, classic));

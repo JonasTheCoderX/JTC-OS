@@ -154,3 +154,5 @@ Update 12 'Microsoft Defender is fully on again, its switch is greyed out' {
   }
   Update-SettingsApp
 }
+
+Update 13 'Microsoft Defender can be turned off again, now by stopping its service' { Update-SettingsApp }

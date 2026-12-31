@@ -126,7 +126,7 @@
 # Runs as SYSTEM during the specialize pass, before any user exists.
 # Number of the newest update in updater\updates.ps1 that is already part of this file.
 # The updater on this PC runs everything above it.
-$SetupVersion = 12
+$SetupVersion = 13
 # ------------------------------ Options ------------------------------
 $AutoUpdates          = $true    # JTC Updater: fetches later changes to this setup at boot, before sign-in
 $ShowFileExtensions   = $true    # show .exe/.txt etc. in Explorer
