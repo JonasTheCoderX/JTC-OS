@@ -118,6 +118,8 @@ Every switch can go back to Windows' default. The app is in English and German s
 
 New tweaks and new versions of JTC OS Settings arrive through a small updater. It runs at startup on the lock screen, after Windows has finished its own updates, and only installs files that carry the project's signature. It is separate from Windows Update.
 
+That's why there is rarely a new version of the Media Creation Tool, and an old USB stick or ISO stays fine: after the first restart, the updater installs everything that is newer, in order.
+
 At every start it also checks whether Windows changed something on its own. If removed apps were put back, or a Windows update reset system settings of JTC OS, it repairs that and shows it in its window. What you changed yourself stays, and so do apps you got from the Store.
 
 ## Good to know

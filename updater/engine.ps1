@@ -20,8 +20,18 @@ function Set-Reg([string]$Key, [string]$Name, $Value, [string]$Type = 'DWord') {
   New-ItemProperty -LiteralPath $p -Name $Name -Value $Value -PropertyType $Type -Force | Out-Null
   Set-Baseline $Key $Name "${Type}:$Value"
 }
+# What an update sets or removes is looked after by Recheck.ps1 from then on, the same as what setup did:
+# a PC installed from an old ISO ends up like one installed from a new one
+function Add-Watched([string]$List, [string[]]$Items) {
+  $have = (Get-ItemProperty $StateKey).$List
+  if ($null -eq $have) { return }   # installed before there was this check
+  $new = @($Items | Where-Object { $_ -and $_ -notin $have })
+  if ($new) { Set-ItemProperty $StateKey $List ([string[]](@($have) + $new)) -Type MultiString }
+}
 # Recheck.ps1 puts remembered settings back after a Windows update: it has to know the new value
 function Set-Baseline([string]$Key, [string]$Name, [string]$Data) {
+  if ($Key -notlike 'HKLM\*') { return }
+  if ($Data -ne '-') { Add-Watched 'Track' "$Key|$Name" }
   $b = Get-Item "$StateKey\Baseline" -ErrorAction SilentlyContinue
   if ($b -and $null -ne $b.GetValue("$Key|$Name")) { Set-ItemProperty -LiteralPath "$StateKey\Baseline" -Name "$Key|$Name" -Value $Data }
 }
@@ -39,6 +49,7 @@ function Set-UserReg([string]$Key, [string]$Name, $Value, [string]$Type = 'DWord
 }
 function Remove-UserReg([string]$Key, [string]$Name) { $script:UserQueue += [pscustomobject]@{ Action = 'remove'; Key = $Key; Name = $Name } }
 function Remove-App([string[]]$Names) {
+  Add-Watched 'Apps' $Names
   foreach ($n in $Names) {
     Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq $n | ForEach-Object {
       "Removing $n"; Remove-AppxProvisionedPackage -Online -PackageName $_.PackageName -AllUsers | Out-Null
@@ -49,12 +60,14 @@ function Remove-App([string[]]$Names) {
   }
 }
 function Remove-Capability([string[]]$Names) {
+  Add-Watched 'Capabilities' $Names
   Get-WindowsCapability -Online | Where-Object State -eq 'Installed' | ForEach-Object {
     $base = ($_.Name -split '~')[0]
     if ($Names | Where-Object { $base -like $_ }) { "Removing $base"; Remove-WindowsCapability -Online -Name $_.Name | Out-Null }
   }
 }
 function Disable-Task([string]$Path, [string]$Name) {
+  Add-Watched 'TrackTasks' "$Path$Name"
   if (Get-ScheduledTask -TaskPath $Path -TaskName $Name -ErrorAction SilentlyContinue) { Disable-ScheduledTask -TaskPath $Path -TaskName $Name | Out-Null }
 }
 # Runs a program and fails the update if its exit code is not expected
