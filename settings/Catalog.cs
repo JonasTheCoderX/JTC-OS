@@ -96,7 +96,7 @@ namespace JtcOs
             var product = Environment.OSVersion.Version.Build >= 22000 ? "Windows 11" : "Windows 10";
             var classic = new Reg("HKCU", @"Software\Classes\CLSID\{86ca1aa0-34aa-4e8b-a509-50c905bae2a2}\InprocServer32", "", "", null) { WholeKey = true };
             var l = new List<Setting> {
-                Tweak("personal", "taskbar-left", "\uE8E4", "Left-aligned taskbar", "Move Start and the app icons to the left corner", After.Explorer, U(Adv, "TaskbarAl", 0, 1)),
+                Tweak("personal", "taskbar-left", "\uE8E4", "Left-aligned taskbar", "Move Start and the app icons to the left corner", After.Nothing, U(Adv, "TaskbarAl", 0, 1)),
                 Tweak("personal", "clock-seconds", "\uE823", "Seconds in the clock", "Show seconds in the taskbar clock", After.Nothing, U(Adv, "ShowSecondsInSystemClock", 1, 0)),
                 Tweak("personal", "end-task", "\uE711", "End task from the taskbar", "Right-click a frozen app in the taskbar to close it", After.Nothing, U(Adv + @"\TaskbarDeveloperSettings", "TaskbarEndTask", 1, 0)),
                 Tweak("personal", "file-ext", "\uE8A5", "File name extensions", "Show endings such as .exe and .txt in File Explorer", After.Explorer, U(Adv, "HideFileExt", 0, 1)),
