@@ -152,6 +152,9 @@ namespace JtcOs
             return l;
         }
 
+        // Package names of hardware makers, for driver apps that are only installed for one account:
+        // Intel, AMD, NVIDIA, Realtek, Dolby, DTS, Waves, Synaptics, Dell, HP, Lenovo, ASUS, Acer, MSI
+        public const string HardwareMakers = @"^(AppUp\.|AdvancedMicroDevicesInc|NVIDIACorp\.|RealtekSemiconductorCorp\.|DolbyLaboratories\.|DTSInc\.|WavesAudio\.|SynapticsIncorporated\.|DellInc\.|AD2F1837\.|E046963F\.|B9ECED6F\.|AcerIncorporated\.|9426MICRO-STAR)";
         // Built-in apps offered on the Apps page (package name, display name)
         public static readonly Dictionary<string, string> Apps = new Dictionary<string, string> {
             {"Clipchamp.Clipchamp","Clipchamp"},{"Microsoft.549981C3F5F10","Cortana"},{"Microsoft.BingNews","News"},{"Microsoft.BingWeather","Weather"},

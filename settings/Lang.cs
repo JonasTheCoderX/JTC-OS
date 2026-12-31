@@ -19,7 +19,7 @@ namespace JtcOs
             {"Home","Startseite"},{"System","System"},{"Personalization","Personalisierung"},{"Built-in apps","Integrierte Apps"},{"Gaming","Spiele"},
             {"Privacy and suggestions","Datenschutz und Vorschläge"},{"Windows Update","Windows Update"},
             {"Startup, sign-in and status messages","Start, Anmeldung und Statusmeldungen"},{"Taskbar, clock and File Explorer","Taskleiste, Uhr und Explorer"},
-            {"Uninstall apps that come with Windows","Mitgelieferte Windows-Apps deinstallieren"},{"Game Mode, graphics and mouse","Spielmodus, Grafik und Maus"},
+            {"Uninstall apps that came with Windows or your PC","Apps deinstallieren, die mit Windows oder dem PC kamen"},{"Game Mode, graphics and mouse","Spielmodus, Grafik und Maus"},
             {"Ads, tips, web results and diagnostic data","Werbung, Tipps, Webergebnisse und Diagnosedaten"},{"When and how updates arrive","Wann und wie Updates kommen"},
             {"Based on {0}  \u00B7  Build {1}","Basiert auf {0}  \u00B7  Build {1}"},{"Search results","Suchergebnisse"},{"No settings match \u201C{0}\u201D","Keine Einstellungen für \u201E{0}\u201C gefunden"},
             {"Related settings","Verwandte Einstellungen"},{"Power","Netzbetrieb"},{"Startup apps","Autostart-Apps"},{"Storage","Speicher"},{"Default apps","Standard-Apps"},
@@ -34,6 +34,7 @@ namespace JtcOs
             {"Sign out and back in to finish this change.","Melde dich ab und wieder an, um die Änderung abzuschließen."},{"Restart your PC to finish this change.","Starte den PC neu, um die Änderung abzuschließen."},
             {"Uninstalling removes an app for your account. You can get it back from Microsoft Store.","Beim Deinstallieren wird eine App für dein Konto entfernt. Du kannst sie über den Microsoft Store zurückholen."},
             {"Looking for apps\u2026","Apps werden gesucht\u2026"},{"None of the usual built-in apps are installed.","Keine der üblichen mitgelieferten Apps ist installiert."},
+            {"From your PC maker and drivers","Vom PC-Hersteller und von Treibern"},{"The drivers themselves stay. Without its app you may not be able to change some settings, for example for sound, graphics or the touchpad.","Die Treiber selbst bleiben. Ohne die App lassen sich manche Einstellungen vielleicht nicht mehr ändern, zum Beispiel für Ton, Grafik oder Touchpad."},
             {"Get apps from Microsoft Store","Apps aus dem Microsoft Store holen"},{"All installed apps","Alle installierten Apps"},
             {"Uninstall","Deinstallieren"},{"Uninstall {0}","{0} deinstallieren"},{"Confirm uninstall","Wirklich deinstallieren"},{"Uninstalling\u2026","Wird deinstalliert\u2026"},{"{0} could not be uninstalled.","{0} konnte nicht deinstalliert werden."},
 

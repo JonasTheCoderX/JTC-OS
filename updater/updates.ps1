@@ -140,3 +140,5 @@ Update 7 'The updater waits until Windows is finished with its own updates' { Up
 Update 8 'JTC OS Settings: switch for Microsoft Defender' { Update-SettingsApp }
 
 Update 9 'JTC OS moves into the Windows folder' { Update-Updater; Update-SettingsApp }
+
+Update 10 'JTC OS Settings: apps from the PC maker and drivers in the app list' { Update-SettingsApp }

@@ -21,7 +21,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("JTC OS Settings")]
 [assembly: AssemblyProduct("JTC OS")]
-[assembly: AssemblyVersion("1.2.0.0")]
+[assembly: AssemblyVersion("1.3.0.0")]
 
 namespace JtcOs
 {
@@ -342,7 +342,7 @@ namespace JtcOs
             d.SetResourceReference(TextBlock.ForegroundProperty, "Text2"); g.Children.Add(d);
             var w = Wrap(g); w.Padding = new Thickness(20, 18, 20, 20); w.Margin = new Thickness(0, 0, 0, 12); body.Children.Add(w);
             if (check.Pending) AfterUpdateCard();
-            var text = new Dictionary<string, string> { {"system","Startup, sign-in and status messages"}, {"personal","Taskbar, clock and File Explorer"}, {"apps","Uninstall apps that come with Windows"},
+            var text = new Dictionary<string, string> { {"system","Startup, sign-in and status messages"}, {"personal","Taskbar, clock and File Explorer"}, {"apps","Uninstall apps that came with Windows or your PC"},
                 {"gaming","Game Mode, graphics and mouse"}, {"privacy","Ads, tips, web results and diagnostic data"}, {"update","When and how updates arrive"} };
             foreach (var p in pages.Where(x => x.Key != "home")) { var key = p.Key; body.Children.Add(LinkCard(p.Value[0], p.Value[1], text[key], false, delegate { Go(key); })); }
             Heading("Reset");
@@ -387,8 +387,8 @@ namespace JtcOs
         // ---- Built-in apps ----
         static string PowerShell(string cmd, out int code)
         {
-            var enc = Convert.ToBase64String(Encoding.Unicode.GetBytes("$ProgressPreference='SilentlyContinue';$ErrorActionPreference='Stop';" + cmd));
-            var i = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"), "-NoProfile -NonInteractive -EncodedCommand " + enc) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true };
+            var enc = Convert.ToBase64String(Encoding.Unicode.GetBytes("[Console]::OutputEncoding=New-Object Text.UTF8Encoding $false;$ProgressPreference='SilentlyContinue';$ErrorActionPreference='Stop';" + cmd));
+            var i = new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"), "-NoProfile -NonInteractive -EncodedCommand " + enc) { UseShellExecute = false, CreateNoWindow = true, RedirectStandardOutput = true, StandardOutputEncoding = Encoding.UTF8 };
             using (var p = Process.Start(i)) { var o = p.StandardOutput.ReadToEnd(); p.WaitForExit(); code = p.ExitCode; return o; }
         }
         // Installed built-in apps from the catalog: package name, full package name
@@ -396,6 +396,17 @@ namespace JtcOs
         {
             return PowerShell("Get-AppxPackage | Where-Object { -not $_.NonRemovable } | ForEach-Object { $_.Name + '|' + $_.PackageFullName }", out code)
                 .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split('|')).Where(a => a.Length == 2 && Catalog.Apps.ContainsKey(a[0])).OrderBy(a => Catalog.Apps[a[0]]).ToList();
+        }
+        // Apps from the PC maker or a driver: package name, full package name, display name.
+        // That is everything set up for all accounts ("provisioned") that is not from Microsoft, plus known hardware makers.
+        // Only apps with a Start entry: the others are parts of a program, such as a right-click menu.
+        static List<string[]> MakerApps()
+        {
+            int code;
+            return PowerShell(@"$all=@(Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Applications' | ForEach-Object { $n=$_.PSChildName -split '_'; $n[0]+'_'+$n[-1] })
+$start=@{}; Get-StartApps | ForEach-Object { $f,$rest=$_.AppID -split '!'; if ($rest -and -not $start[$f]) { $start[$f]=$_.Name } }
+Get-AppxPackage | Where-Object { -not $_.NonRemovable -and -not $_.IsFramework -and $_.PublisherId -notin '8wekyb3d8bbwe','cw5n1h2txyewy' -and $start[$_.PackageFamilyName] -and ($all -contains $_.PackageFamilyName -or $_.Name -match '" + Catalog.HardwareMakers + @"') } | ForEach-Object { $_.Name + '|' + $_.PackageFullName + '|' + $start[$_.PackageFamilyName] }", out code)
+                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split(new[] { '|' }, 3)).Where(a => a.Length == 3 && !Catalog.Apps.ContainsKey(a[0])).OrderBy(a => a[2]).ToList();
         }
         bool Uninstall(string full)
         {
@@ -406,11 +417,18 @@ namespace JtcOs
         {
             Note("Uninstalling removes an app for your account. You can get it back from Microsoft Store.");
             var wait = Note("Looking for apps\u2026");
-            var list = await Task.Run(() => { int c; return InstalledApps(out c); });
+            List<string[]> maker = null;
+            var list = await Task.Run(() => { int c; maker = MakerApps(); return InstalledApps(out c); });
             if (current != "apps" || !body.Children.Contains(wait)) return;
             body.Children.Remove(wait);
             if (list.Count == 0) Note("None of the usual built-in apps are installed.");
             foreach (var a in list) body.Children.Add(AppCard(Catalog.Apps[a[0]], a[1]));
+            if (maker.Count > 0)
+            {
+                Heading("From your PC maker and drivers");
+                Note("The drivers themselves stay. Without its app you may not be able to change some settings, for example for sound, graphics or the touchpad.");
+                foreach (var a in maker) body.Children.Add(AppCard(a[2], a[1]));
+            }
             Heading("Related settings");
             body.Children.Add(LinkCard("\uE719", "Get apps from Microsoft Store", null, true, delegate { Process.Start("ms-windows-store://home"); }));
             body.Children.Add(LinkCard("\uE71D", "All installed apps", null, true, delegate { Process.Start("ms-settings:appsfeatures"); }));

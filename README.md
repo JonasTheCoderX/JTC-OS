@@ -120,7 +120,7 @@ An app that looks and feels like Windows' own settings, for everything you may w
 - **Privacy:** suggestions, tips, ads, web search, advertising ID, Recall, diagnostic data
 - **Gaming:** Game Mode, background recording, GPU scheduling, mouse acceleration, Sticky Keys
 - **Updates:** turn automatic updates off, ask first, restart notifications, optional updates
-- **System and built-in apps:** fast startup, status messages, Microsoft Defender, uninstall built-in apps
+- **System and built-in apps:** fast startup, status messages, Microsoft Defender, uninstall built-in apps and the apps your PC maker or drivers added
 
 Every switch can go back to Windows' default. The app is in English and German so far.
 
