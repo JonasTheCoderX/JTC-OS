@@ -28,30 +28,42 @@ It is still Windows underneath. Programs, games, drivers and Windows' monthly se
 
 ## Get JTC OS
 
-You make your own JTC OS USB stick with the **JTC OS Media Creation Tool**. It works like Microsoft's Media Creation Tool: choose a language and a USB stick, and it does the rest.
+The **JTC OS Media Creation Tool** makes JTC OS on your own PC. It works like Microsoft's Media Creation Tool: choose a language and what you want, and it does the rest.
+
+| | |
+|---|---|
+| **Create a USB stick** | For any PC. Starts on UEFI, or also on old PCs with a legacy BIOS |
+| **Install on this PC** | Installs JTC OS on the PC you're using, without a stick |
+| **Create an ISO file** | For virtual machines |
 
 ![JTC OS Media Creation Tool](docs/media-creation-tool.png)
 
 1. It downloads Windows 11 25H2 in your language from Microsoft's own server and checks that the file is complete and unchanged.
-2. It downloads the browsers from their makers and checks their signatures.
-3. It removes the unwanted apps and adds the setup page, the look, JTC OS Settings and JTC Updater.
-4. It erases the USB stick and writes JTC OS to it. That's the last step, and it asks you first.
+2. It downloads the browsers from their makers and checks their signatures. For "Install on this PC" that's only the one you picked.
+3. It removes the unwanted apps and old Windows features and adds the setup page, the look, JTC OS Settings and JTC Updater.
+4. It writes JTC OS to the USB stick or the ISO file, or restarts and installs it on this PC. A stick is erased for that. That's the last step, and it asks you first.
 
-**You need:** a PC with Windows 11, a USB stick with 16 GB or more, about 35 GB of free space while it works, and an internet connection (it downloads about 6.6 GB).
+**You need:** a PC with Windows 11, about 35 GB of free space while it works (37 GB for installing on this PC), a USB stick with 16 GB or more if you want one, and an internet connection (it downloads about 6.6 GB).
 
 **UEFI or legacy BIOS:** the default is UEFI (GPT), which is right for almost every PC. For old PCs with a legacy BIOS there is an MBR option.
 
-**Virtual machines:** the tool can also create an ISO file.
+**Install on this PC:** you pick all options in the tool. Your old files are kept in the folder `Windows.old`, but programs have to be installed again. **Back up your files first.** It doesn't work on drives encrypted with BitLocker; the tool tells you before it changes anything.
 
 The tool always uses the same Windows version, build 26200.8037, because that's the one JTC OS is tested with. Later security updates come through Windows Update as usual.
 
-*Planned:* installing JTC OS directly on the PC you're using, without a USB stick.
+**"Unknown publisher":** Windows shows this when you start the tool, and may warn about it, because it isn't signed with a paid certificate. Only download it from this repository.
+
+Don't start `setup.exe` from the stick inside Windows. JTC OS can't be installed that way, and it only shows a message that says so.
 
 ## Setup
 
-Start the PC from the USB stick and pick your options. After that, Windows Setup continues as usual: you choose the disk yourself, and nothing is deleted before that. **Back up your files first.**
+Start the PC from the USB stick and pick your options. Then you choose where JTC OS goes: erase a whole drive, or install over an existing Windows and keep its files in `Windows.old`. Nothing is selected for you, and nothing is deleted before you confirm it. **Back up your files first.**
+
+The installation itself is done by Windows' own Setup, in the background.
 
 ![Options page](docs/setup-options.png)
+
+![Disk page](docs/setup-disk.png)
 
 ### Browser
 
@@ -106,6 +118,8 @@ Every switch can go back to Windows' default. The app is in English and German s
 
 New tweaks and new versions of JTC OS Settings arrive through a small updater. It runs at startup on the lock screen, after Windows has finished its own updates, and only installs files that carry the project's signature. It is separate from Windows Update.
 
+At every start it also checks whether Windows changed something on its own. If removed apps were put back, or a Windows update reset system settings of JTC OS, it repairs that and shows it in its window. What you changed yourself stays, and so do apps you got from the Store.
+
 ## Good to know
 
 These changes have a price:
@@ -128,7 +142,8 @@ There is no ISO and no Windows file here, only what turns an original Windows 11
 | `settings` | JTC OS Settings (C#, WPF) |
 | `updater` | JTC Updater and the numbered updates |
 | `browsers` | Installs the chosen browser and replaces Edge |
-| `iso` | Builds the image, adds the languages and the look |
+| `media-tool` | JTC OS Media Creation Tool |
+| `iso` | Builds an image with several languages, adds the look |
 | `branding` | Desktop, lock screen and setup pictures, and the scripts that draw them |
 
 **Translations:** corrections to `setup/texts.txt` are welcome. They haven't been checked by native speakers yet.

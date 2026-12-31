@@ -21,6 +21,7 @@ segoeui.ttf
 # Built from the sources
 settings/bin/
 setup/bin/
+media-tool/bin/
 setup/texts.h
 branding/*-3840.png
 branding/text-*.png

@@ -264,10 +264,12 @@ if (-not (Test-Path "$env:SystemRoot\Setup\Files\options.json")) {   # BrowserSe
 $IsWin11 = $Build -ge 22000
 "Build $Build, Windows 11: $IsWin11"
 
+$script:Track = @(); $script:TrackTasks = @()
 function Set-Reg([string]$Key, [string]$Name, $Value, [string]$Type = 'DWord') {
   $p = "Registry::$Key"
   if (-not (Test-Path -LiteralPath $p)) { New-Item -Path $p -Force | Out-Null }
   New-ItemProperty -LiteralPath $p -Name $Name -Value $Value -PropertyType $Type -Force | Out-Null
+  if ($Key -like 'HKLM\*' -and $Name -notmatch '^Pause') { $script:Track += "$Key|$Name" }   # looked after by JTC Updater (Recheck.ps1)
 }
 
 # ---- Apps ----
@@ -288,7 +290,7 @@ Get-WindowsCapability -Online | Where-Object State -eq 'Installed' | ForEach-Obj
   try { Remove-WindowsCapability -Online -Name $_.Name -ErrorAction Stop | Out-Null } catch { "  failed: $_" }
 }
 try {
-  if (Get-WindowsOptionalFeature -Online -FeatureName Recall -ErrorAction Stop) {
+  if ((Get-WindowsOptionalFeature -Online -FeatureName Recall -ErrorAction Stop).State -notin $null, 'DisabledWithPayloadRemoved') {
     "Removing Recall"; Disable-WindowsOptionalFeature -Online -FeatureName Recall -Remove -NoRestart | Out-Null
   }
 } catch { }
@@ -381,8 +383,9 @@ if ($HighPerformancePower) {
 }
 
 # Stop Windows Update from (re)installing new Outlook / Dev Home / Copilot / Teams after setup
-foreach ($k in 'OutlookUpdate', 'DevHomeUpdate', 'CopilotUpdate', 'TFLUpdate') {
+foreach ($k in 'OutlookUpdate', 'DevHomeUpdate', 'CopilotUpdate', 'TFLUpdate', 'CrossDeviceUpdate') {
   if ($k -eq 'OutlookUpdate' -and 'Microsoft.OutlookForWindows' -notin $Apps) { continue }
+  if ($k -eq 'CrossDeviceUpdate' -and 'MicrosoftWindows.CrossDevice' -notin $Apps) { continue }
   $key = "HKLM:\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\$k"
   if (Test-Path -LiteralPath $key) { Remove-Item -LiteralPath $key -Recurse -Force -ErrorAction SilentlyContinue; "Removed $k" }
 }
@@ -403,7 +406,7 @@ if ($IsWin11) {
 
 # ---- Telemetry services / tasks ----
 foreach ($svc in 'DiagTrack', 'dmwappushservice') {
-  if (Get-Service $svc -ErrorAction SilentlyContinue) { "Disabling service $svc"; Set-Service $svc -StartupType Disabled }
+  if (Get-Service $svc -ErrorAction SilentlyContinue) { "Disabling service $svc"; Set-Service $svc -StartupType Disabled; $script:Track += "HKLM\SYSTEM\CurrentControlSet\Services\$svc|Start" }
 }
 $tasks = @(
   @('\Microsoft\Windows\Application Experience\', 'Microsoft Compatibility Appraiser'),
@@ -414,7 +417,7 @@ $tasks = @(
   @('\Microsoft\Windows\Feedback\Siuf\', 'DmClient'),
   @('\Microsoft\Windows\Feedback\Siuf\', 'DmClientOnScenarioDownload')
 )
-foreach ($t in $tasks) { Disable-ScheduledTask -TaskPath $t[0] -TaskName $t[1] -ErrorAction SilentlyContinue | Out-Null }
+foreach ($t in $tasks) { $script:TrackTasks += "$($t[0])$($t[1])"; Disable-ScheduledTask -TaskPath $t[0] -TaskName $t[1] -ErrorAction SilentlyContinue | Out-Null }
 
 # ---- Gradual feature rollouts (feature flags switched on per device by Microsoft) ----
 # The rollout config comes from OneSettings (RefreshCache) and is applied by ReconcileFeatures/ReconcileConfigs.
@@ -433,6 +436,7 @@ if ($DisableFeatureRollouts) {
     @('\Microsoft\Windows\Flighting\FeatureConfig\', 'ReconcileConfigs'),
     @('\Microsoft\Windows\Flighting\OneSettings\', 'RefreshCache'))) {
     if (-not (Get-ScheduledTask -TaskPath $t[0] -TaskName $t[1] -ErrorAction SilentlyContinue)) { "Task $($t[1]) not present"; continue }
+    $script:TrackTasks += "$($t[0])$($t[1])"
     try { Disable-ScheduledTask -TaskPath $t[0] -TaskName $t[1] -ErrorAction Stop | Out-Null; "Disabled task $($t[1])" }
     catch { "Disabling task $($t[1]) failed: $_" }
   }
@@ -680,7 +684,13 @@ if ($taskbarPart) {
 
 # ---- Updater ----
 if ($AutoUpdates) {
-  try { & "$env:ProgramFiles\JTC Updater\Install-Updater.ps1" -Version $SetupVersion -Variant normal }
+  try { & "$env:ProgramFiles\JTC Updater\Install-Updater.ps1" -Version $SetupVersion -Variant normal
+    # For its check at every boot: what was removed and set here, so it can be repaired if Windows changes it
+    $ju = 'HKLM:\SOFTWARE\JTCUpdater'
+    $orders = @('DevHomeUpdate', 'CopilotUpdate', 'TFLUpdate'); if ('Microsoft.OutlookForWindows' -in $Apps) { $orders += 'OutlookUpdate' }; if ('MicrosoftWindows.CrossDevice' -in $Apps) { $orders += 'CrossDeviceUpdate' }
+    foreach ($v in @{ Track = $script:Track; TrackTasks = $script:TrackTasks; Apps = $Apps; Capabilities = $Capabilities; Orders = $orders }.GetEnumerator()) { Set-ItemProperty $ju $v.Key ([string[]]@($v.Value | Select-Object -Unique)) -Type MultiString }
+    Set-ItemProperty $ju NoOneDrive ([int]$RemoveOneDrive); Set-ItemProperty $ju NoEdge ([int]$RemoveEdge)
+  }
   catch { "Updater not installed: $_" }
 } else { Remove-Item "$env:ProgramFiles\JTC Updater" -Recurse -Force -ErrorAction SilentlyContinue }
 
@@ -746,6 +756,16 @@ foreach ($n in 'Microsoft.Copilot', 'Microsoft.OutlookForWindows', 'MSTeams', 'M
   Get-AppxPackage -Name $n -ErrorAction SilentlyContinue | Remove-AppxPackage -ErrorAction SilentlyContinue
 }
 
+# Installed with "Install on this PC": remove what the JTC OS Media Creation Tool left behind (its files and the one-time boot entry)
+foreach ($r in (Get-PSDrive -PSProvider FileSystem).Root) {
+  $m = Join-Path $r 'JTCOSMedia'; if (-not (Test-Path "$m\direct.txt")) { continue }
+  foreach ($g in Get-Content "$m\direct-boot.txt" -ErrorAction SilentlyContinue | Where-Object { $_ -match '^\{[0-9a-f-]{36}\}$' }) { & bcdedit.exe /delete $g /f 2>&1 | Out-Null }
+  & cmd.exe /c "rd /s /q `"$m`"" 2>&1 | Out-Null; "Removed ${m}: $(-not (Test-Path $m))"
+}
+Remove-Item "$env:SystemDrive\JTCOS-install-here.txt" -Force -ErrorAction SilentlyContinue
+try { [IO.Directory]::Delete("$env:SystemDrive\Windows.old") } catch { }   # Setup leaves an empty one on an erased drive; one with files in it stays
+# From now on JTC Updater remembers the settings as they are now
+if (Test-Path "$env:ProgramFiles\JTC Updater\Recheck.ps1") { & powershell.exe -NoProfile -ExecutionPolicy Bypass -File "$env:ProgramFiles\JTC Updater\Recheck.ps1" }
 "FirstLogon done"
 Stop-Transcript | Out-Null
 ]]></File>
@@ -899,7 +919,7 @@ function Get-BrowserChoice([string]$Default = 'chrome') {
   $c.ToLower()
 }
 function Find-BrowserInstaller($B) {
-  $dirs = @("$env:SystemRoot\Setup\Files") + @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.Root 'Installers' })
+  $dirs = @("$env:SystemRoot\Setup\Files") + @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.Root 'Installers'; Join-Path $_.Root 'JTCOSMedia\media\Installers' })
   foreach ($f in $B.Files) { foreach ($d in $dirs) { $p = Join-Path $d $f.Replace('{lang}', $BrowserLang); if (Test-Path -LiteralPath $p) { return $p } } }
 }
 function Install-Browser($B, [string]$File) {
@@ -1171,13 +1191,28 @@ class UpdaterService : ServiceBase
         bool boot = Native.GetTickCount64() < 5 * 60 * 1000;   // started by hand later on: only download
         int have = ToInt(GetReg("Version"));
         if (boot && !WaitForWindowsUpdate()) return;   // PC is restarting, or Windows needs very long: sign-in is allowed again
-        if (boot) { Log("Looking for updates..."); ShowWindows(); }
+        if (boot)
+        {
+            // Did Windows bring removed apps back or reset something? Shown in the window, before sign-in
+            string recheck = Path.Combine(Config.Dir, "Recheck.ps1");
+            if (File.Exists(recheck))
+            {
+                Log("Checking JTC OS..."); ShowWindows();
+                Native.SetThreadExecutionState(0x80000001);
+                int code = RunScript(recheck, 10);
+                Native.SetThreadExecutionState(0x80000000);
+                if (stopping.WaitOne(0)) return;
+                if (code != 0) Log("The check did not work (code " + code + "), it will be tried again at the next boot");
+            }
+            Log("Looking for updates..."); ShowWindows();
+        }
 
         UpdateFile latest = Download(boot ? 20 : 5);
         UpdateFile file = latest ?? UpdateFile.Load(Config.Pending);   // no internet: maybe there is one from last time
-        if (boot && file != null && file.Version > have && !GivenUp(file)) { Apply(file, have); return; }
+        if (boot && file != null && file.Version > have && !GivenUp(file)) { if (Apply(file, have)) return; Release(); Remember(); return; }
         if (boot && latest != null) Log("Nothing new, this PC has version " + have);
         Release();
+        if (boot) Remember();
 
         // No internet yet (e.g. Wi-Fi connects after sign-in): keep trying, for the next boot
         for (int i = 0; i < 48 && latest == null; i++)
@@ -1187,7 +1222,16 @@ class UpdaterService : ServiceBase
         }
     }
 
-    void Apply(UpdateFile file, int have)
+    // In the background after sign-in is possible: which apps and features did people install themselves?
+    void Remember()
+    {
+        string recheck = Path.Combine(Config.Dir, "Recheck.ps1");
+        if (!File.Exists(recheck) || stopping.WaitOne(60000)) return;   // not while the desktop is starting
+        RunScript(recheck, 10, " -Remember");
+    }
+
+    // true: the PC is restarting, or the updater was stopped
+    bool Apply(UpdateFile file, int have)
     {
         Log("Installing updates: version " + have + " -> " + file.Version);
         Native.SetThreadExecutionState(0x80000001);   // no sleep while updating
@@ -1198,8 +1242,8 @@ class UpdaterService : ServiceBase
         SetReg("FailedBoots", tries + 1, RegistryValueKind.DWord);
         SetReg("FailedFile", file.Hash, RegistryValueKind.String);
 
-        int code = RunScript();
-        if (stopping.WaitOne(0)) return;
+        int code = RunScript(Config.Pending, Config.MaxRunMinutes);
+        if (stopping.WaitOne(0)) return true;
         if (code == 0 || code == 3010)
         {
             DeleteReg("FailedFile"); DeleteReg("FailedBoots");
@@ -1213,16 +1257,17 @@ class UpdaterService : ServiceBase
             Thread.Sleep(4000);
             Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 0 /f") { UseShellExecute = false, CreateNoWindow = true });
             stopping.WaitOne(60000);
-            return;
+            return true;
         }
         stopping.WaitOne(code == 0 ? 3000 : 8000);   // time to read the last line
+        return stopping.WaitOne(0);
     }
 
-    int RunScript()
+    int RunScript(string file, int minutes, string arguments = "")
     {
         var psi = new ProcessStartInfo(
             Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
-            "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + Config.Pending + "\"");
+            "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + file + "\"" + arguments);
         psi.UseShellExecute = false; psi.CreateNoWindow = true;
         psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
         psi.WorkingDirectory = Config.Dir;
@@ -1230,9 +1275,9 @@ class UpdaterService : ServiceBase
         script.OutputDataReceived += delegate(object s, DataReceivedEventArgs e) { if (!string.IsNullOrEmpty(e.Data)) Log("  " + e.Data); };
         script.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e) { if (!string.IsNullOrEmpty(e.Data)) Log("  " + e.Data); };
         script.BeginOutputReadLine(); script.BeginErrorReadLine();
-        if (!script.WaitForExit(Config.MaxRunMinutes * 60 * 1000))
+        if (!script.WaitForExit(minutes * 60 * 1000))
         {
-            Log("Stopped: took longer than " + Config.MaxRunMinutes + " minutes");
+            Log("Stopped: took longer than " + minutes + " minutes");
             KillScript();
             return -1;
         }
@@ -1833,6 +1878,139 @@ public class LoginBlock : ICredentialProviderFilter, ICredentialProvider
 
     [DllImport("kernel32.dll")] static extern ulong GetTickCount64();
 }
+]]></File>
+    <File path="C:\Program Files\JTC Updater\Recheck.ps1"><![CDATA[
+# Repairs what Windows changed on its own: removed apps that came back, JTC OS settings that were reset.
+# Started by JTC Updater at every boot, before sign-in. Every line it writes is shown in the updater window.
+# What to look after was written down during setup (Specialize.ps1) in HKLM\SOFTWARE\JTCUpdater.
+#
+# People's own changes stay: while the Windows version is the same, the current settings are remembered (key "Baseline").
+# Only when Windows was updated since then, settings that differ are put back.
+#   -Remember   runs after sign-in is possible again: notes which of the removed apps and features somebody installed again on purpose.
+#               Those are never removed. (Asking Windows for these lists takes too long to do it before sign-in.)
+# Switch it off:  Set-ItemProperty HKLM:\SOFTWARE\JTCUpdater AutoRepair 0
+param([switch]$Remember)
+$ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
+$key = 'HKLM:\SOFTWARE\JTCUpdater'; $base = "$key\Baseline"
+$me = Get-ItemProperty $key
+if ($null -eq $me.Track -or $me.AutoRepair -eq 0) { exit 0 }
+$scripts = "$env:SystemRoot\Setup\Scripts"
+
+function Read-Value([string]$Path, [string]$Name) {   # "DWord:1", or "-" if it does not exist
+  $k = Get-Item -LiteralPath "Registry::$Path" -ErrorAction SilentlyContinue
+  if (-not $k -or $k.GetValueNames() -notcontains $Name) { return '-' }
+  "$($k.GetValueKind($Name)):$($k.GetValue($Name, $null, 'DoNotExpandEnvironmentNames'))"
+}
+function Write-Value([string]$Path, [string]$Name, [string]$Data) {
+  $p = "Registry::$Path"
+  if ($Data -eq '-') { Remove-ItemProperty -LiteralPath $p -Name $Name -Force -ErrorAction SilentlyContinue; return }
+  $type, $value = $Data -split ':', 2
+  if (-not (Test-Path -LiteralPath $p)) { New-Item -Path $p -Force | Out-Null }
+  if ($type -eq 'DWord') { $value = [int]$value }
+  New-ItemProperty -LiteralPath $p -Name $Name -Value $value -PropertyType $type -Force | Out-Null
+}
+$tasks = New-Object -ComObject Schedule.Service   # much faster than Get-ScheduledTask
+for ($i = 0; $i -lt 20 -and -not $tasks.Connected; $i++) { try { $tasks.Connect() } catch { Start-Sleep -Milliseconds 500 } }   # its service may still be starting
+function Read-Task([string]$Full) { try { if ($tasks.GetFolder('\').GetTask($Full.TrimStart('\')).Enabled) { 'on' } else { 'off' } } catch { '-' } }
+function Try-Repair([string]$What, [scriptblock]$Do) { try { & $Do; $What } catch { "$What - did not work: $($_.Exception.Message)" } }
+
+$cv = Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion'; $build = "$($cv.CurrentBuild).$($cv.UBR)"
+$known = $me.CheckedBuild; $updated = $known -and $known -ne $build
+if ($Remember) {
+  if ($known -ne $build) { exit 0 }   # what Windows brought back has to be repaired first
+  $prov = (Get-AppxProvisionedPackage -Online).DisplayName
+  $apps = Get-AppxPackage -AllUsers | Where-Object { $_.Name -in $me.Apps -and $_.Name -notin $prov -and ($_.PackageUserInformation | Where-Object { "$($_.InstallState)" -eq 'Installed' }) } | ForEach-Object Name
+  $features = Get-WindowsCapability -Online | Where-Object State -eq 'Installed' | ForEach-Object { ($_.Name -split '~')[0] } | Where-Object { $f = $_; $me.Capabilities | Where-Object { $_ -and $f -like $_ } }
+  Set-ItemProperty $key KeepApps ([string[]]@($apps | Select-Object -Unique)) -Type MultiString
+  Set-ItemProperty $key KeepFeatures ([string[]]@($features | Select-Object -Unique)) -Type MultiString
+  exit 0
+}
+if (-not (Test-Path $base)) { New-Item $base -Force | Out-Null }
+$b = Get-Item $base
+
+# ---- Settings and scheduled tasks ----
+$n = 0
+foreach ($id in $me.Track) {
+  $path, $name = $id -split '\|', 2; $now = Read-Value $path $name; $was = $b.GetValue($id)
+  if ($updated -and $null -ne $was) {
+    if ($now -ne $was) { try { Write-Value $path $name $was; $n++ } catch { "Setting $name could not be restored: $($_.Exception.Message)" } }
+  } elseif ($now -ne $was) { Set-ItemProperty -LiteralPath $base -Name $id -Value $now }
+}
+if ($n) { "Restored $n settings that Windows had changed" }
+foreach ($id in @($me.TrackTasks | Where-Object { $tasks.Connected })) {
+  $now = Read-Task $id; $was = $b.GetValue($id)
+  if ($updated -and $was -eq 'off') { if ($now -eq 'on') { Try-Repair "Switched off again: $($id -replace '^.*\\')" { $tasks.GetFolder('\').GetTask($id.TrimStart('\')).Enabled = $false } } }
+  elseif ($now -ne $was) { Set-ItemProperty -LiteralPath $base -Name $id -Value $now }
+}
+
+# ---- Apps ----
+# Only apps that Windows put back for everyone ("provisioned"). Somebody who gets one from the Store has it just for themselves: it stays.
+$list = @($me.Apps); $keep = @($me.KeepApps | Where-Object { $_ })
+# Read from the registry: asking Windows for the list takes seconds, and this runs before every sign-in
+$store = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore'
+$names = @(Get-ChildItem "$store\Applications" -ErrorAction SilentlyContinue | ForEach-Object { ($_.PSChildName -split '_')[0] } | Where-Object { $_ -in $list } | Select-Object -Unique)
+$back = @(if ($names) { Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -in $names } })
+foreach ($p in $back) {
+  $mine = $p.DisplayName -in $keep
+  Try-Repair "Removed again: $($p.DisplayName)" {
+    if ($mine) { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName | Out-Null }
+    else {
+      Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -AllUsers | Out-Null
+      Get-AppxPackage -AllUsers -Name $p.DisplayName | ForEach-Object { Remove-AppxPackage -Package $_.PackageFullName -AllUsers -ErrorAction SilentlyContinue }
+    }
+  }
+}
+# Windows' orders to install such apps later on
+foreach ($k in @($me.Orders)) {
+  $o = "HKLM:\SOFTWARE\Microsoft\WindowsUpdate\Orchestrator\UScheduler_Oobe\$k"
+  if ($k -and (Test-Path -LiteralPath $o)) { Try-Repair "Stopped Windows from installing: $($k -replace 'Update$')" { Remove-Item -LiteralPath $o -Recurse -Force } }
+}
+
+# ---- Optional features: only a new Windows version brings them back. What somebody installed stays ----
+if ($updated -and ($known -split '\.')[0] -ne $cv.CurrentBuild) {
+  Get-WindowsCapability -Online | Where-Object State -eq 'Installed' | ForEach-Object {
+    $c = $_.Name; $short = ($c -split '~')[0]
+    if ($short -notin $me.KeepFeatures -and ($me.Capabilities | Where-Object { $_ -and $short -like $_ })) { Try-Repair "Removed again: $short" { Remove-WindowsCapability -Online -Name $c | Out-Null } }
+  }
+}
+
+# ---- OneDrive: the installer and its autostart for new accounts. An installed OneDrive is not touched ----
+function Remove-WindowsFile([string]$File) {   # belongs to TrustedInstaller
+  & takeown.exe /f $File /a | Out-Null; & icacls.exe $File /grant '*S-1-5-32-544:F' | Out-Null; Remove-Item -LiteralPath $File -Force
+}
+if ($me.NoOneDrive) {
+  foreach ($f in "$env:SystemRoot\System32\OneDriveSetup.exe", "$env:SystemRoot\SysWOW64\OneDriveSetup.exe") { if (Test-Path $f) { Try-Repair 'Removed again: OneDrive installer' { Remove-WindowsFile $f } } }
+  if ($updated -or -not $known) {
+    & "$env:SystemRoot\System32\cmd.exe" /c "reg.exe load HKU\JTCRecheck `"$env:SystemDrive\Users\Default\NTUSER.DAT`" >nul 2>nul"
+    if ($LASTEXITCODE -eq 0) {
+      & "$env:SystemRoot\System32\cmd.exe" /c 'reg.exe delete HKU\JTCRecheck\Software\Microsoft\Windows\CurrentVersion\Run /v OneDriveSetup /f >nul 2>nul'
+      if ($LASTEXITCODE -eq 0) { 'Removed again: OneDrive autostart' }
+      & "$env:SystemRoot\System32\cmd.exe" /c 'reg.exe unload HKU\JTCRecheck >nul 2>nul'
+    }
+  }
+}
+
+# ---- Edge: only if a Windows update brought it back, not if somebody installed it ----
+if ($me.NoEdge) {
+  $edge = Test-Path "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"
+  if (-not $updated) { Set-ItemProperty $key KeepEdge ([int]$edge) }
+  elseif ($edge -and -not $me.KeepEdge) { Try-Repair 'Removed again: Microsoft Edge' { & "$scripts\RemoveEdge.ps1" | Out-Null } }
+}
+
+# ---- Default lock screen (JTC OS only). A picture that somebody chose is stored elsewhere ----
+$ours = "$env:SystemRoot\Web\Wallpaper\JTC OS\lock.jpg"; $lock = "$env:SystemRoot\Web\Screen\img100.jpg"
+if ((Test-Path $ours) -and (-not (Test-Path $lock) -or (Get-FileHash $ours).Hash -ne (Get-FileHash $lock).Hash)) {
+  # deleted first: the file is a hard link, writing into it would also change Windows' repair copy
+  Try-Repair 'Restored the JTC OS lock screen' { if (Test-Path $lock) { Remove-WindowsFile $lock }; Copy-Item $ours $lock; & icacls.exe $lock /reset | Out-Null
+    # Windows shows saved copies in the size of the screen. For the default picture there are only those, a chosen picture is there as LockScreen.jpg too
+    foreach ($d in Get-Item "$env:ProgramData\Microsoft\Windows\SystemData\*\ReadOnly\LockScreen_*" -Force -ErrorAction SilentlyContinue) {
+      if (-not (Test-Path "$($d.FullName)\LockScreen.jpg")) { Remove-Item -LiteralPath $d.FullName -Recurse -Force -ErrorAction SilentlyContinue }
+    }
+  }
+}
+
+Set-ItemProperty $key CheckedBuild $build
+exit 0
 ]]></File>
     <File path="C:\Program Files\JTC Updater\Install-Updater.ps1"><![CDATA[
 # Compiles Updater.cs + LoginBlock.cs and registers them as the service "JTCUpdater" (starts at every boot) and its sign-in block.

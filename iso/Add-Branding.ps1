@@ -57,6 +57,8 @@ Edit-Image "$Media\sources\boot.wim" 2 $boot {
   & dism.exe /English "/image:$m" "/set-allintl:$Language" | Where-Object { $_ -match 'rror' }; if ($LASTEXITCODE) { throw "set-allintl failed ($LASTEXITCODE)" }
   Copy-Item "$Media\sources\lang.ini" "$m\sources\lang.ini" -Force
 }
+# Setup started inside Windows skips our scripts: these files only say so. Booting uses the ones in boot.wim.
+if ($SetupPage) { foreach ($f in 'setup.exe', 'sources\setup.exe', 'sources\setupprep.exe') { Copy-Item "$SetupPage\JTCSetup.exe" "$Media\$f" -Force } }
 foreach ($f in 'background_cli.bmp') { if (Test-Path "$Media\sources\$f") { Copy-Item "$Work\setup.png" "$Media\sources\$f" -Force } }
 
 # Default theme. Only in the ISO's answer files: the pictures are not there on other installs.

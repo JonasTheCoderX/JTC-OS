@@ -28,5 +28,9 @@ $tags = $list | ForEach-Object { ($_ -split ' ')[1].ToLower() }
 $ini = "`r`n[Available UI Languages]`r`n" + (($tags | ForEach-Object { "$_ = 3`r`n" }) -join '') + "`r`n[Fallback Languages]`r`n" + (($tags | ForEach-Object { "$_ = en-us`r`n" }) -join '')
 [IO.File]::WriteAllText("$Media\sources\lang.ini", $ini, [Text.Encoding]::ASCII); $boot = "$Media\sources\boot.wim"
 Wim update $boot 2 "--command=add '$Media\sources\lang.ini' '\sources\lang.ini'"
+# After the first restart Setup only has the texts from the ISO's own sources folder ("Installing 33%"), not those in boot.wim
+foreach ($t in $list | ForEach-Object { ($_ -split ' ')[1] } | Where-Object { $_ -ne 'en-US' }) {
+  $d = "$Media\sources\$($t.ToLower())"; New-Item -ItemType Directory -Force $d | Out-Null; Wim extract $boot 2 "/sources/$t/*.mui" "--dest-dir=$d" --no-acls
+}
 if ($SetupPage) { Wim update $boot 2 "--command=add '$SetupPage\JTCSetup.exe' '\JTCOS\JTCSetup.exe'" }
 "$(Get-Date -f T) $n languages, $([math]::Round((Get-Item "$Media\sources\install.wim").Length / 1GB, 2)) GB"

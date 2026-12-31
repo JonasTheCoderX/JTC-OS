@@ -55,11 +55,30 @@ namespace JtcOs
                 foreach (var c in changes.Split(';'))
                 {
                     var p = c.Split('=');
-                    Catalog.All.First(s => s.Id == p[0]).Set(store, p[1] == "1");
+                    var set = Catalog.All.First(s => s.Id == p[0]); set.Set(store, p[1] == "1");
+                    TellUpdater(set);
                 }
                 return 0;
             }
             catch (Exception) { return 1; }
+        }
+
+        // JTC Updater puts system settings back after a Windows update (updater\Recheck.ps1). It has to know what was changed here on purpose.
+        static void TellUpdater(Setting set)
+        {
+            using (var b = Registry.LocalMachine.OpenSubKey(@"SOFTWARE\JTCUpdater\Baseline", true))
+            {
+                if (b == null) return;
+                foreach (var v in set.Values.Where(v => v.Hive == "HKLM" && !v.WholeKey))
+                {
+                    string id = "HKLM\\" + v.Path + "|" + v.Name; if (b.GetValue(id) == null) continue;
+                    using (var k = Registry.LocalMachine.OpenSubKey(v.Path))
+                    {
+                        var now = k == null ? null : k.GetValue(v.Name, null, RegistryValueOptions.DoNotExpandEnvironmentNames);
+                        b.SetValue(id, now == null ? "-" : k.GetValueKind(v.Name) + ":" + now);
+                    }
+                }
+            }
         }
 
         // Runs at every sign-in, quietly unless a Windows update changed something

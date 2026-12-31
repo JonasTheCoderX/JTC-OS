@@ -18,11 +18,18 @@ function Set-Reg([string]$Key, [string]$Name, $Value, [string]$Type = 'DWord') {
   if (-not (Test-Path -LiteralPath $p)) { New-Item -Path $p -Force | Out-Null }
   if ($Type -eq 'Binary') { $Value = [byte[]]$Value }
   New-ItemProperty -LiteralPath $p -Name $Name -Value $Value -PropertyType $Type -Force | Out-Null
+  Set-Baseline $Key $Name "${Type}:$Value"
+}
+# Recheck.ps1 puts remembered settings back after a Windows update: it has to know the new value
+function Set-Baseline([string]$Key, [string]$Name, [string]$Data) {
+  $b = Get-Item "$StateKey\Baseline" -ErrorAction SilentlyContinue
+  if ($b -and $null -ne $b.GetValue("$Key|$Name")) { Set-ItemProperty -LiteralPath "$StateKey\Baseline" -Name "$Key|$Name" -Value $Data }
 }
 function Remove-Reg([string]$Key, [string]$Name) {
   if ($null -ne (Get-ItemProperty -LiteralPath "Registry::$Key" -Name $Name -ErrorAction SilentlyContinue)) {
     Remove-ItemProperty -LiteralPath "Registry::$Key" -Name $Name -Force
   }
+  Set-Baseline $Key $Name '-'
 }
 # Per-user settings: $Key without HKCU, e.g. 'Software\Microsoft\Siuf\Rules'. Written for every
 # existing account and for accounts created later.

@@ -13,7 +13,7 @@ Windows and JTC OS are installed in this language.
 Region and keyboard come after the installation.
 Starting Windows Setup …
 Browser
-Installed from this ISO
+Included, no download needed
 This PC
 What it's used for
 Everyday
@@ -42,6 +42,18 @@ Automatic
 Windows installs them by itself
 Ask first
 Windows tells you and waits for you
+JTC OS can't be installed from inside Windows this way.\n\nRestart this PC and start it from the USB stick. Nothing has been changed.
+Where should JTC OS be installed?
+Back up your files first.
+Erase this drive and install
+Install here, old files are kept in Windows.old
+More options
+No suitable drive was found. Under More options you can load a driver or create partitions.
+Erase this drive?
+Everything on it will be deleted and can't be restored.
+Erase and install
+Installing JTC OS
+Your PC will restart several times. Keep it turned on.
 [de-DE]
 JTC OS einrichten
 Wähle, was dir gefällt. Das meiste lässt sich später in den JTC OS Settings ändern.
@@ -53,7 +65,7 @@ Windows und JTC OS werden in dieser Sprache installiert.
 Region und Tastatur kommen nach der Installation.
 Windows Setup wird gestartet …
 Browser
-Wird von dieser ISO installiert
+Schon dabei, kein Download nötig
 Dieser PC
 Wofür du ihn nutzt
 Alltag
@@ -82,6 +94,18 @@ Automatisch
 Windows installiert sie von selbst
 Erst fragen
 Windows meldet sie und wartet auf dich
+JTC OS lässt sich so nicht aus Windows heraus installieren.\n\nStarte diesen PC neu und starte ihn vom USB-Stick. Es wurde nichts verändert.
+Wo soll JTC OS installiert werden?
+Sichere zuerst deine Dateien.
+Laufwerk löschen und installieren
+Hier installieren, alte Dateien bleiben in Windows.old
+Weitere Optionen
+Kein passendes Laufwerk gefunden. Unter Weitere Optionen kannst du einen Treiber laden oder Partitionen erstellen.
+Dieses Laufwerk löschen?
+Alles darauf wird gelöscht und lässt sich nicht wiederherstellen.
+Löschen und installieren
+JTC OS wird installiert
+Dein PC startet mehrmals neu. Lass ihn eingeschaltet.
 [fr-FR]
 Configurer JTC OS
 Choisissez ce qui vous plaît. Presque tout peut être modifié plus tard dans JTC OS Settings.
@@ -93,7 +117,7 @@ Windows et JTC OS sont installés dans cette langue.
 La région et le clavier viennent après l'installation.
 Démarrage de l'installation de Windows …
 Navigateur
-Installé depuis cette ISO
+Inclus, aucun téléchargement
 Ce PC
 Son utilisation
 Quotidien
@@ -122,6 +146,18 @@ Automatiques
 Windows les installe tout seul
 Demander d'abord
 Windows vous prévient et attend votre accord
+JTC OS ne peut pas être installé de cette façon depuis Windows.\n\nRedémarrez ce PC à partir de la clé USB. Rien n'a été modifié.
+Où installer JTC OS ?
+Sauvegardez d'abord vos fichiers.
+Effacer ce disque et installer
+Installer ici, les anciens fichiers restent dans Windows.old
+Plus d'options
+Aucun disque adapté n'a été trouvé. Dans Plus d'options, vous pouvez charger un pilote ou créer des partitions.
+Effacer ce disque ?
+Tout son contenu sera supprimé et ne pourra pas être restauré.
+Effacer et installer
+Installation de JTC OS
+Votre PC va redémarrer plusieurs fois. Laissez-le allumé.
 [es-ES]
 Configurar JTC OS
 Elige lo que te guste. Casi todo se puede cambiar después en JTC OS Settings.
@@ -133,7 +169,7 @@ Windows y JTC OS se instalan en este idioma.
 La región y el teclado vienen después de la instalación.
 Iniciando la instalación de Windows …
 Navegador
-Se instala desde esta ISO
+Incluido, sin descarga
 Este PC
 Para qué lo usas
 Uso diario
@@ -162,6 +198,18 @@ Automáticas
 Windows las instala solo
 Preguntar antes
 Windows te avisa y espera tu respuesta
+JTC OS no se puede instalar de esta forma desde Windows.\n\nReinicia este PC e inícialo desde la memoria USB. No se ha cambiado nada.
+¿Dónde quieres instalar JTC OS?
+Haz antes una copia de tus archivos.
+Borrar esta unidad e instalar
+Instalar aquí, los archivos antiguos quedan en Windows.old
+Más opciones
+No se encontró ninguna unidad adecuada. En Más opciones puedes cargar un controlador o crear particiones.
+¿Borrar esta unidad?
+Se eliminará todo su contenido y no se podrá recuperar.
+Borrar e instalar
+Instalando JTC OS
+El PC se reiniciará varias veces. No lo apagues.
 [it-IT]
 Configura JTC OS
 Scegli quello che preferisci. Quasi tutto si può cambiare dopo in JTC OS Settings.
@@ -173,7 +221,7 @@ Windows e JTC OS vengono installati in questa lingua.
 Area geografica e tastiera si scelgono dopo l'installazione.
 Avvio dell'installazione di Windows …
 Browser
-Installato da questa ISO
+Incluso, nessun download
 Questo PC
 Per cosa lo usi
 Uso quotidiano
@@ -202,6 +250,18 @@ Automatici
 Windows li installa da solo
 Chiedi prima
 Windows ti avvisa e aspetta te
+JTC OS non può essere installato in questo modo da Windows.\n\nRiavvia il PC e avvialo dalla chiavetta USB. Non è stato modificato nulla.
+Dove vuoi installare JTC OS?
+Prima fai un backup dei tuoi file.
+Cancella questa unità e installa
+Installa qui, i vecchi file restano in Windows.old
+Altre opzioni
+Nessuna unità adatta trovata. In Altre opzioni puoi caricare un driver o creare partizioni.
+Cancellare questa unità?
+Tutto il contenuto verrà eliminato e non potrà essere ripristinato.
+Cancella e installa
+Installazione di JTC OS
+Il PC verrà riavviato più volte. Lascialo acceso.
 [pl-PL]
 Skonfiguruj JTC OS
 Wybierz, co chcesz. Większość można później zmienić w JTC OS Settings.
@@ -213,7 +273,7 @@ Windows i JTC OS zostaną zainstalowane w tym języku.
 Region i klawiaturę wybierzesz po instalacji.
 Uruchamianie instalatora Windows …
 Przeglądarka
-Instalowana z tego obrazu ISO
+W zestawie, bez pobierania
 Ten komputer
 Do czego służy
 Na co dzień
@@ -242,6 +302,18 @@ Automatycznie
 Windows instaluje je sam
 Najpierw pytaj
 Windows powiadamia i czeka na Ciebie
+Systemu JTC OS nie można zainstalować w ten sposób z poziomu Windows.\n\nUruchom ten komputer ponownie z pamięci USB. Nic nie zostało zmienione.
+Gdzie zainstalować JTC OS?
+Najpierw zrób kopię swoich plików.
+Wymaż ten dysk i zainstaluj
+Zainstaluj tutaj, stare pliki zostaną w Windows.old
+Więcej opcji
+Nie znaleziono odpowiedniego dysku. W sekcji Więcej opcji można załadować sterownik lub utworzyć partycje.
+Wymazać ten dysk?
+Wszystko na nim zostanie usunięte i nie da się tego przywrócić.
+Wymaż i zainstaluj
+Instalowanie JTC OS
+Komputer uruchomi się ponownie kilka razy. Nie wyłączaj go.
 [tr-TR]
 JTC OS'yi ayarla
 İstediğini seç. Çoğu daha sonra JTC OS Settings'te değiştirilebilir.
@@ -253,7 +325,7 @@ Windows ve JTC OS bu dilde yüklenir.
 Bölge ve klavye yüklemeden sonra sorulur.
 Windows Kurulumu başlatılıyor …
 Tarayıcı
-Bu ISO'dan yüklenir
+Dahil, indirme gerekmez
 Bu bilgisayar
 Ne için kullanılıyor
 Günlük
@@ -282,6 +354,18 @@ Otomatik
 Windows kendisi yükler
 Önce sor
 Windows haber verir ve seni bekler
+JTC OS bu şekilde Windows içinden yüklenemez.\n\nBu bilgisayarı USB bellekten yeniden başlatın. Hiçbir şey değiştirilmedi.
+JTC OS nereye yüklensin?
+Önce dosyalarınızı yedekleyin.
+Bu sürücüyü sil ve yükle
+Buraya yükle, eski dosyalar Windows.old içinde kalır
+Diğer seçenekler
+Uygun sürücü bulunamadı. Diğer seçenekler altında sürücü yazılımı yükleyebilir veya bölüm oluşturabilirsiniz.
+Bu sürücü silinsin mi?
+İçindeki her şey silinecek ve geri getirilemeyecek.
+Sil ve yükle
+JTC OS yükleniyor
+Bilgisayarınız birkaç kez yeniden başlayacak. Açık bırakın.
 [ja-JP]
 JTC OS のセットアップ
 お好みで選んでください。ほとんどの項目は後から JTC OS Settings で変更できます。
@@ -293,7 +377,7 @@ Windows と JTC OS はこの言語でインストールされます。
 地域とキーボードはインストール後に設定します。
 Windows セットアップを開始しています…
 ブラウザー
-この ISO からインストール
+同梱済み、ダウンロード不要
 この PC
 使いみち
 普段使い
@@ -322,6 +406,18 @@ Windows の更新
 Windows が自動でインストールします
 確認してから
 Windows が通知し、操作を待ちます
+この方法では、Windows の中から JTC OS をインストールできません。\n\nこの PC を再起動し、USB メモリから起動してください。何も変更されていません。
+JTC OS をどこにインストールしますか?
+先にファイルをバックアップしてください。
+このドライブを消去してインストール
+ここにインストール (古いファイルは Windows.old に残ります)
+その他のオプション
+適切なドライブが見つかりません。[その他のオプション] でドライバーの読み込みやパーティションの作成ができます。
+このドライブを消去しますか?
+すべての内容が削除され、元に戻せません。
+消去してインストール
+JTC OS をインストール中
+PC は数回再起動します。電源を切らないでください。
 [zh-CN]
 设置 JTC OS
 按喜好选择。大部分选项以后可以在 JTC OS Settings 中更改。
@@ -333,7 +429,7 @@ Windows 和 JTC OS 将以此语言安装。
 区域和键盘在安装后设置。
 正在启动 Windows 安装程序…
 浏览器
-从此 ISO 安装
+已包含，无需下载
 这台电脑
 主要用途
 日常
@@ -362,6 +458,18 @@ Windows 更新
 Windows 自行安装
 先询问
 Windows 会通知你并等待你操作
+无法以这种方式在 Windows 中安装 JTC OS。\n\n请重启这台电脑并从 U 盘启动。未做任何更改。
+要将 JTC OS 安装在哪里？
+请先备份您的文件。
+擦除此驱动器并安装
+安装在此处，旧文件保留在 Windows.old 中
+更多选项
+未找到合适的驱动器。您可以在“更多选项”中加载驱动程序或创建分区。
+要擦除此驱动器吗？
+其中的所有内容都将被删除且无法恢复。
+擦除并安装
+正在安装 JTC OS
+电脑将重启数次。请勿关机。
 [pt-BR]
 Configurar o JTC OS
 Escolha o que preferir. Quase tudo pode ser alterado depois no JTC OS Settings.
@@ -373,7 +481,7 @@ O Windows e o JTC OS são instalados neste idioma.
 Região e teclado vêm depois da instalação.
 Iniciando a instalação do Windows …
 Navegador
-Instalado a partir desta ISO
+Incluído, sem download
 Este PC
 Para que é usado
 Dia a dia
@@ -402,6 +510,18 @@ Automáticas
 O Windows instala sozinho
 Perguntar antes
 O Windows avisa e espera por você
+O JTC OS não pode ser instalado desta forma pelo Windows.\n\nReinicie este PC e inicie-o pelo pen drive. Nada foi alterado.
+Onde o JTC OS deve ser instalado?
+Primeiro faça backup dos seus arquivos.
+Apagar esta unidade e instalar
+Instalar aqui, os arquivos antigos ficam em Windows.old
+Mais opções
+Nenhuma unidade adequada foi encontrada. Em Mais opções você pode carregar um driver ou criar partições.
+Apagar esta unidade?
+Tudo nela será excluído e não poderá ser recuperado.
+Apagar e instalar
+Instalando o JTC OS
+O PC vai reiniciar várias vezes. Mantenha-o ligado.
 [pt-PT]
 Configurar o JTC OS
 Escolha o que preferir. Quase tudo pode ser alterado depois no JTC OS Settings.
@@ -413,7 +533,7 @@ O Windows e o JTC OS são instalados neste idioma.
 A região e o teclado vêm depois da instalação.
 A iniciar a instalação do Windows …
 Browser
-Instalado a partir desta ISO
+Incluído, sem transferência
 Este PC
 Para que é usado
 Dia a dia
@@ -442,6 +562,18 @@ Automáticas
 O Windows instala-as sozinho
 Perguntar primeiro
 O Windows avisa e espera por si
+Não é possível instalar o JTC OS desta forma a partir do Windows.\n\nReinicie este PC e arranque-o a partir da pen USB. Nada foi alterado.
+Onde deve ser instalado o JTC OS?
+Primeiro faça uma cópia dos seus ficheiros.
+Apagar esta unidade e instalar
+Instalar aqui, os ficheiros antigos ficam em Windows.old
+Mais opções
+Não foi encontrada nenhuma unidade adequada. Em Mais opções pode carregar um controlador ou criar partições.
+Apagar esta unidade?
+Tudo o que está nela será eliminado e não pode ser recuperado.
+Apagar e instalar
+A instalar o JTC OS
+O PC vai reiniciar várias vezes. Mantenha-o ligado.
 [ar-SA]
 إعداد JTC OS
 اختر ما يناسبك. يمكن تغيير معظم الخيارات لاحقًا في JTC OS Settings.
@@ -453,7 +585,7 @@ O Windows avisa e espera por si
 تأتي المنطقة ولوحة المفاتيح بعد التثبيت.
 جارٍ بدء إعداد Windows …
 المتصفح
-يُثبَّت من ملف ISO هذا
+مضمّن، دون تنزيل
 هذا الكمبيوتر
 الغرض من استخدامه
 استخدام يومي
@@ -482,6 +614,18 @@ Copilot، Recall، Teams، عناصر واجهة المستخدم، الأخبا
 يثبّتها Windows من تلقاء نفسه
 السؤال أولاً
 يخبرك Windows وينتظر موافقتك
+لا يمكن تثبيت JTC OS بهذه الطريقة من داخل Windows.\n\nأعد تشغيل هذا الكمبيوتر من محرك USB. لم يتم تغيير أي شيء.
+أين تريد تثبيت JTC OS؟
+انسخ ملفاتك احتياطيًا أولاً.
+مسح محرك الأقراص هذا والتثبيت
+التثبيت هنا، وتبقى الملفات القديمة في Windows.old
+خيارات أخرى
+لم يتم العثور على محرك أقراص مناسب. ضمن خيارات أخرى يمكنك تحميل برنامج تشغيل أو إنشاء أقسام.
+هل تريد مسح محرك الأقراص هذا؟
+سيتم حذف كل ما عليه ولا يمكن استعادته.
+مسح وتثبيت
+جارٍ تثبيت JTC OS
+ستتم إعادة تشغيل الكمبيوتر عدة مرات. أبقه قيد التشغيل.
 [he-IL]
 הגדרת JTC OS
 בחרו מה שמתאים לכם. את רוב האפשרויות אפשר לשנות אחר כך ב-JTC OS Settings.
@@ -493,7 +637,7 @@ Windows ו-JTC OS יותקנו בשפה זו.
 האזור והמקלדת ייקבעו אחרי ההתקנה.
 מפעיל את התקנת Windows …
 דפדפן
-מותקן מקובץ ISO זה
+כלול, ללא הורדה
 מחשב זה
 למה הוא משמש
 שימוש יומיומי
@@ -522,6 +666,18 @@ Copilot, Recall, Teams, יישומונים, חדשות, מזג אוויר, Clipc
 Windows מתקין אותם בעצמו
 לשאול קודם
 Windows מודיע וממתין לכם
+אי אפשר להתקין את JTC OS בדרך זו מתוך Windows.\n\nיש להפעיל מחדש את המחשב מכונן ה-USB. דבר לא השתנה.
+היכן להתקין את JTC OS?
+קודם כול גבו את הקבצים שלכם.
+מחיקת הכונן הזה והתקנה
+התקנה כאן, הקבצים הישנים נשמרים ב-Windows.old
+אפשרויות נוספות
+לא נמצא כונן מתאים. תחת אפשרויות נוספות אפשר לטעון מנהל התקן או ליצור מחיצות.
+למחוק את הכונן הזה?
+כל מה שבו יימחק ולא יהיה אפשר לשחזר אותו.
+מחיקה והתקנה
+מתקין את JTC OS
+המחשב יופעל מחדש כמה פעמים. השאירו אותו דולק.
 [uk-UA]
 Налаштування JTC OS
 Виберіть, що вам до вподоби. Майже все можна змінити пізніше в JTC OS Settings.
@@ -533,7 +689,7 @@ Windows і JTC OS буде встановлено цією мовою.
 Регіон і клавіатуру можна вибрати після встановлення.
 Запуск інсталятора Windows …
 Браузер
-Встановлюється з цього ISO
+Уже додано, без завантаження
 Цей ПК
 Для чого він
 Щоденний
@@ -562,6 +718,18 @@ Copilot, Recall, Teams, Віджети, Новини, Погода, Clipchamp, M
 Windows встановлює їх сама
 Спочатку питати
 Windows повідомляє й чекає на вас
+JTC OS не можна встановити таким способом із Windows.\n\nПерезавантажте комп'ютер і запустіть його з USB-накопичувача. Нічого не змінено.
+Куди встановити JTC OS?
+Спочатку збережіть копію своїх файлів.
+Стерти цей диск і встановити
+Встановити сюди, старі файли залишаться у Windows.old
+Інші параметри
+Відповідний диск не знайдено. У розділі «Інші параметри» можна завантажити драйвер або створити розділи.
+Стерти цей диск?
+Усе на ньому буде видалено без можливості відновлення.
+Стерти й установити
+Встановлення JTC OS
+Комп'ютер перезавантажиться кілька разів. Не вимикайте його.
 [cs-CZ]
 Nastavení JTC OS
 Vyberte si, co chcete. Většinu lze později změnit v JTC OS Settings.
@@ -573,7 +741,7 @@ Windows a JTC OS se nainstalují v tomto jazyce.
 Oblast a klávesnice přijdou na řadu po instalaci.
 Spouští se instalace Windows …
 Prohlížeč
-Nainstaluje se z tohoto ISO
+Součástí, bez stahování
 Tento počítač
 K čemu slouží
 Každodenní
@@ -602,6 +770,18 @@ Automaticky
 Windows je nainstaluje sám
 Nejdřív se zeptat
 Windows upozorní a počká na vás
+JTC OS nelze tímto způsobem nainstalovat z Windows.\n\nRestartujte počítač a spusťte ho z USB disku. Nic nebylo změněno.
+Kam se má JTC OS nainstalovat?
+Nejdříve si zálohujte soubory.
+Vymazat tento disk a nainstalovat
+Nainstalovat sem, staré soubory zůstanou ve Windows.old
+Další možnosti
+Nebyl nalezen vhodný disk. V části Další možnosti můžete načíst ovladač nebo vytvořit oddíly.
+Vymazat tento disk?
+Vše na něm bude odstraněno a nepůjde obnovit.
+Vymazat a nainstalovat
+Instaluje se JTC OS
+Počítač se několikrát restartuje. Nechte ho zapnutý.
 [sk-SK]
 Nastavenie JTC OS
 Vyberte si, čo chcete. Väčšinu možno neskôr zmeniť v JTC OS Settings.
@@ -613,7 +793,7 @@ Windows a JTC OS sa nainštalujú v tomto jazyku.
 Oblasť a klávesnica prídu na rad po inštalácii.
 Spúšťa sa inštalácia Windows …
 Prehliadač
-Nainštaluje sa z tohto ISO
+Súčasťou, bez sťahovania
 Tento počítač
 Na čo slúži
 Každodenné
@@ -642,6 +822,18 @@ Automaticky
 Windows ich nainštaluje sám
 Najprv sa opýtať
 Windows upozorní a počká na vás
+JTC OS sa týmto spôsobom nedá nainštalovať z Windows.\n\nReštartujte počítač a spustite ho z USB kľúča. Nič sa nezmenilo.
+Kam sa má JTC OS nainštalovať?
+Najprv si zálohujte súbory.
+Vymazať túto jednotku a nainštalovať
+Nainštalovať sem, staré súbory zostanú vo Windows.old
+Ďalšie možnosti
+Nenašla sa vhodná jednotka. V časti Ďalšie možnosti môžete načítať ovládač alebo vytvoriť oddiely.
+Vymazať túto jednotku?
+Všetko na nej sa odstráni a nebude sa dať obnoviť.
+Vymazať a nainštalovať
+Inštaluje sa JTC OS
+Počítač sa niekoľkokrát reštartuje. Nechajte ho zapnutý.
 [sv-SE]
 Konfigurera JTC OS
 Välj det du gillar. Det mesta kan ändras senare i JTC OS Settings.
@@ -653,7 +845,7 @@ Windows och JTC OS installeras på det här språket.
 Region och tangentbord kommer efter installationen.
 Startar Windows-installationen …
 Webbläsare
-Installeras från den här ISO-filen
+Ingår, ingen nedladdning
 Den här datorn
 Vad den används till
 Vardag
@@ -682,6 +874,18 @@ Automatiskt
 Windows installerar dem på egen hand
 Fråga först
 Windows säger till och väntar på dig
+JTC OS kan inte installeras på det här sättet från Windows.\n\nStarta om datorn från USB-minnet. Ingenting har ändrats.
+Var ska JTC OS installeras?
+Säkerhetskopiera dina filer först.
+Radera den här enheten och installera
+Installera här, gamla filer finns kvar i Windows.old
+Fler alternativ
+Ingen lämplig enhet hittades. Under Fler alternativ kan du läsa in en drivrutin eller skapa partitioner.
+Vill du radera den här enheten?
+Allt på den tas bort och kan inte återställas.
+Radera och installera
+Installerar JTC OS
+Datorn startas om flera gånger. Låt den vara på.
 [hu-HU]
 A JTC OS beállítása
 Válaszd ki, ami tetszik. A legtöbb később is módosítható a JTC OS Settings alkalmazásban.
@@ -693,7 +897,7 @@ A Windows és a JTC OS ezen a nyelven települ.
 A régió és a billentyűzet a telepítés után következik.
 A Windows telepítőjének indítása …
 Böngésző
-Erről az ISO-ról települ
+Mellékelve, nem kell letölteni
 Ez a gép
 Mire használod
 Mindennapi
@@ -722,6 +926,18 @@ Automatikus
 A Windows magától telepíti őket
 Előbb kérdezzen
 A Windows szól, és megvár
+A JTC OS így nem telepíthető a Windowsból.\n\nIndítsd újra a számítógépet az USB-meghajtóról. Semmi sem változott.
+Hová kerüljön a JTC OS?
+Előbb készíts biztonsági másolatot a fájljaidról.
+Meghajtó törlése és telepítés
+Telepítés ide, a régi fájlok a Windows.old mappában maradnak
+További lehetőségek
+Nem található megfelelő meghajtó. A További lehetőségek alatt illesztőprogramot tölthetsz be vagy partíciókat hozhatsz létre.
+Törlöd ezt a meghajtót?
+Minden törlődik róla, és nem állítható vissza.
+Törlés és telepítés
+A JTC OS telepítése
+A számítógép többször újraindul. Hagyd bekapcsolva.
 [el-GR]
 Ρύθμιση του JTC OS
 Επιλέξτε ό,τι σας αρέσει. Τα περισσότερα αλλάζουν και αργότερα στο JTC OS Settings.
@@ -733,7 +949,7 @@ A Windows szól, és megvár
 Η περιοχή και το πληκτρολόγιο ορίζονται μετά την εγκατάσταση.
 Εκκίνηση της εγκατάστασης των Windows …
 Περιηγητής
-Εγκαθίσταται από αυτό το ISO
+Περιλαμβάνεται, χωρίς λήψη
 Αυτός ο υπολογιστής
 Πού χρησιμοποιείται
 Καθημερινή χρήση
@@ -762,6 +978,18 @@ Copilot, Recall, Teams, Γραφικά στοιχεία, Ειδήσεις, Κα�
 Τα Windows τις εγκαθιστούν μόνα τους
 Πρώτα ερώτηση
 Τα Windows ειδοποιούν και σας περιμένουν
+Το JTC OS δεν μπορεί να εγκατασταθεί με αυτόν τον τρόπο μέσα από τα Windows.\n\nΕπανεκκινήστε τον υπολογιστή από το USB stick. Δεν άλλαξε τίποτα.
+Πού να εγκατασταθεί το JTC OS;
+Δημιουργήστε πρώτα αντίγραφα των αρχείων σας.
+Διαγραφή της μονάδας και εγκατάσταση
+Εγκατάσταση εδώ, τα παλιά αρχεία μένουν στο Windows.old
+Περισσότερες επιλογές
+Δεν βρέθηκε κατάλληλη μονάδα. Στις Περισσότερες επιλογές μπορείτε να φορτώσετε πρόγραμμα οδήγησης ή να δημιουργήσετε διαμερίσματα.
+Διαγραφή αυτής της μονάδας;
+Όλα τα περιεχόμενα θα διαγραφούν και δεν μπορούν να ανακτηθούν.
+Διαγραφή και εγκατάσταση
+Εγκατάσταση του JTC OS
+Ο υπολογιστής θα επανεκκινήσει αρκετές φορές. Αφήστε τον ανοιχτό.
 [fi-FI]
 JTC OS:n käyttöönotto
 Valitse mieleisesi. Useimpia voi muuttaa myöhemmin JTC OS Settings -sovelluksessa.
@@ -773,7 +1001,7 @@ Windows ja JTC OS asennetaan tällä kielellä.
 Alue ja näppäimistö valitaan asennuksen jälkeen.
 Käynnistetään Windowsin asennusta …
 Selain
-Asennetaan tästä ISOsta
+Sisältyy, ei latausta
 Tämä tietokone
 Mihin sitä käytetään
 Arki
@@ -802,6 +1030,18 @@ Automaattisesti
 Windows asentaa ne itse
 Kysy ensin
 Windows ilmoittaa ja odottaa sinua
+JTC OS -järjestelmää ei voi asentaa tällä tavalla Windowsista.\n\nKäynnistä tietokone uudelleen USB-tikulta. Mitään ei ole muutettu.
+Mihin JTC OS asennetaan?
+Varmuuskopioi ensin tiedostosi.
+Tyhjennä tämä asema ja asenna
+Asenna tähän, vanhat tiedostot säilyvät Windows.old-kansiossa
+Lisää vaihtoehtoja
+Sopivaa asemaa ei löytynyt. Kohdassa Lisää vaihtoehtoja voit ladata ohjaimen tai luoda osioita.
+Tyhjennetäänkö tämä asema?
+Kaikki siinä oleva poistetaan, eikä sitä voi palauttaa.
+Tyhjennä ja asenna
+Asennetaan JTC OS
+Tietokone käynnistyy uudelleen useita kertoja. Pidä se päällä.
 [bg-BG]
 Настройка на JTC OS
 Изберете каквото желаете. Повечето може да се промени по-късно в JTC OS Settings.
@@ -813,7 +1053,7 @@ Windows и JTC OS се инсталират на този език.
 Регионът и клавиатурата се избират след инсталирането.
 Стартиране на инсталацията на Windows …
 Браузър
-Инсталира се от този ISO
+Включен, без изтегляне
 Този компютър
 За какво се използва
 Ежедневие
@@ -842,6 +1082,18 @@ Copilot, Recall, Teams, Уиджети, Новини, Времето, Clipchamp,
 Windows ги инсталира сам
 Първо питай
 Windows ви уведомява и изчаква
+JTC OS не може да се инсталира по този начин от Windows.\n\nРестартирайте компютъра и го стартирайте от USB паметта. Нищо не е променено.
+Къде да се инсталира JTC OS?
+Първо архивирайте файловете си.
+Изтриване на диска и инсталиране
+Инсталиране тук, старите файлове остават в Windows.old
+Още опции
+Не е намерен подходящ диск. В „Още опции“ можете да заредите драйвер или да създадете дялове.
+Да се изтрие ли този диск?
+Всичко на него ще бъде изтрито и не може да се възстанови.
+Изтриване и инсталиране
+Инсталиране на JTC OS
+Компютърът ще се рестартира няколко пъти. Не го изключвайте.
 [et-EE]
 JTC OS-i seadistamine
 Vali, mis meeldib. Enamikku saab hiljem muuta rakenduses JTC OS Settings.
@@ -853,7 +1105,7 @@ Windows ja JTC OS paigaldatakse selles keeles.
 Piirkond ja klaviatuur tulevad pärast paigaldamist.
 Windowsi paigaldus käivitub …
 Brauser
-Paigaldatakse sellelt ISO-lt
+Kaasas, allalaadimist pole vaja
 See arvuti
 Milleks seda kasutad
 Igapäevane
@@ -882,6 +1134,18 @@ Automaatselt
 Windows paigaldab need ise
 Küsi enne
 Windows annab teada ja ootab sind
+JTC OS-i ei saa sel viisil Windowsist installida.\n\nTaaskäivitage arvuti USB-mälupulgalt. Midagi ei muudetud.
+Kuhu JTC OS installida?
+Varunda kõigepealt oma failid.
+Kustuta see ketas ja installi
+Installi siia, vanad failid jäävad kausta Windows.old
+Rohkem valikuid
+Sobivat ketast ei leitud. Jaotises Rohkem valikuid saad laadida draiveri või luua sektsioone.
+Kas kustutada see ketas?
+Kõik sellel olev kustutatakse ja seda ei saa taastada.
+Kustuta ja installi
+JTC OS-i installimine
+Arvuti taaskäivitub mitu korda. Hoia see sisse lülitatuna.
 [lt-LT]
 JTC OS sąranka
 Pasirinkite, kas patinka. Daugumą vėliau galima pakeisti programoje „JTC OS Settings“.
@@ -893,7 +1157,7 @@ Pasirinkite kalbą
 Regioną ir klaviatūrą pasirinksite po diegimo.
 Paleidžiama „Windows“ sąranka …
 Naršyklė
-Diegiama iš šio ISO
+Įtraukta, atsisiųsti nereikia
 Šis kompiuteris
 Kam jis naudojamas
 Kasdienis
@@ -922,6 +1186,18 @@ Automatiškai
 „Windows“ juos įdiegia pati
 Pirma klausti
 „Windows“ praneša ir laukia jūsų
+JTC OS negalima taip įdiegti iš „Windows“.\n\nPaleiskite kompiuterį iš naujo iš USB atmintinės. Niekas nebuvo pakeista.
+Kur įdiegti JTC OS?
+Pirmiausia pasidarykite failų atsargines kopijas.
+Ištrinti šį diską ir įdiegti
+Įdiegti čia, seni failai lieka aplanke Windows.old
+Daugiau parinkčių
+Tinkamo disko nerasta. Skiltyje „Daugiau parinkčių“ galite įkelti tvarkyklę arba sukurti skaidinius.
+Ištrinti šį diską?
+Viskas jame bus ištrinta ir nebus galima atkurti.
+Ištrinti ir įdiegti
+Diegiama JTC OS
+Kompiuteris kelis kartus pasileis iš naujo. Neišjunkite jo.
 [lv-LV]
 JTC OS iestatīšana
 Izvēlieties, kas patīk. Lielāko daļu vēlāk var mainīt lietotnē JTC OS Settings.
@@ -933,7 +1209,7 @@ Windows un JTC OS tiks instalēta šajā valodā.
 Reģions un tastatūra būs pēc instalēšanas.
 Tiek startēta Windows iestatīšana …
 Pārlūks
-Tiek instalēts no šī ISO
+Iekļauts, bez lejupielādes
 Šis dators
 Kam to izmanto
 Ikdiena
@@ -962,6 +1238,18 @@ Automātiski
 Windows tos instalē pati
 Vispirms jautāt
 Windows paziņo un gaida jūs
+JTC OS nevar šādi instalēt no Windows.\n\nRestartējiet datoru no USB zibatmiņas. Nekas nav mainīts.
+Kur instalēt JTC OS?
+Vispirms dublējiet savus failus.
+Dzēst šo disku un instalēt
+Instalēt šeit, vecie faili paliek mapē Windows.old
+Citas opcijas
+Netika atrasts piemērots disks. Sadaļā Citas opcijas varat ielādēt draiveri vai izveidot nodalījumus.
+Vai dzēst šo disku?
+Viss tajā tiks izdzēsts, un to nevarēs atjaunot.
+Dzēst un instalēt
+Notiek JTC OS instalēšana
+Dators vairākas reizes tiks restartēts. Neizslēdziet to.
 [nl-NL]
 JTC OS instellen
 Kies wat je prettig vindt. Het meeste kun je later wijzigen in JTC OS Settings.
@@ -973,7 +1261,7 @@ Windows en JTC OS worden in deze taal geïnstalleerd.
 Regio en toetsenbord komen na de installatie.
 Windows Setup wordt gestart …
 Browser
-Wordt vanaf deze ISO geïnstalleerd
+Inbegrepen, geen download nodig
 Deze pc
 Waarvoor je hem gebruikt
 Dagelijks
@@ -1002,6 +1290,18 @@ Automatisch
 Windows installeert ze zelf
 Eerst vragen
 Windows meldt het en wacht op jou
+JTC OS kan niet op deze manier vanuit Windows worden geïnstalleerd.\n\nStart deze pc opnieuw op vanaf de USB-stick. Er is niets gewijzigd.
+Waar moet JTC OS worden geïnstalleerd?
+Maak eerst een back-up van je bestanden.
+Dit station wissen en installeren
+Hier installeren, oude bestanden blijven in Windows.old
+Meer opties
+Geen geschikt station gevonden. Onder Meer opties kun je een stuurprogramma laden of partities maken.
+Dit station wissen?
+Alles erop wordt verwijderd en kan niet worden hersteld.
+Wissen en installeren
+JTC OS wordt geïnstalleerd
+Je pc start meerdere keren opnieuw op. Laat hem aan staan.
 [ru-RU]
 Настройка JTC OS
 Выберите, что вам нравится. Почти всё можно изменить позже в JTC OS Settings.
@@ -1013,7 +1313,7 @@ Windows и JTC OS будут установлены на этом языке.
 Регион и клавиатура выбираются после установки.
 Запуск установки Windows …
 Браузер
-Устанавливается с этого ISO
+Уже включён, без загрузки
 Этот ПК
 Для чего он нужен
 Повседневный
@@ -1042,6 +1342,18 @@ Copilot, Recall, Teams, Виджеты, Новости, Погода, Clipchamp,
 Windows устанавливает их сама
 Сначала спросить
 Windows сообщает и ждёт вас
+JTC OS нельзя установить таким способом из Windows.\n\nПерезагрузите компьютер и запустите его с USB-накопителя. Ничего не изменено.
+Куда установить JTC OS?
+Сначала сохраните копию своих файлов.
+Стереть этот диск и установить
+Установить сюда, старые файлы останутся в Windows.old
+Другие параметры
+Подходящий диск не найден. В разделе «Другие параметры» можно загрузить драйвер или создать разделы.
+Стереть этот диск?
+Всё на нём будет удалено без возможности восстановления.
+Стереть и установить
+Установка JTC OS
+Компьютер перезагрузится несколько раз. Не выключайте его.
 [ko-KR]
 JTC OS 설정
 원하는 대로 선택하세요. 대부분은 나중에 JTC OS Settings에서 바꿀 수 있습니다.
@@ -1053,7 +1365,7 @@ Windows와 JTC OS가 이 언어로 설치됩니다.
 지역과 키보드는 설치 후에 설정합니다.
 Windows 설치를 시작하는 중…
 브라우저
-이 ISO에서 설치
+포함됨, 다운로드 필요 없음
 이 PC
 사용 용도
 일상용
@@ -1082,6 +1394,18 @@ Windows 업데이트
 Windows가 알아서 설치합니다
 먼저 묻기
 Windows가 알리고 기다립니다
+이 방법으로는 Windows 안에서 JTC OS를 설치할 수 없습니다.\n\n이 PC를 다시 시작하고 USB 드라이브로 부팅하세요. 변경된 것은 없습니다.
+JTC OS를 어디에 설치할까요?
+먼저 파일을 백업하세요.
+이 드라이브를 지우고 설치
+여기에 설치, 이전 파일은 Windows.old에 보관
+기타 옵션
+적합한 드라이브를 찾을 수 없습니다. 기타 옵션에서 드라이버를 로드하거나 파티션을 만들 수 있습니다.
+이 드라이브를 지울까요?
+모든 내용이 삭제되며 복원할 수 없습니다.
+지우고 설치
+JTC OS 설치 중
+PC가 여러 번 다시 시작됩니다. 전원을 끄지 마세요.
 [zh-TW]
 設定 JTC OS
 依喜好選擇。大部分選項之後都可以在 JTC OS Settings 中變更。
@@ -1093,7 +1417,7 @@ Windows 和 JTC OS 會以此語言安裝。
 地區和鍵盤會在安裝後設定。
 正在啟動 Windows 安裝程式…
 瀏覽器
-從此 ISO 安裝
+已包含，無需下載
 這部電腦
 主要用途
 日常
@@ -1122,6 +1446,18 @@ Windows 更新
 Windows 會自行安裝
 先詢問
 Windows 會通知您並等候您操作
+無法以這種方式在 Windows 中安裝 JTC OS。\n\n請重新啟動這部電腦並從 USB 隨身碟開機。未變更任何項目。
+要將 JTC OS 安裝在哪裡？
+請先備份您的檔案。
+清除此磁碟機並安裝
+安裝在此處，舊檔案會保留在 Windows.old 中
+更多選項
+找不到合適的磁碟機。您可以在「更多選項」中載入驅動程式或建立磁碟分割。
+要清除此磁碟機嗎？
+其中的所有內容都會被刪除且無法還原。
+清除並安裝
+正在安裝 JTC OS
+電腦將重新啟動數次。請勿關機。
 [da-DK]
 Konfigurer JTC OS
 Vælg det, du kan lide. Det meste kan ændres senere i JTC OS Settings.
@@ -1133,7 +1469,7 @@ Windows og JTC OS installeres på dette sprog.
 Område og tastatur kommer efter installationen.
 Starter Windows Installation …
 Browser
-Installeres fra denne ISO
+Følger med, ingen download
 Denne pc
 Hvad den bruges til
 Hverdag
@@ -1162,6 +1498,18 @@ Automatisk
 Windows installerer dem selv
 Spørg først
 Windows giver besked og venter på dig
+JTC OS kan ikke installeres på denne måde fra Windows.\n\nGenstart pc'en fra USB-nøglen. Intet er blevet ændret.
+Hvor skal JTC OS installeres?
+Sikkerhedskopiér dine filer først.
+Slet dette drev og installer
+Installer her, gamle filer bliver i Windows.old
+Flere muligheder
+Der blev ikke fundet et egnet drev. Under Flere muligheder kan du indlæse en driver eller oprette partitioner.
+Vil du slette dette drev?
+Alt på det bliver slettet og kan ikke gendannes.
+Slet og installer
+Installerer JTC OS
+Din pc genstarter flere gange. Lad den være tændt.
 [nb-NO]
 Konfigurer JTC OS
 Velg det du liker. Det meste kan endres senere i JTC OS Settings.
@@ -1173,7 +1521,7 @@ Windows og JTC OS installeres på dette språket.
 Område og tastatur kommer etter installasjonen.
 Starter Windows-installasjonen …
 Nettleser
-Installeres fra denne ISO-en
+Følger med, ingen nedlasting
 Denne PC-en
 Hva den brukes til
 Hverdag
@@ -1202,6 +1550,18 @@ Automatisk
 Windows installerer dem selv
 Spør først
 Windows sier fra og venter på deg
+JTC OS kan ikke installeres på denne måten fra Windows.\n\nStart PC-en på nytt fra USB-pinnen. Ingenting er endret.
+Hvor skal JTC OS installeres?
+Sikkerhetskopier filene dine først.
+Slett denne stasjonen og installer
+Installer her, gamle filer blir i Windows.old
+Flere alternativer
+Fant ingen egnet stasjon. Under Flere alternativer kan du laste inn en driver eller opprette partisjoner.
+Vil du slette denne stasjonen?
+Alt på den blir slettet og kan ikke gjenopprettes.
+Slett og installer
+Installerer JTC OS
+PC-en starter på nytt flere ganger. La den stå på.
 [ro-RO]
 Configurează JTC OS
 Alege ce îți place. Aproape totul poate fi schimbat mai târziu în JTC OS Settings.
@@ -1213,7 +1573,7 @@ Windows și JTC OS se instalează în această limbă.
 Regiunea și tastatura vin după instalare.
 Se pornește instalarea Windows …
 Browser
-Se instalează de pe acest ISO
+Inclus, fără descărcare
 Acest PC
 La ce îl folosești
 Zi de zi
@@ -1242,6 +1602,18 @@ Automat
 Windows le instalează singur
 Întreabă întâi
 Windows te anunță și te așteaptă
+JTC OS nu poate fi instalat în acest fel din Windows.\n\nReporniți acest PC de pe stickul USB. Nu s-a modificat nimic.
+Unde se instalează JTC OS?
+Faceți mai întâi o copie a fișierelor.
+Șterge această unitate și instalează
+Instalează aici, fișierele vechi rămân în Windows.old
+Mai multe opțiuni
+Nu s-a găsit nicio unitate potrivită. În Mai multe opțiuni puteți încărca un driver sau crea partiții.
+Ștergeți această unitate?
+Tot conținutul va fi șters și nu poate fi recuperat.
+Șterge și instalează
+Se instalează JTC OS
+PC-ul va reporni de mai multe ori. Lăsați-l pornit.
 [th-TH]
 ตั้งค่า JTC OS
 เลือกตามที่คุณชอบ ส่วนใหญ่เปลี่ยนได้ภายหลังใน JTC OS Settings
@@ -1253,7 +1625,7 @@ Windows และ JTC OS จะติดตั้งในภาษานี้
 ภูมิภาคและแป้นพิมพ์จะตั้งค่าหลังการติดตั้ง
 กำลังเริ่มการติดตั้ง Windows …
 เบราว์เซอร์
-ติดตั้งจาก ISO นี้
+มีมาให้แล้ว ไม่ต้องดาวน์โหลด
 พีซีเครื่องนี้
 ใช้ทำอะไร
 ใช้งานทั่วไป
@@ -1282,6 +1654,18 @@ Copilot, Recall, Teams, วิดเจ็ต, ข่าว, สภาพอา�
 Windows ติดตั้งให้เอง
 ถามก่อน
 Windows แจ้งให้ทราบและรอคุณ
+ไม่สามารถติดตั้ง JTC OS จากภายใน Windows ด้วยวิธีนี้ได้\n\nรีสตาร์ตพีซีเครื่องนี้แล้วเริ่มจากแฟลชไดรฟ์ USB ยังไม่มีการเปลี่ยนแปลงใดๆ
+ต้องการติดตั้ง JTC OS ที่ไหน
+สำรองไฟล์ของคุณก่อน
+ลบไดรฟ์นี้แล้วติดตั้ง
+ติดตั้งที่นี่ ไฟล์เก่าจะอยู่ใน Windows.old
+ตัวเลือกเพิ่มเติม
+ไม่พบไดรฟ์ที่เหมาะสม ในตัวเลือกเพิ่มเติม คุณสามารถโหลดไดรเวอร์หรือสร้างพาร์ติชันได้
+ลบไดรฟ์นี้หรือไม่
+ทุกอย่างในไดรฟ์จะถูกลบและกู้คืนไม่ได้
+ลบและติดตั้ง
+กำลังติดตั้ง JTC OS
+พีซีของคุณจะรีสตาร์ตหลายครั้ง อย่าปิดเครื่อง
 [hr-HR]
 Postavljanje JTC OS-a
 Odaberite što želite. Većinu možete kasnije promijeniti u aplikaciji JTC OS Settings.
@@ -1293,7 +1677,7 @@ Windows i JTC OS instaliraju se na ovom jeziku.
 Regija i tipkovnica dolaze nakon instalacije.
 Pokretanje instalacije sustava Windows …
 Preglednik
-Instalira se s ovog ISO-a
+Uključeno, bez preuzimanja
 Ovo računalo
 Za što se koristi
 Svakodnevno
@@ -1322,6 +1706,18 @@ Automatski
 Windows ih instalira sam
 Prvo pitaj
 Windows vas obavijesti i čeka
+JTC OS se ne može instalirati na ovaj način iz sustava Windows.\n\nPonovno pokrenite računalo s USB sticka. Ništa nije promijenjeno.
+Gdje želite instalirati JTC OS?
+Najprije sigurnosno kopirajte datoteke.
+Izbriši ovaj pogon i instaliraj
+Instaliraj ovdje, stare datoteke ostaju u mapi Windows.old
+Više mogućnosti
+Nije pronađen odgovarajući pogon. U odjeljku Više mogućnosti možete učitati upravljački program ili stvoriti particije.
+Izbrisati ovaj pogon?
+Sve na njemu bit će izbrisano i ne može se vratiti.
+Izbriši i instaliraj
+Instaliranje sustava JTC OS
+Računalo će se nekoliko puta ponovno pokrenuti. Ostavite ga uključenim.
 [sl-SI]
 Nastavitev JTC OS
 Izberite, kar želite. Večino lahko pozneje spremenite v aplikaciji JTC OS Settings.
@@ -1333,7 +1729,7 @@ Windows in JTC OS se namestita v tem jeziku.
 Regija in tipkovnica prideta na vrsto po namestitvi.
 Zaganjanje namestitve sistema Windows …
 Brskalnik
-Namesti se s tega ISO-ja
+Priloženo, brez prenosa
 Ta računalnik
 Za kaj se uporablja
 Vsakdanje
@@ -1362,6 +1758,18 @@ Samodejno
 Windows jih namesti sam
 Najprej vprašaj
 Windows vas obvesti in počaka
+Sistema JTC OS ni mogoče namestiti na ta način iz sistema Windows.\n\nZnova zaženite računalnik s ključka USB. Nič ni bilo spremenjeno.
+Kam naj se namesti JTC OS?
+Najprej varnostno kopirajte datoteke.
+Izbriši ta pogon in namesti
+Namesti sem, stare datoteke ostanejo v mapi Windows.old
+Več možnosti
+Primernega pogona ni bilo mogoče najti. V razdelku Več možnosti lahko naložite gonilnik ali ustvarite particije.
+Želite izbrisati ta pogon?
+Vse na njem bo izbrisano in tega ni mogoče obnoviti.
+Izbriši in namesti
+Nameščanje sistema JTC OS
+Računalnik se bo večkrat znova zagnal. Pustite ga vklopljenega.
 [sr-Latn-RS]
 Podešavanje JTC OS-a
 Izaberite šta želite. Većinu možete kasnije da promenite u aplikaciji JTC OS Settings.
@@ -1373,7 +1781,7 @@ Windows i JTC OS se instaliraju na ovom jeziku.
 Region i tastatura dolaze posle instalacije.
 Pokretanje instalacije operativnog sistema Windows …
 Pregledač
-Instalira se sa ovog ISO-a
+Uključeno, bez preuzimanja
 Ovaj računar
 Za šta se koristi
 Svakodnevno
@@ -1402,3 +1810,15 @@ Automatski
 Windows ih sam instalira
 Prvo pitaj
 Windows vas obaveštava i čeka
+JTC OS ne može da se instalira na ovaj način iz Windowsa.\n\nPonovo pokrenite računar sa USB memorije. Ništa nije promenjeno.
+Gde treba instalirati JTC OS?
+Prvo napravite rezervnu kopiju datoteka.
+Izbriši ovaj disk i instaliraj
+Instaliraj ovde, stare datoteke ostaju u fascikli Windows.old
+Još opcija
+Nije pronađen odgovarajući disk. U odeljku Još opcija možete učitati upravljački program ili napraviti particije.
+Izbrisati ovaj disk?
+Sve na njemu biće izbrisano i ne može da se vrati.
+Izbriši i instaliraj
+Instaliranje sistema JTC OS
+Računar će se nekoliko puta ponovo pokrenuti. Ostavite ga uključenog.

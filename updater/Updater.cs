@@ -91,13 +91,28 @@ class UpdaterService : ServiceBase
         bool boot = Native.GetTickCount64() < 5 * 60 * 1000;   // started by hand later on: only download
         int have = ToInt(GetReg("Version"));
         if (boot && !WaitForWindowsUpdate()) return;   // PC is restarting, or Windows needs very long: sign-in is allowed again
-        if (boot) { Log("Looking for updates..."); ShowWindows(); }
+        if (boot)
+        {
+            // Did Windows bring removed apps back or reset something? Shown in the window, before sign-in
+            string recheck = Path.Combine(Config.Dir, "Recheck.ps1");
+            if (File.Exists(recheck))
+            {
+                Log("Checking JTC OS..."); ShowWindows();
+                Native.SetThreadExecutionState(0x80000001);
+                int code = RunScript(recheck, 10);
+                Native.SetThreadExecutionState(0x80000000);
+                if (stopping.WaitOne(0)) return;
+                if (code != 0) Log("The check did not work (code " + code + "), it will be tried again at the next boot");
+            }
+            Log("Looking for updates..."); ShowWindows();
+        }
 
         UpdateFile latest = Download(boot ? 20 : 5);
         UpdateFile file = latest ?? UpdateFile.Load(Config.Pending);   // no internet: maybe there is one from last time
-        if (boot && file != null && file.Version > have && !GivenUp(file)) { Apply(file, have); return; }
+        if (boot && file != null && file.Version > have && !GivenUp(file)) { if (Apply(file, have)) return; Release(); Remember(); return; }
         if (boot && latest != null) Log("Nothing new, this PC has version " + have);
         Release();
+        if (boot) Remember();
 
         // No internet yet (e.g. Wi-Fi connects after sign-in): keep trying, for the next boot
         for (int i = 0; i < 48 && latest == null; i++)
@@ -107,7 +122,16 @@ class UpdaterService : ServiceBase
         }
     }
 
-    void Apply(UpdateFile file, int have)
+    // In the background after sign-in is possible: which apps and features did people install themselves?
+    void Remember()
+    {
+        string recheck = Path.Combine(Config.Dir, "Recheck.ps1");
+        if (!File.Exists(recheck) || stopping.WaitOne(60000)) return;   // not while the desktop is starting
+        RunScript(recheck, 10, " -Remember");
+    }
+
+    // true: the PC is restarting, or the updater was stopped
+    bool Apply(UpdateFile file, int have)
     {
         Log("Installing updates: version " + have + " -> " + file.Version);
         Native.SetThreadExecutionState(0x80000001);   // no sleep while updating
@@ -118,8 +142,8 @@ class UpdaterService : ServiceBase
         SetReg("FailedBoots", tries + 1, RegistryValueKind.DWord);
         SetReg("FailedFile", file.Hash, RegistryValueKind.String);
 
-        int code = RunScript();
-        if (stopping.WaitOne(0)) return;
+        int code = RunScript(Config.Pending, Config.MaxRunMinutes);
+        if (stopping.WaitOne(0)) return true;
         if (code == 0 || code == 3010)
         {
             DeleteReg("FailedFile"); DeleteReg("FailedBoots");
@@ -133,16 +157,17 @@ class UpdaterService : ServiceBase
             Thread.Sleep(4000);
             Process.Start(new ProcessStartInfo("shutdown.exe", "/r /t 0 /f") { UseShellExecute = false, CreateNoWindow = true });
             stopping.WaitOne(60000);
-            return;
+            return true;
         }
         stopping.WaitOne(code == 0 ? 3000 : 8000);   // time to read the last line
+        return stopping.WaitOne(0);
     }
 
-    int RunScript()
+    int RunScript(string file, int minutes, string arguments = "")
     {
         var psi = new ProcessStartInfo(
             Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
-            "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + Config.Pending + "\"");
+            "-NoProfile -NonInteractive -ExecutionPolicy Bypass -File \"" + file + "\"" + arguments);
         psi.UseShellExecute = false; psi.CreateNoWindow = true;
         psi.RedirectStandardOutput = true; psi.RedirectStandardError = true;
         psi.WorkingDirectory = Config.Dir;
@@ -150,9 +175,9 @@ class UpdaterService : ServiceBase
         script.OutputDataReceived += delegate(object s, DataReceivedEventArgs e) { if (!string.IsNullOrEmpty(e.Data)) Log("  " + e.Data); };
         script.ErrorDataReceived += delegate(object s, DataReceivedEventArgs e) { if (!string.IsNullOrEmpty(e.Data)) Log("  " + e.Data); };
         script.BeginOutputReadLine(); script.BeginErrorReadLine();
-        if (!script.WaitForExit(Config.MaxRunMinutes * 60 * 1000))
+        if (!script.WaitForExit(minutes * 60 * 1000))
         {
-            Log("Stopped: took longer than " + Config.MaxRunMinutes + " minutes");
+            Log("Stopped: took longer than " + minutes + " minutes");
             KillScript();
             return -1;
         }

@@ -29,7 +29,7 @@ function Get-BrowserChoice([string]$Default = 'chrome') {
   $c.ToLower()
 }
 function Find-BrowserInstaller($B) {
-  $dirs = @("$env:SystemRoot\Setup\Files") + @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.Root 'Installers' })
+  $dirs = @("$env:SystemRoot\Setup\Files") + @(Get-PSDrive -PSProvider FileSystem -ErrorAction SilentlyContinue | ForEach-Object { Join-Path $_.Root 'Installers'; Join-Path $_.Root 'JTCOSMedia\media\Installers' })
   foreach ($f in $B.Files) { foreach ($d in $dirs) { $p = Join-Path $d $f.Replace('{lang}', $BrowserLang); if (Test-Path -LiteralPath $p) { return $p } } }
 }
 function Install-Browser($B, [string]$File) {

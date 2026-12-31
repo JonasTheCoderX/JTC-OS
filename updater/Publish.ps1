@@ -45,7 +45,7 @@ foreach ($u in $list) {
 # ---- Check the xml files, put the current updater into them ----
 foreach ($x in $Xmls) {
   $text = $old = Read-Text $x
-  foreach ($f in 'Updater.cs', 'LoginBlock.cs', 'Install-Updater.ps1') {
+  foreach ($f in 'Updater.cs', 'LoginBlock.cs', 'Install-Updater.ps1', 'Recheck.ps1') {
     $src = (Read-Text "$PSScriptRoot\$f").Trim()
     if ($src.Contains(']]>')) { throw "$f must not contain ]]>" }
     $start = "<File path=`"C:\Program Files\JTC Updater\$f`"><![CDATA["
@@ -85,7 +85,7 @@ $rsa = New-Object Security.Cryptography.RSACryptoServiceProvider
 $rsa.PersistKeyInCsp = $false
 $rsa.FromXmlString([IO.File]::ReadAllText($KeyFile))
 if (-not (Read-Text "$PSScriptRoot\Updater.cs").Contains($rsa.ToXmlString($false))) { throw 'The signing key does not match the public key in Updater.cs' }
-$parts = foreach ($f in 'Updater.cs', 'LoginBlock.cs', 'Install-Updater.ps1') { "'$f' = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\$f")))'" }
+$parts = foreach ($f in 'Updater.cs', 'LoginBlock.cs', 'Install-Updater.ps1', 'Recheck.ps1') { "'$f' = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\$f")))'" }
 $payload = "`$Payload = @{ AppVersion = '$appVersion'; App = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes($AppExe)))'; Updater = @{ $($parts -join '; ') } }"
 $body = $utf8.GetBytes("# VERSION $version CHANNEL $Channel`n$engine`n$payload`n$updates`nInvoke-Updates`n")
 $sig = [Convert]::ToBase64String($rsa.SignData($body, 'SHA256'))
