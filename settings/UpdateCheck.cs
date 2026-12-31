@@ -49,7 +49,7 @@ namespace JtcOs
             Remember(build, apps);
             return Pending;
         }
-        public Setting[] Undone { get { var u = List("Undone"); return Catalog.All.Where(s => u.Contains(s.Id) && s.Patched == null && s.IsOn(store) == s.DefaultOn).ToArray(); } }
+        public Setting[] Undone { get { var u = List("Undone"); return Catalog.All.Where(s => u.Contains(s.Id) && s.Caution == null && s.IsOn(store) == s.DefaultOn).ToArray(); } }
         public string[] Returned { get { return List("Returned").Where(Catalog.Apps.ContainsKey).ToArray(); } }
         public bool Pending { get { return Undone.Length + Returned.Length > 0; } }
         public void Done() { using (var k = Registry.CurrentUser.CreateSubKey(key)) { k.DeleteValue("Undone", false); k.DeleteValue("Returned", false); } }

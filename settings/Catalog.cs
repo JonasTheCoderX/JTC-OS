@@ -22,7 +22,7 @@ namespace JtcOs
         public bool Inverted;   // the switch names a Windows feature: On = Windows default, Off = tweaked
         public Func<bool> Locked;   // Windows protects this feature: while true it stays on, whatever the registry says
         public string Confirm;      // asked before the switch is turned off
-        public string Patched;      // Windows undoes this by itself: the switch is greyed out, with this warning under it. Reset still clears old values
+        public string Caution, CautionUrl;   // yellow note under the switch (the toggle stays usable); CautionUrl adds a link line
         public bool NeedsAdmin { get { return Values.Any(v => v.NeedsAdmin); } }
         public bool IsStored(Store s) { return Values.All(v => s.Matches(v)); }
         // Windows removed only some of the values: the switch is back on, but what the other values block is still off
@@ -146,12 +146,14 @@ namespace JtcOs
                 Tweak("system", "verbose", "\uE8BD", "Detailed status messages", "Show what Windows is doing at startup, sign-in and shutdown", After.Nothing, M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "VerboseStatus", 1, null)),
                 Feature("system", "arso", "\uE72E", "Sign in automatically after updates", "Finish setting up and lock the PC after an update restart", After.Nothing, M(@"SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System", "DisableAutomaticRestartSignOn", 1, null)),
             };
-            // Turning Defender off is done by the SYSTEM updater at the next boot (updater\Recheck.ps1): the WinDefend service
-            // key and the Defender policy refuse an elevated administrator. The switch only records the choice in our own key.
-            var defender = Feature("system", "defender", "\uEA18", "Microsoft Defender Antivirus", "Protects this PC from viruses. Turning it off stops its background service and frees memory, but then nothing checks your downloads and programs.", After.Restart,
-                M(@"SOFTWARE\JTCUpdater", "DefenderOff", 1, null));
+            // The switch turns off real-time protection only (works with Tamper Protection off). Windows blocks stopping the
+            // engine/service (MsMpEng) from a running system, so the yellow note says so and links a tool that can.
+            var defender = Feature("system", "defender", "\uEA18", "Microsoft Defender Antivirus", "Protects this PC from viruses", After.Restart,
+                M(Pol + @"Windows Defender\Real-Time Protection", "DisableRealtimeMonitoring", 1, null));
             defender.Locked = TamperProtected;
             defender.Confirm = "Turn off virus protection? Anything harmful you open can then run without a warning.";
+            defender.Caution = "This only turns off real-time scanning. Defender\u2019s background service (MsMpEng) keeps running and can\u2019t be fully stopped from here, because Windows protects it. To remove it completely, use a third-party tool at your own risk:";
+            defender.CautionUrl = "https://github.com/pgkt04/defender-control";
             l.Add(defender);
             if (product == "Windows 11")
                 l.Insert(7, Tweak("personal", "classic-menu", "\uE700", "Classic right-click menu", "Show all options straight away", After.Explorer, classic));

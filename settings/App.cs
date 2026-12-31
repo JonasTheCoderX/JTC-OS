@@ -21,7 +21,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("JTC OS Settings")]
 [assembly: AssemblyProduct("JTC OS")]
-[assembly: AssemblyVersion("1.3.4.0")]
+[assembly: AssemblyVersion("1.3.5.0")]
 
 namespace JtcOs
 {
@@ -56,7 +56,7 @@ namespace JtcOs
                 {
                     var p = c.Split('=');
                     var set = Catalog.All.First(s => s.Id == p[0]); bool on = p[1] == "1";
-                    if (on != set.DefaultOn && (set.Patched != null || set.IsLocked(store))) return 1;
+                    if (on != set.DefaultOn && set.IsLocked(store)) return 1;
                     set.Set(store, on);
                     TellUpdater(set);
                 }
@@ -114,7 +114,7 @@ namespace JtcOs
                 if (!ok) bad++;
                 sb.AppendLine((ok ? "ok    " : "FAIL  ") + s.Id + (s.NeedsAdmin ? "  (admin)" : ""));
             }
-            foreach (var t in Lang.Missing(Catalog.All.SelectMany(s => new[] { s.Title, s.Text, s.Patched }), "de")) { bad++; sb.AppendLine("NOT TRANSLATED " + t); }
+            foreach (var t in Lang.Missing(Catalog.All.SelectMany(s => new[] { s.Title, s.Text, s.Caution }), "de")) { bad++; sb.AppendLine("NOT TRANSLATED " + t); }
             foreach (var t in UpdateCheck.Test(store)) { bad++; sb.AppendLine("UPDATE CHECK " + t); }
             Registry.CurrentUser.DeleteSubKeyTree(Store.SandboxKey, false);
             sb.AppendLine(Catalog.All.Count + " settings, " + bad + " failed");
@@ -255,11 +255,20 @@ namespace JtcOs
         }
 
         // Yellow warning under a switch that does not work at the moment
-        Border Warning(string text)
+        Border Warning(string text, string url)
         {
             var row = new DockPanel(); var g = Glyph(Win, "\uE7BA"); g.FontSize = 16; g.Margin = new Thickness(0, 0, 12, 0); g.SetResourceReference(TextBlock.ForegroundProperty, "CautionIcon"); row.Children.Add(g);
             row.Children.Add(new TextBlock { Text = T(text), TextWrapping = TextWrapping.Wrap, VerticalAlignment = VerticalAlignment.Center });
-            var b = new Border { Child = row, CornerRadius = new CornerRadius(4), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 12, 0, 0) };
+            var stack = new StackPanel(); stack.Children.Add(row);
+            if (url != null)
+            {
+                var link = new System.Windows.Documents.Hyperlink(new System.Windows.Documents.Run(url)) { NavigateUri = new Uri(url) };
+                link.SetResourceReference(System.Windows.Documents.Hyperlink.ForegroundProperty, "Accent");
+                link.RequestNavigate += delegate(object sender, System.Windows.Navigation.RequestNavigateEventArgs e) { try { Process.Start(e.Uri.ToString()); } catch (Exception) { } e.Handled = true; };
+                var lt = new TextBlock { Margin = new Thickness(32, 8, 0, 0), TextWrapping = TextWrapping.Wrap }; lt.Inlines.Add(link);
+                stack.Children.Add(lt);
+            }
+            var b = new Border { Child = stack, CornerRadius = new CornerRadius(4), Padding = new Thickness(12, 10, 12, 10), Margin = new Thickness(0, 12, 0, 0) };
             b.SetResourceReference(Border.BackgroundProperty, "Caution"); return b;
         }
         Border Card(Setting s)
@@ -273,9 +282,9 @@ namespace JtcOs
                 if (want || s.Confirm == null || s.IsLocked(store)) { await set(want); return; }
                 t.IsChecked = true; Info(s.Confirm, "Turn off", async delegate { await set(false); });
             };
-            var row = Row(s.Icon, Head(s), s.Text, t); if (s.Patched == null) return Wrap(row);
-            t.IsEnabled = false; t.IsChecked = s.IsOn(store) && !s.IsPartly(store); AutomationProperties.SetHelpText(t, T(s.Patched));
-            var p = new StackPanel(); p.Children.Add(row); p.Children.Add(Warning(s.Patched)); return Wrap(p);
+            var row = Row(s.Icon, Head(s), s.Text, t); if (s.Caution == null) return Wrap(row);
+            AutomationProperties.SetHelpText(t, T(s.Caution));
+            var p = new StackPanel(); p.Children.Add(row); p.Children.Add(Warning(s.Caution, s.CautionUrl)); return Wrap(p);
         }
 
         // ---- Applying changes ----

@@ -160,3 +160,5 @@ Update 13 'Microsoft Defender can be turned off again, now by stopping its servi
 Update 14 'Microsoft Defender switch is applied by the system updater (needs SYSTEM rights)' { Update-Updater; Update-SettingsApp }
 
 Update 15 'Microsoft Defender switch: the updater takes ownership of the service key as SYSTEM' { Update-Updater }
+
+Update 16 'Microsoft Defender switch turns off real-time protection only, with a note about the rest' { Update-Updater; Update-SettingsApp }

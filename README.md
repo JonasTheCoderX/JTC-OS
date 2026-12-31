@@ -140,7 +140,7 @@ These changes have a price:
 
 - **Drive encryption doesn't turn itself on.** On a laptop you carry around, turn BitLocker on yourself.
 - **Low-end gaming turns Memory Integrity off.** That gives more performance and less protection, and a few anti-cheat programs require it to be on.
-- **Microsoft Defender is on, and you can turn it off.** The switch in JTC OS Settings stops Defender’s background service to free memory, but then nothing checks your downloads and programs for viruses. You have to turn off Tamper Protection in Windows Security first, and it takes a restart.
+- **Microsoft Defender is on.** The switch in JTC OS Settings can turn off real-time scanning (turn off Tamper Protection in Windows Security first). Defender’s background service keeps running — Windows won’t let it be fully stopped from a running system — so the switch shows a note with a link to a third-party tool for removing it completely.
 - **With automatic updates off, security updates stop as well** until you install them yourself.
 - **PCs without TPM or with an unsupported CPU** are not supported by Microsoft for Windows 11.
 - **25H2 won't get updates forever.** Moving to a newer Windows version will come with a new version of JTC OS.
