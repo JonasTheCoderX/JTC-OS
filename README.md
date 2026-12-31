@@ -4,18 +4,18 @@
 
 It is still Windows underneath. Programs, games, drivers and Windows' monthly security updates work as usual.
 
-> **Not released yet.** JTC OS is still being tested.
+> **Not released yet.** JTC OS and the JTC OS Media Creation Tool are still being tested. The download will appear here with the first release.
 
 ![Desktop with the Start menu open](docs/desktop.png)
 
-## What's different from a normal Windows ISO
+## What's different from normal Windows
 
-| | Normal Windows 11 ISO | JTC OS |
+| | Normal Windows 11 | JTC OS |
 |---|---|---|
-| **Languages** | One per ISO | 38 on one ISO; you pick one and only that one is installed |
+| **Languages** | Chosen when you download it | 38 to choose from, also for the setup page; only the one you pick is installed |
 | **Editions** | Home, Pro, Education and more | Pro only |
 | **Options in setup** | None | Browser, type of PC, debloat level, account, updates |
-| **Browser** | Edge | Chrome, Firefox, Brave, Vivaldi, Opera or Edge, installed from the ISO |
+| **Browser** | Edge | Chrome, Firefox, Brave, Vivaldi, Opera or Edge, installed during setup without a download |
 | **Account** | Microsoft account | Local account or Microsoft account |
 | **Hardware check** | TPM 2.0, Secure Boot, supported CPU | Not required |
 | **Extra apps** | Copilot, Teams, News, Clipchamp, Solitaire ... | Removed, see below |
@@ -26,11 +26,31 @@ It is still Windows underneath. Programs, games, drivers and Windows' monthly se
 | **New Windows versions** | Installed when Microsoft offers them | Stays on 25H2, security updates continue |
 | **After big updates** | Settings and apps can quietly come back | JTC OS Settings tells you and can undo it |
 
+## Get JTC OS
+
+You make your own JTC OS USB stick with the **JTC OS Media Creation Tool**. It works like Microsoft's Media Creation Tool: choose a language and a USB stick, and it does the rest.
+
+![JTC OS Media Creation Tool](docs/media-creation-tool.png)
+
+1. It downloads Windows 11 25H2 in your language from Microsoft's own server and checks that the file is complete and unchanged.
+2. It downloads the browsers from their makers and checks their signatures.
+3. It removes the unwanted apps and adds the setup page, the look, JTC OS Settings and JTC Updater.
+4. It erases the USB stick and writes JTC OS to it. That's the last step, and it asks you first.
+
+**You need:** a PC with Windows 11, a USB stick with 16 GB or more, about 35 GB of free space while it works, and an internet connection (it downloads about 6.6 GB).
+
+**UEFI or legacy BIOS:** the default is UEFI (GPT), which is right for almost every PC. For old PCs with a legacy BIOS there is an MBR option.
+
+**Virtual machines:** the tool can also create an ISO file.
+
+The tool always uses the same Windows version, build 26200.8037, because that's the one JTC OS is tested with. Later security updates come through Windows Update as usual.
+
+*Planned:* installing JTC OS directly on the PC you're using, without a USB stick.
+
 ## Setup
 
-First you pick the language, then the options. After that, Windows Setup continues as usual: you choose the disk yourself, and nothing is deleted before that.
+Start the PC from the USB stick and pick your options. After that, Windows Setup continues as usual: you choose the disk yourself, and nothing is deleted before that. **Back up your files first.**
 
-![Language page](docs/setup-language.png)
 ![Options page](docs/setup-options.png)
 
 ### Browser
@@ -99,7 +119,7 @@ These changes have a price:
 
 ## In this repository
 
-There is no ISO and no Windows file here, only what turns an original Windows 11 ISO into JTC OS.
+There is no ISO and no Windows file here, only what turns an original Windows 11 into JTC OS. Windows itself always comes from Microsoft.
 
 | Folder | What's in it |
 |---|---|
