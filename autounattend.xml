@@ -116,7 +116,7 @@
 # Runs as SYSTEM during the specialize pass, before any user exists.
 # Number of the newest update in updater\updates.ps1 that is already part of this file.
 # The updater on this PC runs everything above it.
-$SetupVersion = 14
+$SetupVersion = 15
 # ------------------------------ Options ------------------------------
 $AutoUpdates          = $true    # JTC Updater: fetches later changes to this setup at boot, before sign-in
 $ShowFileExtensions   = $true    # show .exe/.txt etc. in Explorer
@@ -1899,27 +1899,52 @@ if ($PSScriptRoot -eq "$env:SystemRoot\JTC OS\Updater") {
 }
 $me = Get-ItemProperty $key
 
-# Microsoft Defender: JTC OS Settings records the choice in DefenderOff; it is applied here as SYSTEM,
-# because the WinDefend service key and the Defender policy refuse an elevated administrator. Re-applied every
-# boot, so if a Windows update repairs the service it is stopped again. Needs Tamper Protection off to succeed.
+# Microsoft Defender: JTC OS Settings records the choice in DefenderOff; it is applied here as SYSTEM.
+# The WinDefend service key is locked to TrustedInstaller/SYSTEM on some PCs, so we take ownership and grant
+# SYSTEM before writing. Re-applied every boot, so a Windows repair is undone again. Needs Tamper Protection off.
 if (-not $Remember) {
-  try {
-    $wd = 'HKLM:\SYSTEM\CurrentControlSet\Services\WinDefend'
-    $rtp = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection'
-    $dep = @((Get-ItemProperty -LiteralPath $wd -ErrorAction SilentlyContinue).DependOnService)
-    if ($me.DefenderOff -eq 1) {
-      if ($dep -notcontains 'RpcSs-DISABLED') {
-        Set-ItemProperty -LiteralPath $wd -Name DependOnService -Value ([string[]]@('RpcSs-DISABLED')) -Type MultiString
+  $wd = 'SYSTEM\CurrentControlSet\Services\WinDefend'
+  $rtp = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows Defender\Real-Time Protection'
+  $cur = @((Get-ItemProperty -LiteralPath "HKLM:\$wd" -ErrorAction SilentlyContinue).DependOnService)
+  $wantOff = $me.DefenderOff -eq 1
+  if (($wantOff -and $cur -notcontains 'RpcSs-DISABLED') -or ((-not $wantOff) -and $cur -contains 'RpcSs-DISABLED')) {
+    try {
+      if (-not ([System.Management.Automation.PSTypeName]'JtcPriv').Type) {
+        Add-Type -TypeDefinition @'
+using System; using System.Runtime.InteropServices;
+public static class JtcPriv {
+  [DllImport("advapi32.dll", SetLastError=true)] static extern bool OpenProcessToken(IntPtr h, int a, out IntPtr t);
+  [DllImport("advapi32.dll", SetLastError=true)] static extern bool LookupPrivilegeValue(string s, string n, out long l);
+  [DllImport("advapi32.dll", SetLastError=true)] static extern bool AdjustTokenPrivileges(IntPtr t, bool d, ref TP p, int len, IntPtr pr, IntPtr rl);
+  [DllImport("kernel32.dll")] static extern IntPtr GetCurrentProcess();
+  [StructLayout(LayoutKind.Sequential)] struct TP { public int Count; public long Luid; public int Attr; }
+  public static void Enable(string name) {
+    IntPtr t; if (!OpenProcessToken(GetCurrentProcess(), 0x28, out t)) return;
+    TP p = new TP(); p.Count = 1; p.Attr = 2; LookupPrivilegeValue(null, name, out p.Luid);
+    AdjustTokenPrivileges(t, false, ref p, 0, IntPtr.Zero, IntPtr.Zero);
+  }
+}
+'@
+      }
+      [JtcPriv]::Enable('SeTakeOwnershipPrivilege'); [JtcPriv]::Enable('SeRestorePrivilege')
+      $sys = New-Object System.Security.Principal.SecurityIdentifier('S-1-5-18')
+      $rw = [Microsoft.Win32.RegistryKeyPermissionCheck]::ReadWriteSubTree
+      $ko = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($wd, $rw, [System.Security.AccessControl.RegistryRights]'TakeOwnership')
+      if ($ko) { $o = New-Object System.Security.AccessControl.RegistrySecurity; $o.SetOwner($sys); $ko.SetAccessControl($o); $ko.Close() }
+      $kd = [Microsoft.Win32.Registry]::LocalMachine.OpenSubKey($wd, $rw, [System.Security.AccessControl.RegistryRights]'ChangePermissions,ReadPermissions')
+      if ($kd) { $a = $kd.GetAccessControl('Access'); $a.AddAccessRule((New-Object System.Security.AccessControl.RegistryAccessRule($sys, 'FullControl', 'Allow'))); $kd.SetAccessControl($a); $kd.Close() }
+      if ($wantOff) {
+        Set-ItemProperty -LiteralPath "HKLM:\$wd" -Name DependOnService -Value ([string[]]@('RpcSs-DISABLED')) -Type MultiString
         if (-not (Test-Path -LiteralPath $rtp)) { New-Item -Path $rtp -Force | Out-Null }
         Set-ItemProperty -LiteralPath $rtp -Name DisableRealtimeMonitoring -Value 1 -Type DWord
         'Microsoft Defender turned off (its service will not start)'
+      } else {
+        Set-ItemProperty -LiteralPath "HKLM:\$wd" -Name DependOnService -Value ([string[]]@('RpcSs')) -Type MultiString
+        Remove-ItemProperty -LiteralPath $rtp -Name DisableRealtimeMonitoring -ErrorAction SilentlyContinue
+        'Microsoft Defender turned back on'
       }
-    } elseif ($dep -contains 'RpcSs-DISABLED') {
-      Set-ItemProperty -LiteralPath $wd -Name DependOnService -Value ([string[]]@('RpcSs')) -Type MultiString
-      Remove-ItemProperty -LiteralPath $rtp -Name DisableRealtimeMonitoring -ErrorAction SilentlyContinue
-      'Microsoft Defender turned back on'
-    }
-  } catch { "Microsoft Defender change did not work (is Tamper Protection still on?): $($_.Exception.Message)" }
+    } catch { "Microsoft Defender change did not work: $($_.Exception.Message)" }
+  }
 }
 
 if ($null -eq $me.Track -or $me.AutoRepair -eq 0) { exit 0 }

@@ -158,3 +158,5 @@ Update 12 'Microsoft Defender is fully on again, its switch is greyed out' {
 Update 13 'Microsoft Defender can be turned off again, now by stopping its service' { Update-SettingsApp }
 
 Update 14 'Microsoft Defender switch is applied by the system updater (needs SYSTEM rights)' { Update-Updater; Update-SettingsApp }
+
+Update 15 'Microsoft Defender switch: the updater takes ownership of the service key as SYSTEM' { Update-Updater }
