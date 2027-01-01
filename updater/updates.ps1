@@ -162,3 +162,64 @@ Update 14 'Microsoft Defender switch is applied by the system updater (needs SYS
 Update 15 'Microsoft Defender switch: the updater takes ownership of the service key as SYSTEM' { Update-Updater }
 
 Update 16 'Microsoft Defender switch turns off real-time protection only, with a note about the rest' { Update-Updater; Update-SettingsApp }
+
+Update 17 'JTC OS Settings lists every app set up for all accounts; only administrators remove apps for everyone' {
+  New-Item -ItemType Directory "$env:SystemRoot\Setup\Scripts" -Force | Out-Null
+  Set-Content "$env:SystemRoot\Setup\Scripts\DeprovisionOnUninstall.ps1" -Value @'
+# Started by the DeprovisionOnUninstall task (SYSTEM) whenever an app package is removed.
+# If the app is a provisioned (built-in) one and the user really uninstalled it (not an update),
+# it is deprovisioned and removed for all other accounts too.
+param([string]$PackageFullName, [string]$Sid)
+$log = "$env:SystemRoot\Setup\Scripts\DeprovisionOnUninstall.log"
+function Write-Log([string]$m) { try { "$(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') $m" | Add-Content -Path $log -Encoding UTF8 } catch { } }
+
+if (-not $PackageFullName) { return }
+if ($Sid -eq 'S-1-5-18') { return }   # removals by Windows itself (servicing) or by this script
+# An account is being deleted: Windows then removes every app of it, also of its temporary setup account "defaultuser0" some
+# minutes after the first sign-in, and names the signed-in user for it. (The task already leaves out its profile service.)
+if (-not (Test-Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$Sid")) { return }
+$name = ($PackageFullName -split '_')[0]
+
+# Frameworks and components other apps or the Store depend on are never touched
+$keep = 'Microsoft.WindowsStore', 'Microsoft.StorePurchaseApp', 'Microsoft.DesktopAppInstaller', 'Microsoft.Winget.*',
+        'Microsoft.SecHealthUI', 'Microsoft.VCLibs.*', 'Microsoft.UI.Xaml.*', 'Microsoft.NET.*',
+        'Microsoft.WindowsAppRuntime.*', 'MicrosoftCorporationII.WinAppRuntime.*', 'Microsoft.Services.Store.Engagement',
+        'Microsoft.HEIFImageExtension', 'Microsoft.VP9VideoExtensions', 'Microsoft.WebMediaExtensions', 'Microsoft.WebpImageExtension',
+        'Microsoft.HEVCVideoExtension', 'Microsoft.AV1VideoExtension', 'Microsoft.RawImageExtension'
+if ($keep | Where-Object { $name -like $_ }) { return }
+
+# Only an administrator removes an app for everyone. For all others it is just gone from their own account.
+# (Who is in the group is asked through ADSI: Get-LocalGroupMember fails when the group has a deleted account in it.)
+try {
+  $group = (New-Object Security.Principal.SecurityIdentifier 'S-1-5-32-544').Translate([Security.Principal.NTAccount]).Value.Split('\')[-1]
+  $admins = @(([ADSI]"WinNT://$env:COMPUTERNAME/$group,group").Invoke('Members') | ForEach-Object { (New-Object Security.Principal.SecurityIdentifier ([byte[]]$_.GetType().InvokeMember('ObjectSid', 'GetProperty', $null, $_, $null)), 0).Value })
+} catch { Write-Log "administrators could not be read, $name skipped: $_"; return }
+if ($Sid -notin $admins) { Write-Log "$name was uninstalled by $Sid, who is no administrator: stays for the others"; return }
+
+$prov = @(Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq $name)
+if (-not $prov) { return }   # not a built-in app: normal per-user uninstall
+
+# Updates and deleted accounts remove packages too. Only go on if the user has had no version of it for a whole minute.
+# (-AllUsers: only then Windows tells for whom a package is installed. With -User that list is always empty.)
+foreach ($i in 1..4) {
+  Start-Sleep -Seconds 15
+  try { $all = @(Get-AppxPackage -AllUsers -Name $name -ErrorAction Stop) } catch { Write-Log "$name could not be checked, skipped: $_"; return }
+  foreach ($a in $all) {
+    $info = @($a.PackageUserInformation)
+    if (-not $info) { Write-Log "$name could not be checked, skipped"; return }
+    if ($info | Where-Object { "$($_.UserSecurityId.Sid)" -eq $Sid -and "$($_.InstallState)" -eq 'Installed' }) { Write-Log "$name $($a.Version) is installed for $Sid (update), skipped"; return }
+  }
+}
+
+foreach ($p in $prov) {
+  try { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -AllUsers -ErrorAction Stop | Out-Null }
+  catch { try { Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -ErrorAction Stop | Out-Null } catch { Write-Log "deprovision $($p.PackageName) failed: $_"; continue } }
+  Write-Log "Deprovisioned $($p.PackageName) (uninstalled by $Sid)"
+}
+Get-AppxPackage -AllUsers -Name $name -ErrorAction SilentlyContinue | ForEach-Object {
+  try { Remove-AppxPackage -Package $_.PackageFullName -AllUsers -ErrorAction Stop; Write-Log "Removed $($_.PackageFullName) for all users" }
+  catch { Write-Log "remove $($_.PackageFullName) for all users failed: $_" }
+}
+'@
+  Update-SettingsApp
+}

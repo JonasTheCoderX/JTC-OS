@@ -108,7 +108,7 @@ If you pick Chrome, its ads features, AI features, telemetry and background mode
 
 - **Privacy:** diagnostic data at the lowest level Pro allows, telemetry services and tasks off, no advertising ID, no activity history, no feedback requests, no web results in Search.
 - **No surprises:** Microsoft's gradual feature rollouts are off, Windows doesn't share updates with other PCs, and it doesn't sign you in by itself after an update.
-- **Uninstalled means uninstalled:** if you uninstall a built-in app, it is removed for all accounts and doesn't come back for new ones.
+- **Uninstalled means uninstalled:** if an administrator uninstalls a built-in app, it is removed for all accounts and doesn't come back for new ones. For everyone else it's only removed from their own account.
 - **Explorer:** file name extensions are shown.
 - **First start:** no Windows Update page and no privacy or advertising questions in the way.
 
@@ -120,7 +120,7 @@ An app that looks and feels like Windows' own settings, for everything you may w
 - **Privacy:** suggestions, tips, ads, web search, advertising ID, Recall, diagnostic data
 - **Gaming:** Game Mode, background recording, GPU scheduling, mouse acceleration, Sticky Keys
 - **Updates:** turn automatic updates off, ask first, restart notifications, optional updates
-- **System and built-in apps:** fast startup, status messages, Microsoft Defender, uninstall built-in apps and the apps your PC maker or drivers added
+- **System and built-in apps:** fast startup, status messages, Microsoft Defender, uninstall every app Windows, your PC maker or drivers set up for all accounts, also those your own account doesn't have
 
 Every switch can go back to Windows' default. The app is in English and German so far.
 

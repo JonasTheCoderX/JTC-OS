@@ -17,11 +17,12 @@ using System.Windows.Interop;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Shell;
+using System.Xml;
 using Microsoft.Win32;
 
 [assembly: AssemblyTitle("JTC OS Settings")]
 [assembly: AssemblyProduct("JTC OS")]
-[assembly: AssemblyVersion("1.3.5.0")]
+[assembly: AssemblyVersion("1.4.0.0")]
 
 namespace JtcOs
 {
@@ -34,7 +35,10 @@ namespace JtcOs
             if (args.Length > 0 && args[0].StartsWith("jtcos-settings:", StringComparison.OrdinalIgnoreCase)) args = new[] { Regex.Replace(args[0].ToLowerInvariant(), "^jtcos-settings:/*|[^a-z]+$", "") };
             // Elevated helper: --apply <sid> id=1;id=0   (only known setting ids are accepted)
             if (args.Length == 3 && args[0] == "--apply") return ApplyElevated(args[1], args[2]);
+            // Elevated helper: --remove-app <package family>   (only apps that are set up for all accounts)
+            if (args.Length == 2 && args[0] == "--remove-app") return Ui.RemoveForEveryone(args[1]);
             bool sandbox = args.Contains("--sandbox");
+            if (sandbox && args.Contains("--standard-user")) Ui.IsAdmin = false;   // only to look at the page
             int li = Array.IndexOf(args, "--lang"); string lang = li >= 0 && li + 1 < args.Length ? args[li + 1] : null;
             Lang.Use(lang);
             if (args.Contains("--selftest")) return SelfTest(args.Last());
@@ -116,6 +120,7 @@ namespace JtcOs
             }
             foreach (var t in Lang.Missing(Catalog.All.SelectMany(s => new[] { s.Title, s.Text, s.Caution }), "de")) { bad++; sb.AppendLine("NOT TRANSLATED " + t); }
             foreach (var t in UpdateCheck.Test(store)) { bad++; sb.AppendLine("UPDATE CHECK " + t); }
+            foreach (var l in Ui.TestApps()) { if (l.StartsWith("FAIL")) bad++; sb.AppendLine(l); }
             Registry.CurrentUser.DeleteSubKeyTree(Store.SandboxKey, false);
             sb.AppendLine(Catalog.All.Count + " settings, " + bad + " failed");
             File.WriteAllText(log, sb.ToString());
@@ -416,16 +421,99 @@ namespace JtcOs
             return PowerShell("Get-AppxPackage | Where-Object { -not $_.NonRemovable } | ForEach-Object { $_.Name + '|' + $_.PackageFullName }", out code)
                 .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split('|')).Where(a => a.Length == 2 && Catalog.Apps.ContainsKey(a[0])).OrderBy(a => Catalog.Apps[a[0]]).ToList();
         }
-        // Apps from the PC maker or a driver: package name, full package name, display name.
-        // That is everything set up for all accounts ("provisioned") that is not from Microsoft, plus known hardware makers.
-        // Only apps with a Start entry: the others are parts of a program, such as a right-click menu.
-        static List<string[]> MakerApps()
+        // Everything on the Apps page: all apps that are set up for all accounts ("provisioned"), also those this account does not have,
+        // plus what this account has of the catalog and of known hardware makers.
+        class App
         {
-            int code;
-            return PowerShell(@"$all=@(Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Applications' | ForEach-Object { $n=$_.PSChildName -split '_'; $n[0]+'_'+$n[-1] })
-$start=@{}; Get-StartApps | ForEach-Object { $f,$rest=$_.AppID -split '!'; if ($rest -and -not $start[$f]) { $start[$f]=$_.Name } }
-Get-AppxPackage | Where-Object { -not $_.NonRemovable -and -not $_.IsFramework -and $_.PublisherId -notin '8wekyb3d8bbwe','cw5n1h2txyewy' -and $start[$_.PackageFamilyName] -and ($all -contains $_.PackageFamilyName -or $_.Name -match '" + Catalog.HardwareMakers + @"') } | ForEach-Object { $_.Name + '|' + $_.PackageFullName + '|' + $start[$_.PackageFamilyName] }", out code)
-                .Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split(new[] { '|' }, 3)).Where(a => a.Length == 3 && !Catalog.Apps.ContainsKey(a[0])).OrderBy(a => a[2]).ToList();
+            public string Name, Family, Full, Title; public bool Registered, Provisioned, Protected;
+            public int Group;   // 0 apps, 1 PC maker and drivers, 2 components without an icon or that other apps need
+        }
+        const string Provisioned = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Appx\AppxAllUserStore\Applications";
+        // Administrator, also while the program itself runs without those rights (the group is in the token as "deny only" then)
+        public static bool IsAdmin = WindowsIdentity.GetCurrent().Claims.Any(c => c.Value == "S-1-5-32-544");
+        static Dictionary<string, string[]> ProvisionedApps()   // family -> full name, path of its manifest. Asking Windows itself needs an administrator
+        {
+            var all = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase);
+            using (var k = Registry.LocalMachine.OpenSubKey(Provisioned))
+                if (k != null) foreach (var full in k.GetSubKeyNames())
+                {
+                    var p = full.Split('_'); if (p.Length < 5) continue;
+                    using (var a = k.OpenSubKey(full)) all[p[0] + "_" + p[p.Length - 1]] = new[] { full, a.GetValue("Path") as string };
+                }
+            return all;
+        }
+        static List<App> AllApps(out int code)
+        {
+            var prov = ProvisionedApps(); var list = new List<App>();
+            var lines = PowerShell(@"$start=@{}; Get-StartApps | ForEach-Object { $f,$rest=$_.AppID -split '!'; if ($rest -and -not $start[$f]) { $start[$f]=$_.Name } }
+Get-AppxPackage | Where-Object { -not $_.IsFramework -and -not $_.IsResourcePackage } | ForEach-Object { $_.Name + '|' + $_.PackageFamilyName + '|' + $_.PackageFullName + '|' + [int]$_.NonRemovable + '|' + $start[$_.PackageFamilyName] }", out code);
+            foreach (var l in lines.Split(new[] { '\r', '\n' }, StringSplitOptions.RemoveEmptyEntries).Select(l => l.Split(new[] { '|' }, 5)).Where(l => l.Length == 5))
+            {
+                var a = new App { Name = l[0], Family = l[1], Full = l[2], Protected = l[3] == "1", Title = l[4], Registered = true, Provisioned = prov.ContainsKey(l[1]) };
+                bool maker = a.Title != "" && !FromMicrosoft(a) && (a.Provisioned || Regex.IsMatch(a.Name, Catalog.HardwareMakers));
+                if (!a.Provisioned && !maker && (a.Protected || !Catalog.Apps.ContainsKey(a.Name))) continue;
+                a.Group = maker ? 1 : Regex.IsMatch(a.Name, Catalog.Components) || a.Title == "" && !Catalog.Apps.ContainsKey(a.Name) ? 2 : 0;
+                list.Add(a);
+            }
+            if (code != 0) return list;
+            foreach (var p in prov.Where(p => !list.Any(a => a.Family.Equals(p.Key, StringComparison.OrdinalIgnoreCase))))
+            {
+                var a = new App { Name = p.Key.Split('_')[0], Family = p.Key, Full = p.Value[0], Title = "", Provisioned = true };
+                a.Group = Regex.IsMatch(a.Name, Catalog.Components) ? 2 : FromMicrosoft(a) ? 0 : 1;
+                list.Add(a);
+            }
+            foreach (var a in list.Where(a => a.Title == "")) a.Title = NameOf(a, prov);
+            return list.OrderBy(a => a.Title, StringComparer.CurrentCultureIgnoreCase).ToList();
+        }
+        // Lists what the Apps page shows and checks that no app set up for all accounts is missing. Changes nothing
+        public static List<string> TestApps()
+        {
+            int code; var list = AllApps(out code); var log = new List<string> { "administrator: " + IsAdmin }; if (code != 0) log.Add("FAIL  app list, code " + code);
+            foreach (var p in ProvisionedApps().Keys.Where(p => list.Count(a => a.Family.Equals(p, StringComparison.OrdinalIgnoreCase)) != 1)) log.Add("FAIL  not listed once: " + p);
+            foreach (var f in new[] { "x", "Microsoft.Paint", "Microsoft.Paint_8wekyb3d8bbwe'; exit 0 #", "Not.There_8wekyb3d8bbwe" }) if (RemoveForEveryone(f) != 2) log.Add("FAIL  accepted: " + f);
+            foreach (var a in list.OrderBy(a => a.Group)) log.Add("app " + a.Group + " " + (a.Registered ? "you " : "    ") + (a.Provisioned ? "all " : "    ") + (a.Protected ? "fixed " : "      ") + a.Title + "  (" + a.Name + ")");
+            return log;
+        }
+        static bool FromMicrosoft(App a) { return a.Family.EndsWith("_8wekyb3d8bbwe") || a.Family.EndsWith("_cw5n1h2txyewy"); }
+        static string NameOf(App a, Dictionary<string, string[]> prov)   // for apps without a Start entry
+        {
+            string name; if (Catalog.Apps.TryGetValue(a.Name, out name) || Catalog.OtherApps.TryGetValue(a.Name, out name)) return T(name);
+            try
+            {
+                var x = new XmlDocument { XmlResolver = null }; x.Load(prov[a.Family][1]);
+                var n = x.SelectSingleNode("/*[local-name()='Package']/*[local-name()='Properties']/*[local-name()='DisplayName']");
+                if (n != null && n.InnerText.Trim() != "" && !n.InnerText.StartsWith("ms-resource:")) return n.InnerText.Trim();
+            }
+            catch (Exception) { }
+            return Regex.Replace(Regex.Replace(a.Name, @"^(Microsoft|MicrosoftWindows|MicrosoftCorporationII)\.(Windows\.)?", ""), "(?<=[a-z])(?=[A-Z])", " ");
+        }
+        // Runs elevated: new accounts don't get the app any more, and it is uninstalled for all accounts
+        public static int RemoveForEveryone(string family)
+        {
+            if (!Regex.IsMatch(family, @"^[A-Za-z0-9.\-]+_[a-z0-9]{13}$") || !ProvisionedApps().ContainsKey(family)) return 2;
+            try
+            {
+                int code; PowerShell("$n,$id='" + family + @"' -split '_'
+function Left { Get-AppxProvisionedPackage -Online | Where-Object { $_.DisplayName -eq $n -and $_.PackageName -like ""*_$id"" } }
+foreach ($p in @(Left)) { try { $null=Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName -AllUsers } catch { $null=Remove-AppxProvisionedPackage -Online -PackageName $p.PackageName } }
+foreach ($p in @(Get-AppxPackage -AllUsers -Name $n | Where-Object PublisherId -eq $id)) { try { Remove-AppxPackage -Package $p.PackageFullName -AllUsers } catch { } }
+if (@(Left)) { exit 1 }
+if (Get-AppxPackage -AllUsers -Name $n | Where-Object PublisherId -eq $id | ForEach-Object PackageUserInformation | Where-Object { ""$($_.InstallState)"" -eq 'Installed' }) { exit 1 }", out code);
+                return code;
+            }
+            catch (Exception) { return 1; }
+        }
+        // 0 done, 1 failed, 2 the question for administrator rights was answered with No
+        int Uninstall(App a)
+        {
+            if (sandbox) return 1;
+            if (!a.Provisioned || !IsAdmin) return Uninstall(a.Full) ? 0 : 1;
+            try
+            {
+                using (var p = Process.Start(new ProcessStartInfo(Assembly.GetExecutingAssembly().Location, "--remove-app " + a.Family) { Verb = "runas", UseShellExecute = true }))
+                { p.WaitForExit(); return p.ExitCode == 0 ? 0 : 1; }
+            }
+            catch (Win32Exception e) { return e.NativeErrorCode == 1223 ? 2 : 1; }
         }
         bool Uninstall(string full)
         {
@@ -434,35 +522,50 @@ Get-AppxPackage | Where-Object { -not $_.NonRemovable -and -not $_.IsFramework -
         }
         async void Apps()
         {
-            Note("Uninstalling removes an app for your account. You can get it back from Microsoft Store.");
-            var wait = Note("Looking for apps\u2026");
-            List<string[]> maker = null;
-            var list = await Task.Run(() => { int c; maker = MakerApps(); return InstalledApps(out c); });
+            Note(IsAdmin ? "These are all the apps Windows sets up for every account. Uninstalling removes an app for everyone on this PC, and new accounts won\u2019t get it either. You can get most apps back from Microsoft Store."
+                         : "These are all the apps Windows sets up for every account. Uninstalling removes an app for your account only. To remove it for everyone, sign in as an administrator. You can get most apps back from Microsoft Store.");
+            var wait = Note("Looking for apps\u2026"); int code = 0;
+            var list = await Task.Run(() => AllApps(out code));
             if (current != "apps" || !body.Children.Contains(wait)) return;
             body.Children.Remove(wait);
-            if (list.Count == 0) Note("None of the usual built-in apps are installed.");
-            foreach (var a in list) body.Children.Add(AppCard(Catalog.Apps[a[0]], a[1]));
-            if (maker.Count > 0)
+            if (code != 0) Note("Windows didn\u2019t return the list of apps. Open this page again to retry.");
+            else if (!list.Any(a => a.Group == 0)) Note("None of the usual built-in apps are installed.");
+            foreach (var a in list.Where(a => a.Group == 0)) body.Children.Add(AppCard(a));
+            if (list.Any(a => a.Group == 1))
             {
                 Heading("From your PC maker and drivers");
                 Note("The drivers themselves stay. Without its app you may not be able to change some settings, for example for sound, graphics or the touchpad.");
-                foreach (var a in maker) body.Children.Add(AppCard(a[2], a[1]));
+                foreach (var a in list.Where(a => a.Group == 1)) body.Children.Add(AppCard(a));
+            }
+            if (list.Any(a => a.Group == 2))
+            {
+                Heading("Components");
+                Note("Windows and other apps may need these, for example to open photos and videos, to install apps or to sign in to games. Only uninstall them if you know what they do.");
+                foreach (var a in list.Where(a => a.Group == 2)) body.Children.Add(AppCard(a));
             }
             Heading("Related settings");
             body.Children.Add(LinkCard("\uE719", "Get apps from Microsoft Store", null, true, delegate { Process.Start("ms-windows-store://home"); }));
             body.Children.Add(LinkCard("\uE71D", "All installed apps", null, true, delegate { Process.Start("ms-settings:appsfeatures"); }));
         }
-        Border AppCard(string name, string full)
+        Border AppCard(App a)
         {
-            var b = new Button { Content = T("Uninstall") }; AutomationProperties.SetName(b, T("Uninstall {0}", name)); bool sure = false; Border card = null;
+            string text = a.Protected ? "Windows doesn\u2019t allow uninstalling this" : a.Name == "Microsoft.WindowsStore" ? "Without it you can\u2019t get apps back"
+                : !a.Registered ? (IsAdmin ? "Not installed for you, but new accounts get it" : "Not installed for you. Only an administrator can remove it for new accounts.")
+                : !a.Provisioned && IsAdmin ? "Is only uninstalled for your account" : null;
+            var b = new Button { Content = T("Uninstall"), IsEnabled = !a.Protected && (a.Registered || IsAdmin) }; AutomationProperties.SetName(b, T("Uninstall {0}", a.Title)); bool sure = false; Border card = null;
             b.Click += async delegate
             {
                 if (!sure) { sure = true; b.Content = T("Confirm uninstall"); return; }
                 b.IsEnabled = false; b.Content = T("Uninstalling\u2026");
-                bool gone = await Task.Run(() => Uninstall(full));
-                if (gone) body.Children.Remove(card); else { b.IsEnabled = true; sure = false; b.Content = T("Uninstall"); Info(T("{0} could not be uninstalled.", name), null, null); }
+                int r = await Task.Run(() => Uninstall(a)); int i = body.Children.IndexOf(card);
+                if (r != 0) { b.IsEnabled = true; sure = false; b.Content = T("Uninstall"); if (r == 1) Info(T("{0} could not be uninstalled.", a.Title), null, null); }
+                else if (i >= 0)
+                {
+                    body.Children.RemoveAt(i);
+                    if (a.Provisioned && !IsAdmin) { a.Registered = false; body.Children.Insert(i, AppCard(a)); }   // still there for new accounts
+                }
             };
-            card = Wrap(Row("\uECAA", name, null, b)); return card;
+            card = Wrap(Row("\uECAA", a.Title, text, b)); return card;
         }
 
         [DllImport("dwmapi.dll")] static extern int DwmSetWindowAttribute(IntPtr h, int a, ref int v, int size);

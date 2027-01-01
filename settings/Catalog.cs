@@ -163,6 +163,17 @@ namespace JtcOs
         // Package names of hardware makers, for driver apps that are only installed for one account:
         // Intel, AMD, NVIDIA, Realtek, Dolby, DTS, Waves, Synaptics, Dell, HP, Lenovo, ASUS, Acer, MSI
         public const string HardwareMakers = @"^(AppUp\.|AdvancedMicroDevicesInc|NVIDIACorp\.|RealtekSemiconductorCorp\.|DolbyLaboratories\.|DTSInc\.|WavesAudio\.|SynapticsIncorporated\.|DellInc\.|AD2F1837\.|E046963F\.|B9ECED6F\.|AcerIncorporated\.|9426MICRO-STAR)";
+        // Parts of Windows or of other programs: listed separately on the Apps page
+        public const string Components = @"^(Microsoft\.(WindowsStore|StorePurchaseApp|DesktopAppInstaller|SecHealthUI|MicrosoftEdge\.Stable|ApplicationCompatibilityEnhancements|Services\.Store\.Engagement|Xbox\.TCUI|XboxIdentityProvider|XboxSpeechToTextOverlay|Winget\..*|VCLibs\..*|UI\.Xaml\..*|NET\..*|WindowsAppRuntime\..*|.*Extensions?)|MicrosoftCorporationII\.WinAppRuntime\..*|MicrosoftWindows\.CrossDevice)$";
+        // Names of other apps without a Start entry. Not in the list below: the check after Windows updates only looks at that one
+        public static readonly Dictionary<string, string> OtherApps = new Dictionary<string, string> {
+            {"Microsoft.Windows.Photos","Photos"},{"Microsoft.WindowsCalculator","Calculator"},{"Microsoft.WindowsNotepad","Notepad"},{"Microsoft.ScreenSketch","Snipping Tool"},{"Microsoft.WindowsTerminal","Terminal"},
+            {"Microsoft.BingSearch","Bing Search"},{"Microsoft.XboxGameOverlay","Game Bar plugin"},{"Microsoft.Edge.GameAssist","Game Assist"},{"MicrosoftWindows.Client.WebExperience","Widgets"},{"MicrosoftWindows.CrossDevice","Cross Device Experience Host"},
+            {"Microsoft.WindowsStore","Microsoft Store"},{"Microsoft.StorePurchaseApp","Store purchases"},{"Microsoft.DesktopAppInstaller","App Installer (winget)"},{"Microsoft.SecHealthUI","Windows Security"},
+            {"Microsoft.Xbox.TCUI","Xbox sign-in window"},{"Microsoft.XboxIdentityProvider","Xbox Identity Provider"},{"Microsoft.XboxSpeechToTextOverlay","Xbox speech to text"},
+            {"Microsoft.AV1VideoExtension","AV1 Video Extension"},{"Microsoft.AVCEncoderVideoExtension","AVC Encoder Video Extension"},{"Microsoft.HEIFImageExtension","HEIF Image Extension"},{"Microsoft.HEVCVideoExtension","HEVC Video Extension"},
+            {"Microsoft.MPEG2VideoExtension","MPEG-2 Video Extension"},{"Microsoft.RawImageExtension","Raw Image Extension"},{"Microsoft.VP9VideoExtensions","VP9 Video Extensions"},{"Microsoft.WebMediaExtensions","Web Media Extensions"},{"Microsoft.WebpImageExtension","WebP Image Extension"},
+        };
         // Built-in apps offered on the Apps page (package name, display name)
         public static readonly Dictionary<string, string> Apps = new Dictionary<string, string> {
             {"Clipchamp.Clipchamp","Clipchamp"},{"Microsoft.549981C3F5F10","Cortana"},{"Microsoft.BingNews","News"},{"Microsoft.BingWeather","Weather"},

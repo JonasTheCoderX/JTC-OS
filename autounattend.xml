@@ -116,7 +116,7 @@
 # Runs as SYSTEM during the specialize pass, before any user exists.
 # Number of the newest update in updater\updates.ps1 that is already part of this file.
 # The updater on this PC runs everything above it.
-$SetupVersion = 16
+$SetupVersion = 17
 # ------------------------------ Options ------------------------------
 $AutoUpdates          = $true    # JTC Updater: fetches later changes to this setup at boot, before sign-in
 $ShowFileExtensions   = $true    # show .exe/.txt etc. in Explorer
@@ -861,6 +861,14 @@ $keep = 'Microsoft.WindowsStore', 'Microsoft.StorePurchaseApp', 'Microsoft.Deskt
         'Microsoft.HEIFImageExtension', 'Microsoft.VP9VideoExtensions', 'Microsoft.WebMediaExtensions', 'Microsoft.WebpImageExtension',
         'Microsoft.HEVCVideoExtension', 'Microsoft.AV1VideoExtension', 'Microsoft.RawImageExtension'
 if ($keep | Where-Object { $name -like $_ }) { return }
+
+# Only an administrator removes an app for everyone. For all others it is just gone from their own account.
+# (Who is in the group is asked through ADSI: Get-LocalGroupMember fails when the group has a deleted account in it.)
+try {
+  $group = (New-Object Security.Principal.SecurityIdentifier 'S-1-5-32-544').Translate([Security.Principal.NTAccount]).Value.Split('\')[-1]
+  $admins = @(([ADSI]"WinNT://$env:COMPUTERNAME/$group,group").Invoke('Members') | ForEach-Object { (New-Object Security.Principal.SecurityIdentifier ([byte[]]$_.GetType().InvokeMember('ObjectSid', 'GetProperty', $null, $_, $null)), 0).Value })
+} catch { Write-Log "administrators could not be read, $name skipped: $_"; return }
+if ($Sid -notin $admins) { Write-Log "$name was uninstalled by $Sid, who is no administrator: stays for the others"; return }
 
 $prov = @(Get-AppxProvisionedPackage -Online | Where-Object DisplayName -eq $name)
 if (-not $prov) { return }   # not a built-in app: normal per-user uninstall
