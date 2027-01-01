@@ -28,6 +28,9 @@ if ([Security.Principal.WindowsIdentity]::GetCurrent().IsSystem) {
   }
 }
 if ($Protect) { exit 0 }
+# JTC OS Settings in Windows 11's right-click menu: new installs get it here
+$menu = "$env:SystemRoot\JTC OS\Settings\Menu.ps1"
+if (-not $Remember -and (Test-Path -LiteralPath $menu)) { try { & $menu } catch { "The entry in the right-click menu did not work: $($_.Exception.Message)" } }
 
 $me = Get-ItemProperty $key
 if ($null -eq $me.Track -or $me.AutoRepair -eq 0) { exit 0 }

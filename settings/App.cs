@@ -22,7 +22,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("JTC OS Settings")]
 [assembly: AssemblyProduct("JTC OS")]
-[assembly: AssemblyVersion("1.4.1.0")]
+[assembly: AssemblyVersion("1.4.2.0")]
 
 namespace JtcOs
 {
@@ -438,7 +438,7 @@ namespace JtcOs
             using (var k = Registry.LocalMachine.OpenSubKey(Provisioned))
                 if (k != null) foreach (var full in k.GetSubKeyNames())
                 {
-                    var p = full.Split('_'); if (p.Length < 5) continue;
+                    var p = full.Split('_'); if (p.Length < 5 || p[0] == "JTCOS.Menu") continue;   // our own entry in the right-click menu (menu\Menu.ps1) is no app
                     using (var a = k.OpenSubKey(full)) all[p[0] + "_" + p[p.Length - 1]] = new[] { full, a.GetValue("Path") as string };
                 }
             return all;

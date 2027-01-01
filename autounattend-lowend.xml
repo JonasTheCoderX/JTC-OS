@@ -126,7 +126,7 @@
 # Runs as SYSTEM during the specialize pass, before any user exists.
 # Number of the newest update in updater\updates.ps1 that is already part of this file.
 # The updater on this PC runs everything above it.
-$SetupVersion = 19
+$SetupVersion = 20
 # ------------------------------ Options ------------------------------
 $AutoUpdates          = $true    # JTC Updater: fetches later changes to this setup at boot, before sign-in
 $ShowFileExtensions   = $true    # show .exe/.txt etc. in Explorer
@@ -2050,6 +2050,9 @@ if ([Security.Principal.WindowsIdentity]::GetCurrent().IsSystem) {
   }
 }
 if ($Protect) { exit 0 }
+# JTC OS Settings in Windows 11's right-click menu: new installs get it here
+$menu = "$env:SystemRoot\JTC OS\Settings\Menu.ps1"
+if (-not $Remember -and (Test-Path -LiteralPath $menu)) { try { & $menu } catch { "The entry in the right-click menu did not work: $($_.Exception.Message)" } }
 
 $me = Get-ItemProperty $key
 if ($null -eq $me.Track -or $me.AutoRepair -eq 0) { exit 0 }

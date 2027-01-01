@@ -28,5 +28,12 @@ $fw = "$env:windir\Microsoft.NET\Framework64\v4.0.30319"
   "/resource:$src\MainWindow.xaml,MainWindow.xaml" "/r:$fw\WPF\PresentationFramework.dll" "/r:$fw\WPF\PresentationCore.dll" "/r:$fw\WPF\WindowsBase.dll" `
   "/r:$fw\System.Xaml.dll" "/r:$fw\System.Windows.Forms.dll" "/r:$fw\System.Drawing.dll" "/r:$fw\WPF\UIAutomationTypes.dll" "$src\App.cs" "$src\Catalog.cs" "$src\Lang.cs" "$src\UpdateCheck.cs"
 if ($LASTEXITCODE) { throw 'Build failed' }
-Copy-Item "$src\Install.ps1" $out
+# The entry in Windows 11's right-click menu. ZIG = python with the "ziglang" package, as for setup\Build.sh
+$zig = if ($env:ZIG) { $env:ZIG } else { 'C:\WinIsoLang\zig\v\Scripts\python.exe' }; $m = "$src\menu"
+# no -static: with -shared that makes an archive instead of a DLL
+& $zig -m ziglang c++ -target x86_64-windows-gnu -Os -s -shared -fno-exceptions -fno-rtti -o "$out\JTCMenu.dll" "$m\JTCMenu.cpp" "$m\JTCMenu.def" -lshlwapi -lshell32 -lole32 -luuid -luser32
+if ($LASTEXITCODE -or [Text.Encoding]::ASCII.GetString([IO.File]::ReadAllBytes("$out\JTCMenu.dll"), 0, 2) -ne 'MZ') { throw 'JTCMenu.dll was not built' }
+& $zig "$m\pack.py" "$m\package" "$out\JTCMenu.msix"; if ($LASTEXITCODE) { throw 'JTCMenu.msix was not built' }
+Remove-Item "$out\*.pdb", "$out\*.lib" -Force -ErrorAction SilentlyContinue
+Copy-Item "$src\Install.ps1", "$m\Menu.ps1" $out
 "Built $out\JTCOSSettings.exe"

@@ -17,6 +17,12 @@ New-Item -ItemType Directory -Force $target | Out-Null
 Remove-Item "$target\*.old-*" -Force -ErrorAction SilentlyContinue
 if (Test-Path "$target\JTCOSSettings.exe") { Rename-Item "$target\JTCOSSettings.exe" "JTCOSSettings.exe.old-$(Get-Date -Format yyyyMMddHHmmss)" }
 Copy-Item "$PSScriptRoot\JTCOSSettings.exe" $target -Force
+# The entry in Windows 11's right-click menu, see Menu.ps1
+foreach ($f in 'JTCMenu.dll', 'JTCMenu.msix', 'Menu.ps1') {
+  if (-not (Test-Path "$PSScriptRoot\$f")) { continue }
+  if (Test-Path "$target\$f") { Rename-Item "$target\$f" "$f.old-$(Get-Date -Format yyyyMMddHHmmss)" }
+  Copy-Item "$PSScriptRoot\$f" $target -Force
+}
 Remove-Item "$target\*.old-*" -Force -ErrorAction SilentlyContinue
 
 & icacls.exe (Split-Path $target) /setowner '*S-1-5-18' /t /c /q | Out-Null   # belongs to SYSTEM, like other parts of Windows
@@ -28,7 +34,7 @@ function Set-Key($path, $values) {
 # Start menu
 $l = (New-Object -ComObject WScript.Shell).CreateShortcut("$root\ProgramData\Microsoft\Windows\Start Menu\Programs\JTC OS Settings.lnk")
 $l.TargetPath = $exe; $l.Description = 'Change how JTC OS looks and behaves'; $l.Save()
-# Desktop right-click menu
+# Desktop right-click menu (classic: Windows 10, and Windows 11 until Menu.ps1 has put in the new one)
 Set-Key "$classes\DesktopBackground\Shell\JTCOSSettings" @{ '' = 'JTC OS Settings'; Icon = $exe; Position = 'Bottom' }
 Set-Key "$classes\DesktopBackground\Shell\JTCOSSettings\command" @{ '' = "`"$exe`"" }
 # Control Panel item
@@ -44,6 +50,8 @@ Set-ItemProperty "$hklm\Microsoft\Windows\CurrentVersion\Run" -Name JTCOSSetting
 # Until version 1.1 it was a normal program: remove that entry and the old folder (if it is in use, Recheck.ps1 does it at the next boot)
 Remove-Item "$hklm\Microsoft\Windows\CurrentVersion\Uninstall\JTCOSSettings" -Recurse -Force -ErrorAction SilentlyContinue
 Remove-Item "$root\Program Files\JTC OS" -Recurse -Force -ErrorAction SilentlyContinue
+# An image gets it at its first start (Recheck.ps1)
+if (-not $Image -and (Test-Path "$target\Menu.ps1")) { try { & "$target\Menu.ps1" } catch { "The entry in the right-click menu did not work: $($_.Exception.Message)" } }
 if ($Image) {   # Settings > System > About
   $ver = (Get-ItemProperty "$hklm\Microsoft\Windows NT\CurrentVersion").DisplayVersion
   Set-Key "$hklm\Microsoft\Windows\CurrentVersion\OEMInformation" @{ Manufacturer = "JTC OS $ver" }

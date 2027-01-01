@@ -91,6 +91,7 @@ function Update-SettingsApp {
   try {
     [IO.File]::WriteAllBytes("$tmp\JTCOSSettings.exe", [Convert]::FromBase64String($Payload.App))
     [IO.File]::WriteAllBytes("$tmp\Install.ps1", [Convert]::FromBase64String($Payload.AppInstall))
+    foreach ($f in $Payload.AppFiles.Keys) { [IO.File]::WriteAllBytes("$tmp\$f", [Convert]::FromBase64String($Payload.AppFiles[$f])) }
     if ([version](Get-Item -LiteralPath "$tmp\JTCOSSettings.exe").VersionInfo.FileVersion -ne $new) { throw 'the new JTC OS Settings is damaged' }
     & "$env:SystemRoot\System32\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -ExecutionPolicy Bypass -File "$tmp\Install.ps1"
     if ($LASTEXITCODE -or -not (Test-Path -LiteralPath $exe)) { throw 'JTC OS Settings could not be replaced' }

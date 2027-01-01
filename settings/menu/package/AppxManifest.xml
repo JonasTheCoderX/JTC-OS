@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Package xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:uap10="http://schemas.microsoft.com/appx/manifest/uap/windows10/10"
+  xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" xmlns:desktop4="http://schemas.microsoft.com/appx/manifest/desktop/windows10/4" xmlns:desktop5="http://schemas.microsoft.com/appx/manifest/desktop/windows10/5"
+  xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10" IgnorableNamespaces="uap uap10 rescap desktop4 desktop5 com">
+  <Identity Name="JTCOS.Menu" Publisher="CN=JonasTheCoderX, OID.2.25.311729368913984317654407730594956997722=1" Version="1.0.0.0" ProcessorArchitecture="x64"/>
+  <Properties>
+    <DisplayName>JTC OS Settings (right-click menu)</DisplayName>
+    <PublisherDisplayName>JTC OS</PublisherDisplayName>
+    <Logo>Assets\Logo.png</Logo>
+    <uap10:AllowExternalContent>true</uap10:AllowExternalContent>
+  </Properties>
+  <Resources><Resource Language="en-us"/></Resources>
+  <Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.22000.0" MaxVersionTested="10.0.26200.0"/></Dependencies>
+  <Capabilities><rescap:Capability Name="runFullTrust"/><rescap:Capability Name="unvirtualizedResources"/></Capabilities>
+  <Applications>
+    <Application Id="App" Executable="JTCOSSettings.exe" uap10:TrustLevel="mediumIL" uap10:RuntimeBehavior="win32App">
+      <uap:VisualElements AppListEntry="none" DisplayName="JTC OS Settings" Description="JTC OS Settings" BackgroundColor="transparent" Square150x150Logo="Assets\Logo.png" Square44x44Logo="Assets\Logo.png"/>
+      <Extensions>
+        <desktop4:Extension Category="windows.fileExplorerContextMenus"><desktop4:FileExplorerContextMenus>
+          <desktop5:ItemType Type="Directory\Background"><desktop5:Verb Id="JTCOSSettings" Clsid="2D0F4C1E-7B7A-4B0B-9C55-3E1A6F0C8D21"/></desktop5:ItemType>
+        </desktop4:FileExplorerContextMenus></desktop4:Extension>
+        <com:Extension Category="windows.comServer"><com:ComServer>
+          <com:SurrogateServer DisplayName="JTC OS Settings"><com:Class Id="2D0F4C1E-7B7A-4B0B-9C55-3E1A6F0C8D21" Path="JTCMenu.dll" ThreadingModel="STA"/></com:SurrogateServer>
+        </com:ComServer></com:Extension>
+      </Extensions>
+    </Application>
+  </Applications>
+</Package>

@@ -228,3 +228,5 @@ Get-AppxPackage -AllUsers -Name $name -ErrorAction SilentlyContinue | ForEach-Ob
 Update 18 'JTC OS files belong to SYSTEM, administrators and users can only read and run them' { Update-Updater }
 
 Update 19 'JTC OS Settings can be scrolled by touch' { Update-SettingsApp }
+
+Update 20 'JTC OS Settings is in the new right-click menu of the desktop' { Update-Updater; Update-SettingsApp }

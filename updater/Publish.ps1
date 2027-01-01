@@ -66,7 +66,8 @@ foreach ($x in $Xmls) {
 
 # ---- JTC OS Settings and the updater's own files travel inside the signed file ----
 $AppDir = "$PSScriptRoot\..\settings"; $AppExe = "$AppDir\bin\JTCOSSettings.exe"; $AppLedger = "$PSScriptRoot\published-app.json"
-$sources = Get-ChildItem "$AppDir\*.cs", "$AppDir\*.xaml", "$AppDir\app.manifest" | Sort-Object Name
+$sources = Get-ChildItem "$AppDir\*.cs", "$AppDir\*.xaml", "$AppDir\app.manifest", "$AppDir\menu\*.cpp", "$AppDir\menu\*.def", "$AppDir\menu\Menu.ps1", "$AppDir\menu\package\AppxManifest.xml" | Sort-Object Name
+$AppFiles = 'JTCMenu.dll', 'JTCMenu.msix', 'Menu.ps1'; foreach ($f in $AppFiles) { if (-not (Test-Path "$AppDir\bin\$f")) { throw "settings\bin\$f is missing: run settings\Build.ps1" } }
 if (-not (Test-Path $AppExe) -or ($sources | Where-Object LastWriteTime -gt (Get-Item $AppExe).LastWriteTime)) { throw 'JTC OS Settings was changed after the last build: run settings\Build.ps1' }
 $appVersion = [version](Get-Item $AppExe).VersionInfo.FileVersion
 $appHash = Get-Hash (($sources | ForEach-Object { Read-Text $_.FullName }) -join "`n")
@@ -87,7 +88,8 @@ $rsa.PersistKeyInCsp = $false
 $rsa.FromXmlString([IO.File]::ReadAllText($KeyFile))
 if (-not (Read-Text "$PSScriptRoot\Updater.cs").Contains($rsa.ToXmlString($false))) { throw 'The signing key does not match the public key in Updater.cs' }
 $parts = foreach ($f in $Files) { "'$f' = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes("$PSScriptRoot\$f")))'" }
-$payload = "`$Payload = @{ AppVersion = '$appVersion'; App = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes($AppExe)))'; AppInstall = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes("$AppDir\Install.ps1")))'; Updater = @{ $($parts -join '; ') } }"
+$menu = foreach ($f in $AppFiles) { "'$f' = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes("$AppDir\bin\$f")))'" }
+$payload = "`$Payload = @{ AppVersion = '$appVersion'; App = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes($AppExe)))'; AppInstall = '$([Convert]::ToBase64String([IO.File]::ReadAllBytes("$AppDir\Install.ps1")))'; AppFiles = @{ $($menu -join '; ') }; Updater = @{ $($parts -join '; ') } }"
 $body = $utf8.GetBytes("# VERSION $version CHANNEL $Channel`n$engine`n$payload`n$updates`nInvoke-Updates`n")
 $sig = [Convert]::ToBase64String($rsa.SignData($body, 'SHA256'))
 $file = [byte[]]($utf8.GetBytes("# SIGNATURE $sig`n") + $body)
