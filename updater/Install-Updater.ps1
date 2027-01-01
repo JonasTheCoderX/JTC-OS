@@ -20,6 +20,8 @@ if ($Uninstall) {
   if ($installed) { Stop-Service JTCUpdater -Force -ErrorAction SilentlyContinue; & sc.exe delete JTCUpdater | Out-Null }
   Remove-Item $key -Recurse -Force -ErrorAction SilentlyContinue
   Start-Sleep -Seconds 2
+  # Only SYSTEM can change these files (Recheck.ps1): an administrator has to take them over first
+  & icacls.exe $dir /setowner '*S-1-5-32-544' /t /c /q | Out-Null; & icacls.exe $dir /grant '*S-1-5-32-544:(OI)(CI)F' /t /c /q | Out-Null
   Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
   "JTC Updater removed"
   return
@@ -65,6 +67,8 @@ foreach ($k in $providerKey, $filterKey) {
   New-Item $k -Force | Out-Null
   Set-ItemProperty $k '(default)' 'JTC Updater sign-in block'
 }
+
+if (Test-Path "$dir\Recheck.ps1") { & "$dir\Recheck.ps1" -Protect }   # only SYSTEM can change the files
 
 $now = Get-ItemProperty $key
 "JTC Updater installed: version $($now.Version), variant $($now.Variant), channel $($now.Channel)"

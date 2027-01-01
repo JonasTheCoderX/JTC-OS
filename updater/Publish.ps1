@@ -104,6 +104,8 @@ if (-not ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdenti
 if (-not (Test-Path "`$env:SystemRoot\Setup\Scripts\Specialize.ps1")) { throw 'This PC was not set up with the autounattend file' }
 `$dir = "`$env:SystemRoot\JTC OS\Updater"
 New-Item -ItemType Directory `$dir -Force | Out-Null
+# Repair: only SYSTEM can change files that are already there (see Recheck.ps1), take them over first
+& icacls.exe `$dir /setowner '*S-1-5-32-544' /t /c /q | Out-Null; & icacls.exe `$dir /grant '*S-1-5-32-544:(OI)(CI)F' /t /c /q | Out-Null
 Set-Content "`$dir\Updater.cs" -Value @'
 $cs
 '@

@@ -39,7 +39,7 @@
           <ContentPresenter Content="{TemplateBinding SelectionBoxItem}" Margin="14,0,40,0" VerticalAlignment="Center" IsHitTestVisible="False"/>
           <Popup IsOpen="{TemplateBinding IsDropDownOpen}" Placement="Bottom" AllowsTransparency="True" Focusable="False">
             <Border CornerRadius="8" BorderThickness="1" BorderBrush="{StaticResource Line}" Background="#26243C" Padding="4" Margin="0,4,0,0" MinWidth="{TemplateBinding ActualWidth}" MaxHeight="{TemplateBinding MaxDropDownHeight}">
-              <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+              <ScrollViewer PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
             </Border>
           </Popup>
         </Grid>
@@ -66,7 +66,7 @@
         <DockPanel x:Name="PageStart" LastChildFill="True">
           <StackPanel DockPanel.Dock="Top"><TextBlock x:Name="Title1" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="Sub1" Foreground="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,4,0,22"/></StackPanel>
           <DockPanel DockPanel.Dock="Bottom" Margin="0,16,0,0"><Button x:Name="Start" Style="{StaticResource Main}" DockPanel.Dock="Right" MinWidth="170"/><TextBlock x:Name="Hint" Foreground="{StaticResource Sub}" VerticalAlignment="Center" TextWrapping="Wrap" Margin="0,0,20,0"/></DockPanel>
-          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="0,0,6,0">
+          <ScrollViewer PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel Margin="0,0,6,0">
             <UniformGrid Rows="1" Margin="-5,0,-5,18"><RadioButton x:Name="ModeStick" GroupName="Mode" IsChecked="True" Margin="5,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/><RadioButton x:Name="ModePc" GroupName="Mode" Margin="5,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/><RadioButton x:Name="ModeIso" GroupName="Mode" Margin="5,0" HorizontalContentAlignment="Center" VerticalContentAlignment="Center"/></UniformGrid>
             <TextBlock x:Name="LangLabel" FontWeight="SemiBold" Margin="0,0,0,8"/><ComboBox x:Name="Lang"/>
             <StackPanel x:Name="StickBox"><TextBlock x:Name="StickLabel" FontWeight="SemiBold" Margin="0,18,0,8"/><ComboBox x:Name="Stick"/>
@@ -79,7 +79,7 @@
         <DockPanel x:Name="PageOptions" Visibility="Collapsed">
           <StackPanel DockPanel.Dock="Top"><TextBlock x:Name="OptTitle" FontSize="28" FontWeight="SemiBold"/><TextBlock x:Name="OptSub" Foreground="{StaticResource Sub}" TextWrapping="Wrap" Margin="0,4,0,14"/></StackPanel>
           <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,14,0,0"><Button x:Name="OptBack" Margin="0,0,12,0"/><Button x:Name="OptNext" Style="{StaticResource Main}" MinWidth="170"/></StackPanel>
-          <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="Options" Margin="0,0,6,0"/></ScrollViewer>
+          <ScrollViewer PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" Focusable="False"><StackPanel x:Name="Options" Margin="0,0,6,0"/></ScrollViewer>
         </DockPanel>
         <DockPanel x:Name="PageAsk" Visibility="Collapsed">
           <TextBlock x:Name="AskTitle" DockPanel.Dock="Top" FontSize="28" FontWeight="SemiBold"/>

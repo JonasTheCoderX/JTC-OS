@@ -6,8 +6,9 @@
 # Only when Windows was updated since then, settings that differ are put back.
 #   -Remember   runs after sign-in is possible again: notes which of the removed apps and features somebody installed again on purpose.
 #               Those are never removed. (Asking Windows for these lists takes too long to do it before sign-in.)
+#   -Protect    only sets the permissions of JTC OS's own files (also done at every boot)
 # Switch it off:  Set-ItemProperty HKLM:\SOFTWARE\JTCUpdater AutoRepair 0
-param([switch]$Remember)
+param([switch]$Remember, [switch]$Protect)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
 $key = 'HKLM:\SOFTWARE\JTCUpdater'; $base = "$key\Baseline"
 # Until update 9 JTC OS was in Program Files. The updater can't delete the folder it runs from, so that happens here, one boot later
@@ -15,6 +16,19 @@ if ($PSScriptRoot -eq "$env:SystemRoot\JTC OS\Updater") {
   Remove-Item "$env:ProgramFiles\JTC Updater" -Recurse -Force -ErrorAction SilentlyContinue
   if (Test-Path "$env:SystemRoot\JTC OS\Settings\JTCOSSettings.exe") { Remove-Item "$env:ProgramFiles\JTC OS" -Recurse -Force -ErrorAction SilentlyContinue }
 }
+# JTC OS's files belong to SYSTEM, like other parts of Windows, and only SYSTEM (this updater) can change them.
+# Administrators, users and apps can read and run them. Done every time: a new file belongs to the group Administrators at first
+if ([Security.Principal.WindowsIdentity]::GetCurrent().IsSystem) {
+  foreach ($d in "$env:SystemRoot\JTC OS", "$env:SystemRoot\Web\Wallpaper\JTC OS") {
+    if (-not (Test-Path -LiteralPath $d)) { continue }
+    & icacls.exe $d /setowner '*S-1-5-18' /t /c /q | Out-Null
+    & icacls.exe $d /inheritance:r /grant:r '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)RX' '*S-1-5-32-545:(OI)(CI)RX' '*S-1-15-2-1:(OI)(CI)RX' '*S-1-15-2-2:(OI)(CI)RX' /q | Out-Null
+    if ($LASTEXITCODE) { "Permissions of $d could not be set ($LASTEXITCODE)" }
+    & icacls.exe "$d\*" /reset /t /c /q | Out-Null   # everything inside gets them from the folder
+  }
+}
+if ($Protect) { exit 0 }
+
 $me = Get-ItemProperty $key
 if ($null -eq $me.Track -or $me.AutoRepair -eq 0) { exit 0 }
 $scripts = "$env:SystemRoot\Setup\Scripts"

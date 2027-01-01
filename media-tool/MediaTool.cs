@@ -2,6 +2,10 @@
 using System; using System.Collections.Generic; using System.ComponentModel; using System.Diagnostics; using System.Globalization; using System.IO; using System.IO.Compression; using System.Linq; using System.Management;
 using System.Runtime.InteropServices; using System.Security.AccessControl; using System.Security.Principal; using System.Text; using System.Threading; using System.Windows; using System.Windows.Controls; using System.Windows.Interop; using System.Windows.Markup; using System.Windows.Media; using System.Windows.Media.Imaging; using System.Windows.Threading;
 
+[assembly: System.Reflection.AssemblyTitle("JTC OS Media Creation Tool")]
+[assembly: System.Reflection.AssemblyProduct("JTC OS")]
+[assembly: System.Reflection.AssemblyVersion("1.0.0.0")]
+
 class Stick { public int Number; public long Size; public string Name, Parts; public override string ToString() { return Name + "  -  " + App.Gb(Size) + (Parts == "" ? "" : "  (" + Parts + ")"); } }
 class LangItem { public string Tag, Name; public long Size; public override string ToString() { return Name; } }
 
@@ -23,6 +27,7 @@ static class App {
       win = (Window)XamlReader.Load(Res("Window.xaml")); win.Height = Math.Min(win.Height, SystemParameters.WorkArea.Height - 20);
       var bg = new BitmapImage(); bg.BeginInit(); bg.StreamSource = Res("setup.jpg"); bg.CacheOption = BitmapCacheOption.OnLoad; bg.DecodePixelWidth = 1920; bg.EndInit(); F<Grid>("Root").Background = new ImageBrush(bg) { Stretch = Stretch.UniformToFill };
       win.SourceInitialized += delegate { int on = 1; DwmSetWindowAttribute(new WindowInteropHelper(win).Handle, 20, ref on, 4); };
+      win.ManipulationBoundaryFeedback += delegate(object o, System.Windows.Input.ManipulationBoundaryFeedbackEventArgs e) { e.Handled = true; };   // touch: the window doesn't move along at the end of a list
       Texts(); Languages(); Wire();
       if (a.Length == 3 && a[0] == "--preview") return Preview(a[1], a[2]);
       Scan(); scan = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) }; scan.Tick += delegate { if (F<DockPanel>("PageStart").IsVisible) Scan(); }; scan.Start();

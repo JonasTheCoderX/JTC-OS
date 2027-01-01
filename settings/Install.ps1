@@ -19,6 +19,8 @@ if (Test-Path "$target\JTCOSSettings.exe") { Rename-Item "$target\JTCOSSettings.
 Copy-Item "$PSScriptRoot\JTCOSSettings.exe" $target -Force
 Remove-Item "$target\*.old-*" -Force -ErrorAction SilentlyContinue
 
+& icacls.exe (Split-Path $target) /setowner '*S-1-5-18' /t /c /q | Out-Null   # belongs to SYSTEM, like other parts of Windows
+
 function Set-Key($path, $values) {
   New-Item -Path $path -Force | Out-Null
   foreach ($k in $values.Keys) { if ($k -eq '') { Set-Item -Path $path -Value $values[$k] } else { Set-ItemProperty -Path $path -Name $k -Value $values[$k] } }

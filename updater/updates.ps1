@@ -223,3 +223,8 @@ Get-AppxPackage -AllUsers -Name $name -ErrorAction SilentlyContinue | ForEach-Ob
 '@
   Update-SettingsApp
 }
+
+# Install-Updater.ps1 sets the permissions at its end (Recheck.ps1 -Protect)
+Update 18 'JTC OS files belong to SYSTEM, administrators and users can only read and run them' { Update-Updater }
+
+Update 19 'JTC OS Settings can be scrolled by touch' { Update-SettingsApp }

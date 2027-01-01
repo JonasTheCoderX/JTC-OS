@@ -147,7 +147,7 @@
           <TextBlock x:Name="InfoText" VerticalAlignment="Center" TextWrapping="Wrap"/>
         </DockPanel>
       </Border>
-      <ScrollViewer x:Name="Scroller" VerticalScrollBarVisibility="Auto" Focusable="False">
+      <ScrollViewer x:Name="Scroller" PanningMode="VerticalOnly" VerticalScrollBarVisibility="Auto" Focusable="False">
         <StackPanel x:Name="Page" Margin="32,0,32,28" MaxWidth="1000"/>
       </ScrollViewer>
     </DockPanel>

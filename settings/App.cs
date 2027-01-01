@@ -22,7 +22,7 @@ using Microsoft.Win32;
 
 [assembly: AssemblyTitle("JTC OS Settings")]
 [assembly: AssemblyProduct("JTC OS")]
-[assembly: AssemblyVersion("1.4.0.0")]
+[assembly: AssemblyVersion("1.4.1.0")]
 
 namespace JtcOs
 {
@@ -166,6 +166,7 @@ namespace JtcOs
                 Get<TextBlock>("SearchHint").Visibility = search.Text == "" ? Visibility.Visible : Visibility.Collapsed;
                 if (search.Text.Trim() != "") Find(search.Text.Trim()); else if (current == null) Go("home");
             };
+            Win.ManipulationBoundaryFeedback += delegate(object o, System.Windows.Input.ManipulationBoundaryFeedbackEventArgs e) { e.Handled = true; };   // touch: the window doesn't move along at the end of a page
             Get<Button>("InfoClose").Click += delegate { Get<Border>("Info").Visibility = Visibility.Collapsed; };
             WindowChrome.SetWindowChrome(Win, new WindowChrome { CaptionHeight = 40, GlassFrameThickness = new Thickness(-1), UseAeroCaptionButtons = true, ResizeBorderThickness = new Thickness(6) });
             // Small screens: never larger than the space above the taskbar

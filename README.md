@@ -4,7 +4,7 @@
 
 It is still Windows underneath. Programs, games, drivers and Windows' monthly security updates work as usual.
 
-> **Not released yet.** JTC OS and the JTC OS Media Creation Tool are still being tested. The download will appear here with the first release.
+> **[Download the JTC OS Media Creation Tool](https://github.com/JonasTheCoderX/JTC-OS/releases/latest)**. This is the first release: back up your files before you install, and read what has not been tested yet [below](#get-jtc-os).
 
 ![Desktop with the Start menu open](docs/desktop.png)
 
@@ -56,7 +56,7 @@ The tool always uses the same Windows version, build 26200.8037, because that's 
 > [!WARNING]
 > **Not tested yet.** These may work, but nobody has checked:
 >
-> - **Real PCs:** so far JTC OS has only been tested in virtual machines, not with real hardware and its drivers.
+> - **Most real PCs:** JTC OS has mainly been tested in virtual machines and on very few real PCs. Other hardware and its drivers may behave differently.
 > - **Rufus:** writing the ISO file to a stick with Rufus. If you try it, leave every option in its "Windows User Experience" window off (local account, no TPM check, privacy questions and so on). Rufus makes those changes with an answer file of its own, and that can get in the way of the one JTC OS needs for its setup.
 > - **Ventoy:** starting the ISO file from a Ventoy stick, also with Ventoy's own options for Windows and its auto install plugin.
 > - **Other programs that make USB sticks.**
@@ -116,21 +116,22 @@ If you pick Chrome, its ads features, AI features, telemetry and background mode
 
 An app that looks and feels like Windows' own settings, for everything you may want to change later. It is in Start, in the Control Panel and in the right-click menu of the desktop.
 
-- **Personalisation:** left-aligned taskbar, seconds in the clock, End task on the taskbar, classic right-click menu, file extensions, hidden files
-- **Privacy:** suggestions, tips, ads, web search, advertising ID, Recall, diagnostic data
+- **Personalization:** left-aligned taskbar, seconds in the clock, End task on the taskbar, classic right-click menu, file extensions, hidden files, File Explorer opens to This PC, item check boxes
+- **Privacy and suggestions:** suggestions, tips, ads, web search, advertising ID, Recall, diagnostic data, activity history, feedback requests
 - **Gaming:** Game Mode, background recording, GPU scheduling, mouse acceleration, Sticky Keys
-- **Updates:** turn automatic updates off, ask first, restart notifications, optional updates
-- **System and built-in apps:** fast startup, status messages, Microsoft Defender, uninstall every app Windows, your PC maker or drivers set up for all accounts, also those your own account doesn't have
+- **Windows Update:** turn automatic updates off, ask first, restart notifications, optional updates, sharing updates with other PCs
+- **System:** fast startup, status messages, automatic sign-in after updates, Microsoft Defender
+- **Built-in apps:** uninstall every app that Windows, your PC maker or drivers set up for all accounts, also those your own account doesn't have
 
-Every switch can go back to Windows' default. The app is in English and German so far.
+Every switch can go back to Windows' default. The app works with mouse, keyboard and touch, and is in English and German so far.
 
-It is part of the system, like JTC Updater: both are in `C:\Windows\JTC OS` and have no entry under Installed apps.
+It is part of the system, like JTC Updater: both are in `C:\Windows\JTC OS` and have no entry under Installed apps. The files belong to SYSTEM. Everyone else, administrators included, can only read and run them.
 
 ## JTC Updater
 
 New tweaks and new versions of JTC OS Settings arrive through a small updater. It runs at startup on the lock screen, after Windows has finished its own updates, and only installs files that carry the project's signature. It is separate from Windows Update.
 
-That's why there is rarely a new version of the Media Creation Tool, and an old USB stick or ISO stays fine: after the first restart, the updater installs everything that is newer, in order.
+From the first release on, changes mainly come this way. That's why there is rarely a new version of the Media Creation Tool, and an old USB stick or ISO stays fine: after the first restart, the updater installs everything that is newer, in order.
 
 At every start it also checks whether Windows changed something on its own. If removed apps were put back, or a Windows update reset system settings of JTC OS, it repairs that and shows it in its window. What you changed yourself stays, and so do apps you got from the Store.
 
@@ -141,6 +142,7 @@ These changes have a price:
 - **Drive encryption doesn't turn itself on.** On a laptop you carry around, turn BitLocker on yourself.
 - **Low-end gaming turns Memory Integrity off.** That gives more performance and less protection, and a few anti-cheat programs require it to be on.
 - **Microsoft Defender is on.** The switch in JTC OS Settings can turn off real-time scanning (turn off Tamper Protection in Windows Security first). Defender’s background service keeps running — Windows won’t let it be fully stopped from a running system — so the switch shows a note with a link to a third-party tool for removing it completely.
+- **Fast startup is off**, so JTC Updater runs every time you turn the PC on. If you turn it on, the updater only runs after a restart.
 - **With automatic updates off, security updates stop as well** until you install them yourself.
 - **PCs without TPM or with an unsupported CPU** are not supported by Microsoft for Windows 11.
 - **25H2 won't get updates forever.** Moving to a newer Windows version will come with a new version of JTC OS.
